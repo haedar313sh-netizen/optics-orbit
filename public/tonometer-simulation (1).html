@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>محاكاة مقياس ضغط العين</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f5f6;--card:#fff;--ink:#14262b;--muted:#566d73;--line:#d3dde0;--acc:#0b7a75;--chip:#e3edee;--onacc:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1619;--card:#162226;--ink:#e4eef0;--muted:#93a8ae;--line:#27373c;--acc:#5fd0c4;--chip:#1e2d32;--onacc:#06201d}}
+:root[data-theme="dark"]{--bg:#0e1619;--card:#162226;--ink:#e4eef0;--muted:#93a8ae;--line:#27373c;--acc:#5fd0c4;--chip:#1e2d32;--onacc:#06201d}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",Tahoma,system-ui,sans-serif;line-height:1.7}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0 0}
+.sub{color:var(--muted);margin:0 0 14px}
+.views{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:760px){.views{grid-template-columns:1fr 1fr}}
+.screen{background:#070b0d;border-radius:12px;padding:8px;color:#9fb4ba;font-size:.8rem}
+.screen svg{display:block;width:100%;height:auto}
+.cap{padding:4px 6px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}
+h2{font-size:1rem;margin:0 0 8px}
+button.chip,button.nx{font:inherit;font-size:.9rem;border:1px solid var(--acc);background:var(--acc);color:var(--onacc);border-radius:999px;padding:6px 16px;cursor:pointer}
+button.nx{margin-top:10px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ctl{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:760px){.ctl{grid-template-columns:1fr 1fr}}
+label{display:block;font-size:.9rem;color:var(--muted)}
+label b{color:var(--ink);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--acc)}
+input[type=checkbox]{accent-color:var(--acc);width:18px;height:18px;vertical-align:middle;margin-inline-end:6px}
+select{font:inherit;width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--ink)}
+.say{margin:10px 0 0;padding:10px 12px;border-radius:8px;background:var(--chip)}
+details{border-top:1px solid var(--line);padding:8px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:600}
+details ul,details ol{margin:6px 0 0;padding-inline-start:22px}
+.opt{display:block;width:100%;text-align:right;font:inherit;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:10px;padding:10px 12px;margin-top:8px;cursor:pointer}
+.opt.ok{border-color:#1a9c5b;background:#1a9c5b;color:#fff}
+.opt.no{border-color:#c0392b;background:#c0392b;color:#fff}
+.qb{font-size:1.05rem;font-weight:600;margin:6px 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>محاكاة مقياس ضغط العين (غولدمان)</h1>
+<p class="sub">حرّك مدرج القوة حتى تتلامس الحافتان الداخليتان لنصفي الدائرة الخضراء، ثم سجّل القراءة.</p>
+
+<div class="views">
+ <div class="screen">
+  <svg viewBox="0 0 300 240" role="img" aria-label="ما يُرى عبر المصباح الشقي بالضوء الأزرق">
+   <rect width="300" height="240" fill="#0a2447"/>
+   <circle cx="150" cy="120" r="108" fill="#0e3166" stroke="#1a4a94"/>
+   <g id="mires" fill="none" stroke="#7dff3a" stroke-width="8"></g>
+   <line x1="40" y1="120" x2="60" y2="120" stroke="#ff5a4d" stroke-width="3"/>
+   <text id="mst" x="150" y="228" text-anchor="middle" font-size="13" fill="#d7e6ff"></text>
+  </svg>
+  <div class="cap">منظر الفاحص: نصفا الدائرة المضيئتان (Mires).</div>
+ </div>
+ <div class="screen">
+  <svg viewBox="0 0 300 240" role="img" aria-label="مقطع في القرنية والمنشور">
+   <rect width="300" height="240" fill="#10181b"/>
+   <polygon points="120,40 180,40 190,150 110,150" fill="#5aa8ff" fill-opacity=".35" stroke="#8cc2ff"/>
+   <path id="cor" d="" fill="#7fb8c9" fill-opacity=".28" stroke="#7fb8c9" stroke-width="3"/>
+   <g stroke="#ffd36b" stroke-width="3" fill="#ffd36b"><line x1="150" y1="14" x2="150" y2="36"/><polygon points="143,30 157,30 150,40"/></g>
+   <g stroke="#ff8f6b" stroke-width="3" fill="#ff8f6b"><line x1="80" y1="225" x2="80" y2="190"/><polygon points="73,196 87,196 80,186"/><line x1="220" y1="225" x2="220" y2="190"/><polygon points="213,196 227,196 220,186"/></g>
+   <g font-size="12" fill="#9fb4ba"><text id="fl" x="168" y="26"></text><text x="150" y="238" text-anchor="middle">ضغط العين الداخلي</text></g>
+  </svg>
+  <div class="cap">مقطع جانبي: المنشور يسطّح القرنية فتتسع منطقة التماس مع القوة.</div>
+ </div>
+</div>
+
+<div class="card">
+ <h2>أجزاء الجهاز</h2>
+ <div class="screen"><svg viewBox="0 0 600 260" role="img" aria-label="رسم توضيحي لأجزاء مقياس غولدمان" style="max-width:none">
+  <g fill="#1d2b30" stroke="#9fb4ba" stroke-width="2">
+   <circle cx="60" cy="150" r="52"/>
+   <polygon points="115,135 175,130 175,170 115,165" fill="#2a4f7a"/>
+   <rect x="175" y="140" width="150" height="20"/>
+   <circle cx="365" cy="150" r="38"/>
+   <rect x="440" y="100" width="130" height="100" rx="6"/><rect x="428" y="130" width="12" height="40"/>
+  </g>
+  <path d="M104 115Q126 150 104 185" fill="none" stroke="#7fb8c9" stroke-width="3"/>
+  <circle cx="365" cy="150" r="30" fill="none" stroke="#9fb4ba" stroke-dasharray="2 4"/><line x1="365" y1="150" x2="365" y2="124" stroke="#ffd36b" stroke-width="3"/>
+  <line x1="140" y1="128" x2="140" y2="138" stroke="#ff5a4d" stroke-width="4"/>
+  <line x1="428" y1="142" x2="175" y2="146" stroke="#5aa8ff" stroke-width="3" stroke-dasharray="6 5"/>
+  <g fill="#ffd36b"><circle cx="150" cy="205" r="11"/><circle cx="250" cy="105" r="11"/><circle cx="365" cy="90" r="11"/><circle cx="120" cy="100" r="11"/><circle cx="505" cy="80" r="11"/></g>
+  <g font-size="13" text-anchor="middle" fill="#111" font-weight="600"><text x="150" y="209">1</text><text x="250" y="109">2</text><text x="365" y="94">3</text><text x="120" y="104">4</text><text x="505" y="84">5</text></g>
+ </svg></div>
+ <ol style="margin:10px 0 0;padding-inline-start:22px"><li>المنشور المزدوج (Biprism) يلامس القرنية.</li><li>رأس المقياس والذراع الذي ينقل القوة.</li><li>مدرج القوة من 0 إلى 80 ملم زئبق (1 غم = 10 ملم زئبق).</li><li>علامة حمراء لمحاذاة محور الاستجماتيزم.</li><li>المصباح الشقي بضوء أزرق كوبالتي.</li></ol>
+ <p style="color:var(--muted);font-size:.85rem;margin:8px 0 0">رسم توضيحي مبسّط وليس صورة فعلية للجهاز.</p>
+</div>
+
+<div class="card">
+ <h2>المريض</h2>
+ <div class="ctl">
+  <label>الحالة <select id="cond">
+   <option value="n">ضغط طبيعي (15 ملم زئبق، قرنية 545 ميكرون)</option>
+   <option value="h">ضغط مرتفع (28 ملم زئبق)</option>
+   <option value="l">ضغط منخفض (8 ملم زئبق)</option>
+   <option value="tk">قرنية سميكة (620 ميكرون)، ضغط حقيقي 15</option>
+   <option value="tn">قرنية رقيقة (470 ميكرون)، ضغط حقيقي 15</option>
+  </select></label>
+  <label><input type="checkbox" id="fl2">فلورسين زائد (نصفا الدائرة سميكان)</label>
+ </div>
+</div>
+
+<div class="card">
+ <h2>مدرج القوة</h2>
+ <label>القراءة: <b id="dv"></b><input id="dial" type="range" min="0" max="60" step="0.5" value="5"></label>
+ <p class="say" id="msg"></p>
+ <button class="chip" id="rec" type="button" style="margin-top:12px">سجّل القراءة</button>
+ <p class="say" id="res" hidden></p>
+</div>
+
+<div class="card">
+ <h2>المحاضرة</h2>
+ <details open><summary>التعريف</summary><p style="margin:6px 0 0">مقياس غولدمان للتسطيح (Goldmann Applanation Tonometer) هو المعيار الذهبي لقياس ضغط العين. يُركَّب على المصباح الشقي ويقيس القوة اللازمة لتسطيح مساحة ثابتة من القرنية. المبدأ: قانون إيمبرت–فيك، الضغط = القوة ÷ المساحة (P = F/A).</p></details>
+ <details><summary>الأجزاء</summary><ul>
+  <li>منشور مزدوج (Biprism) يقسم صورة منطقة التسطيح إلى نصفين.</li>
+  <li>ذراع يوازن القوة ويتصل بالمدرج.</li>
+  <li>مدرج من 0 إلى 80 ملم زئبق، والقوة 1 غم تساوي 10 ملم زئبق.</li>
+  <li>علامة حمراء على المنشور لمحاذاة محور الاستجماتيزم.</li>
+ </ul></details>
+ <details><summary>خطوات الفحص</summary><ol>
+  <li>تخدير موضعي للقرنية ثم صبغة الفلورسين.</li>
+  <li>ضوء أزرق كوبالتي بزاوية نحو 60° وتكبير نحو ×10 وشق عريض.</li>
+  <li>ضبط المدرج على 1 غم تقريباً، ثم دفع المصباح ببطء حتى يلمس المنشور مركز القرنية.</li>
+  <li>رؤية نصفي دائرة خضراوين، وتدوير المدرج حتى تتلامس حافتاهما الداخليتان.</li>
+  <li>تسجيل القراءة (يُفضَّل تكرارها)، ثم تعقيم المنشور.</li>
+ </ol></details>
+ <details><summary>مصادر الخطأ</summary><ul>
+  <li><b>سماكة القرنية:</b> الأسمك تعطي قراءة أعلى من الحقيقة، والأرق تعطي أقل.</li>
+  <li><b>الفلورسين:</b> الزائد يسمّك الخطين، والقليل يُضعفهما.</li>
+  <li><b>الاستجماتيزم الكبير:</b> يبدو نصفا الدائرة بيضويين، ويُعالَج بمحاذاة العلامة الحمراء.</li>
+  <li>ضغط الفاحص على الجفن أو إغلاق المريض لعينه بقوة أو حبس نَفَسه.</li>
+ </ul></details>
+ <details><summary>أجهزة أخرى</summary><ul>
+  <li>مقياس بيركنز المحمول (مبدؤه مبدأ غولدمان نفسه).</li>
+  <li>الهواء النافث (Non-contact): بلا تماس ولا تخدير.</li>
+  <li>آي كير (Rebound) وتونو-بين.</li>
+  <li>شيوتز (Schiøtz) بالانخماص، وهو أقدم وأقل دقة.</li>
+ </ul></details>
+ <details><summary>محاذير</summary><ul><li>تجنّب القياس بالتماس عند وجود التهاب قرنية نشط أو جرح مفتوح أو ثقب في الكرة.</li></ul></details>
+</div>
+
+<div class="card"><h2>أسئلة تقويمية <span id="qn" style="color:var(--muted);font-weight:400"></span></h2><div id="qbody"></div></div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const C={n:{i:15,c:545},h:{i:28,c:545},l:{i:8,c:545},tk:{i:15,c:620},tn:{i:15,c:470}};
+function draw(){
+ const k=C[$('cond').value],app=k.i+(k.c-545)*0.05,d=+$('dial').value,th=$('fl2').checked?18:8;
+ $('dv').textContent=d+' ملم زئبق';
+ const r=Math.max(2,Math.min(80,d>0?30*Math.sqrt(d/app):0)),rm=r+th/2;
+ const cx=150,y=120;
+ $('mires').innerHTML=d<=0?'':
+  `<path stroke-width="${th}" d="M${cx-30-rm} ${y}A${rm} ${rm} 0 0 1 ${cx-30+rm} ${y}"/><path stroke-width="${th}" d="M${cx+30-rm} ${y}A${rm} ${rm} 0 0 0 ${cx+30+rm} ${y}"/>`;
+ const st=Math.abs(d-app)<=1?'تلامست الحافتان الداخليتان':d<app?'النصفان متباعدان':'النصفان متداخلان';
+ $('mst').textContent=st;
+ const fw=r*2*0.9;
+ $('cor').setAttribute('d',`M30 215Q${150-fw/2-30} 150 ${150-fw/2} 150L${150+fw/2} 150Q${150+fw/2+30} 150 270 215Z`);
+ $('fl').textContent='القوة: '+(d/10).toFixed(2)+' غم';
+ $('msg').textContent=st==='النصفان متباعدان'?'النصفان متباعدان: القوة قليلة، زِد القراءة.':st==='النصفان متداخلان'?'النصفان متداخلان: القوة زائدة، أنقِص القراءة.':'نقطة النهاية: يمكنك تسجيل القراءة.';
+ $('res').hidden=true;
+}
+$('rec').onclick=()=>{
+ const k=C[$('cond').value],app=k.i+(k.c-545)*0.05,d=+$('dial').value,ok=Math.abs(d-app)<=1;
+ const cl=k.i>21?'مرتفع':k.i<10?'منخفض':'ضمن الطبيعي (10–21)';
+ const ce=app-k.i;
+ $('res').textContent='سجّلت '+d+' ملم زئبق. '+(ok?'قراءة صحيحة لنقطة النهاية. ':'لم تبلغ نقطة النهاية بعد (القراءة الصحيحة نحو '+app.toFixed(1)+'). ')+'الضغط الحقيقي '+k.i+' ملم زئبق ('+cl+')'+(ce!==0?'، وسماكة القرنية '+k.c+' ميكرون تُحدث خطأً قدره '+(ce>0?'+':'')+ce.toFixed(1)+' ملم زئبق.':'.');
+ $('res').hidden=false;
+};
+['cond','fl2'].forEach(i=>$(i).onchange=draw);$('dial').oninput=draw;
+
+const Q=[
+ {q:'على أي مبدأ يعتمد مقياس غولدمان؟',o:['قانون باسكال','قانون إيمبرت–فيك','قانون سنل','قانون بويل'],a:1,e:'الضغط = القوة ÷ مساحة التسطيح (P = F/A).'},
+ {q:'ما نقطة النهاية في القياس؟',o:['تداخل نصفي الدائرة','تباعدهما','تلامس حافتيهما الداخليتين','اختفاء الفلورسين'],a:2,e:'عندها يكون قطر منطقة التسطيح 3.06 ملم.'},
+ {q:'قرنية سميكة جداً تعطي قراءة:',o:['أقل من الحقيقة','أعلى من الحقيقة','مطابقة للحقيقة','لا يمكن قياسها'],a:1,e:'تحتاج القرنية السميكة إلى قوة أكبر لتسطيحها.'},
+ {q:'أي ضوء يُستخدم مع الفلورسين؟',o:['الأخضر','الأحمر','الأبيض','الأزرق الكوبالتي'],a:3,e:'يثير الضوء الأزرق الفلورسين فيتوهج بالأخضر.'},
+ {q:'إذا كان نصفا الدائرة متباعدين فماذا نفعل؟',o:['نزيد القوة','ننقص القوة','نعيد الفلورسين','ننهي الفحص'],a:0,e:'زيادة القوة توسّع منطقة التسطيح فتقترب الحافتان.'}
+];
+let qi=0,qs=0;
+function qshow(){
+ const b=$('qbody');b.innerHTML='';
+ if(qi>=Q.length){$('qn').textContent='';
+  const p=document.createElement('p');p.className='qb';p.textContent='نتيجتك: '+qs+' من '+Q.length;b.appendChild(p);
+  const r=document.createElement('button');r.className='nx chip';r.type='button';r.textContent='إعادة الأسئلة';r.onclick=()=>{qi=0;qs=0;qshow()};b.appendChild(r);return}
+ const c=Q[qi];$('qn').textContent='('+(qi+1)+' من '+Q.length+')';
+ const p=document.createElement('p');p.className='qb';p.textContent=c.q;b.appendChild(p);
+ const btns=c.o.map((t,i)=>{const x=document.createElement('button');x.type='button';x.className='opt';x.textContent=t;
+  x.onclick=()=>{btns.forEach((y,j)=>{y.disabled=true;if(j===c.a)y.classList.add('ok')});
+   if(i===c.a)qs++;else x.classList.add('no');
+   const e=document.createElement('p');e.className='say';e.textContent=(i===c.a?'إجابة صحيحة. ':'إجابة غير صحيحة. ')+c.e;b.appendChild(e);
+   const n=document.createElement('button');n.className='nx chip';n.type='button';n.textContent=qi===Q.length-1?'عرض النتيجة':'السؤال التالي';n.onclick=()=>{qi++;qshow()};b.appendChild(n)};
+  b.appendChild(x);return x});
+}
+draw();qshow();
+</script>
+</body>
+</html>
