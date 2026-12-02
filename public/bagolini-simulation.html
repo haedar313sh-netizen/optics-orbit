@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>محاكاة نظارات باغوليني المخطّطة</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f5f6;--card:#fff;--ink:#14262b;--muted:#566d73;--line:#d3dde0;--acc:#0b7a75;--chip:#e3edee;--onacc:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1619;--card:#162226;--ink:#e4eef0;--muted:#93a8ae;--line:#27373c;--acc:#5fd0c4;--chip:#1e2d32;--onacc:#06201d}}
+:root[data-theme="dark"]{--bg:#0e1619;--card:#162226;--ink:#e4eef0;--muted:#93a8ae;--line:#27373c;--acc:#5fd0c4;--chip:#1e2d32;--onacc:#06201d}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",Tahoma,system-ui,sans-serif;line-height:1.7}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0 0}
+.sub{color:var(--muted);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}
+h2{font-size:1rem;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button.chip,button.nx{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+button.chip[aria-pressed="true"],button.nx{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+button.nx{margin-top:10px}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ctl{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:760px){.ctl{grid-template-columns:1fr 1fr}}
+label{display:block;font-size:.9rem;color:var(--muted)}
+select{font:inherit;width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--ink)}
+.screen{background:#070b0d;border-radius:12px;padding:8px;color:#9fb4ba;font-size:.8rem}
+.screen svg{display:block;width:100%;height:auto;max-width:420px;margin:0 auto}
+.say{margin:10px 0 0;padding:10px 12px;border-radius:8px;background:var(--chip)}
+details{border-top:1px solid var(--line);padding:8px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:600}
+details ul,details ol{margin:6px 0 0;padding-inline-start:22px}
+.opt{display:block;width:100%;text-align:right;font:inherit;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:10px;padding:10px 12px;margin-top:8px;cursor:pointer}
+.opt.ok{border-color:#1a9c5b;background:#1a9c5b;color:#fff}
+.opt.no{border-color:#c0392b;background:#c0392b;color:#fff}
+.qb{font-size:1.05rem;font-weight:600;margin:6px 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>محاكاة نظارات باغوليني المخطّطة</h1>
+<p class="sub">انظر إلى ما يصفه المريض ويراه، ثم فسّر الرسم قبل أن تكشف الجواب.</p>
+
+<div class="card">
+ <h2>أجزاء النظارات</h2>
+ <div class="screen"><svg viewBox="0 0 600 260" role="img" aria-label="رسم توضيحي لنظارات باغوليني" style="max-width:none">
+  <defs>
+   <pattern id="s1" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9fb4ba" stroke-width="1"/></pattern>
+   <pattern id="s2" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(135)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9fb4ba" stroke-width="1"/></pattern>
+  </defs>
+  <g fill="none" stroke="#9fb4ba" stroke-width="3"><line x1="250" y1="110" x2="270" y2="110"/><line x1="130" y1="100" x2="60" y2="85"/><line x1="390" y1="100" x2="460" y2="85"/></g>
+  <circle cx="190" cy="110" r="60" fill="url(#s1)" stroke="#9fb4ba" stroke-width="4"/>
+  <circle cx="330" cy="110" r="60" fill="url(#s2)" stroke="#9fb4ba" stroke-width="4"/>
+  <circle cx="540" cy="150" r="22" fill="#ffd36b" opacity=".25"/><circle cx="540" cy="150" r="8" fill="#fff3c4"/>
+  <line x1="400" y1="120" x2="520" y2="148" stroke="#ffd36b" stroke-dasharray="6 5"/>
+  <g fill="#ffd36b"><circle cx="260" cy="110" r="11"/><circle cx="190" cy="205" r="11"/><circle cx="330" cy="205" r="11"/><circle cx="150" cy="70" r="11"/><circle cx="540" cy="205" r="11"/></g>
+  <g font-size="13" text-anchor="middle" fill="#111" font-weight="600"><text x="260" y="114">1</text><text x="190" y="209">2</text><text x="330" y="209">3</text><text x="150" y="74">4</text><text x="540" y="209">5</text></g>
+ </svg></div>
+ <ol style="margin:10px 0 0;padding-inline-start:22px">
+  <li>الإطار (أو إطار تجريبي) الذي يحمل العدستين.</li>
+  <li>عدسة العين اليمنى المخطّطة.</li>
+  <li>عدسة العين اليسرى المخطّطة، وخطوطها متعامدة على خطوط العدسة الأخرى.</li>
+  <li>الخطوط الدقيقة المتوازية، وهي التي تحوّل الضوء النقطي إلى خط مضيء.</li>
+  <li>مصدر ضوء نقطي يُنظر إليه من 6 م ومن 33 سم.</li>
+ </ol>
+ <p style="color:var(--muted);font-size:.85rem;margin:8px 0 0">رسم توضيحي مبسّط وليس صورة فعلية للجهاز.</p>
+</div>
+
+<div class="card">
+ <h2>الحالة</h2>
+ <div class="ctl">
+  <label>اختر الحالة <select id="cs"></select></label>
+  <div><div style="font-size:.9rem;color:var(--muted)">تغطية إحدى العينين</div>
+   <div class="chips" id="cv" style="margin-top:4px"></div></div>
+ </div>
+ <div class="chips" style="margin-top:12px">
+  <button class="chip" id="rnd" type="button">حالة عشوائية</button>
+  <button class="chip" id="rev" type="button" aria-pressed="false">اكشف التفسير</button>
+ </div>
+</div>
+
+<div class="card">
+ <h2>ما يراه المريض</h2>
+ <div class="screen"><svg viewBox="0 0 300 240" role="img" aria-label="ما يراه المريض"><rect width="300" height="240" fill="#05080a"/><g id="pv"></g>
+  <g font-size="11"><text x="10" y="226" fill="#ffd36b">ذهبي: خط العين اليمنى</text><text x="290" y="226" text-anchor="end" fill="#7fb9ff">أزرق: خط العين اليسرى</text></g></svg>
+  <div style="padding:4px 6px 0">الألوان للتوضيح فقط، فالخطان في الواقع أبيضان.</div></div>
+ <p class="say" id="say"></p>
+ <p class="say" id="cvr"></p>
+ <p class="say" id="intr" hidden></p>
+</div>
+
+<div class="card">
+ <h2>المحاضرة</h2>
+ <details open><summary>التعريف</summary><p style="margin:6px 0 0">نظارات باغوليني المخطّطة عدستان مستويتان (بلا قدرة انكسارية) عليهما خطوط دقيقة متوازية، تجعل الضوء النقطي يبدو خطاً مضيئاً عمودياً على اتجاه الخطوط. تقيّم الرؤية الثنائية في ظروف شبه طبيعية، لأن العينين مفتوحتان والمريض يرى محيطه.</p></details>
+ <details><summary>خطوات الفحص</summary><ol>
+  <li>غرفة خافتة وضوء نقطي، من 6 م ثم من 33 سم.</li>
+  <li>وضع النظارات بحيث تتعامد الخطوط في العدستين (مثلاً 45° و135°) مع التصحيح الانكساري إن وُجد.</li>
+  <li>سؤال المريض دون توجيه: كم ضوءاً ترى؟ وكم خطاً؟ وهل يتقاطعان؟ وهل الخطان كاملان؟</li>
+  <li>إجراء اختبار التغطية وربط وصف المريض بوجود الحَوَل.</li>
+  <li>تغطية إحدى العينين للتأكد من أن كل عين ترى خطها.</li>
+ </ol></details>
+ <details><summary>تفسير النتائج</summary><ul>
+  <li><b>خطان متقاطعان على ضوء واحد:</b> رؤية ثنائية مع إدراك متزامن، وتكون طبيعية إن لم يكن هناك حَوَل ظاهر.</li>
+  <li><b>الشكل نفسه مع حَوَل ظاهر:</b> استجابة شبكية شاذة متناغمة.</li>
+  <li><b>ضوءان وخطان لا يتقاطعان:</b> ازدواج (غير متقاطع في الحَوَل الداخلي، ومتقاطع في الخارجي) مع استجابة شبكية طبيعية.</li>
+  <li><b>خط واحد فقط:</b> كبت في العين التي لا يظهر خطها.</li>
+  <li><b>خط منقطع في مركزه:</b> كبت مركزي، ويُشاهد في الحَوَل الدقيق (Microtropia).</li>
+ </ul></details>
+ <details><summary>المزايا والمحددات</summary><ul>
+  <li><b>مزايا:</b> بسيطة ومحمولة وقريبة من الظروف الطبيعية ولا تغيّر وضع العينين كثيراً.</li>
+  <li><b>محددات:</b> لا تقيس زاوية الحَوَل، وتتأثر بسطوع الغرفة ونوع مصدر الضوء، وتتطلب أسئلة غير موجِّهة.</li>
+ </ul></details>
+</div>
+
+<div class="card"><h2>أسئلة تقويمية <span id="qn" style="color:var(--muted);font-weight:400"></span></h2><div id="qbody"></div></div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const CASES={
+ bsv:{n:'رؤية ثنائية طبيعية',xR:150,xL:150,say:'أرى ضوءاً واحداً وخطين متقاطعين على شكل X.',cov:'لا حَوَل ظاهر.',int:'رؤية ثنائية مع إدراك متزامن واستجابة شبكية طبيعية.'},
+ eso:{n:'حَوَل داخلي مع ازدواج',xR:150,xL:105,say:'أرى ضوءين، وعند كل ضوء خط، ولا يتقاطع الخطان.',cov:'حَوَل داخلي ظاهر في العين اليسرى.',int:'ازدواج غير متقاطع (Uncrossed) مع استجابة شبكية طبيعية.'},
+ exo:{n:'حَوَل خارجي مع ازدواج',xR:150,xL:195,say:'أرى ضوءين، وعند كل ضوء خط، ولا يتقاطع الخطان.',cov:'حَوَل خارجي ظاهر في العين اليسرى.',int:'ازدواج متقاطع (Crossed) مع استجابة شبكية طبيعية.'},
+ arc:{n:'حَوَل داخلي مع استجابة شبكية شاذة',xR:150,xL:150,say:'أرى ضوءاً واحداً وخطين متقاطعين على شكل X.',cov:'حَوَل داخلي ظاهر في العين اليسرى.',int:'استجابة شبكية شاذة متناغمة: الرسم مثل الطبيعي لكن يوجد حَوَل ظاهر.'},
+ sup:{n:'كبت العين اليسرى',xR:150,xL:null,say:'أرى ضوءاً واحداً وخطاً واحداً فقط.',cov:'حَوَل داخلي ظاهر في العين اليسرى.',int:'كبت في العين اليسرى: لا يُرى خطها أثناء الرؤية الثنائية.'},
+ cent:{n:'كبت مركزي (حَوَل دقيق)',xR:150,xL:150,gap:true,say:'أرى ضوءاً واحداً وخطين، لكن أحدهما ينقطع عند الضوء.',cov:'لا حَوَل ظاهر أو حَوَل دقيق جداً.',int:'كبت مركزي في العين اليسرى (Microtropia): بقعة كبت صغيرة عند مركز الإبصار.'}
+};
+const S={c:'bsv',cov:'none',rev:false};
+const line=(cx,dir,col,gap)=>{const L=100,k=Math.SQRT1_2,dx=L*k,dy=-dir*L*k,g=gap?16:0;
+ const seg=(a,b)=>`<line x1="${cx+a*dx/L}" y1="${120+a*dy/L}" x2="${cx+b*dx/L}" y2="${120+b*dy/L}" stroke="${col}" stroke-width="3" stroke-linecap="round"/>`;
+ return g?seg(-L,-g)+seg(g,L):seg(-L,L)};
+const light=x=>`<circle cx="${x}" cy="120" r="18" fill="#fff3c4" opacity=".22"/><circle cx="${x}" cy="120" r="6" fill="#fff"/>`;
+function draw(){
+ const c=CASES[S.c];let s='';
+ if(S.cov==='R'){s=line(150,-1,'#7fb9ff')+light(150)}
+ else if(S.cov==='L'){s=line(150,1,'#ffd36b')+light(150)}
+ else{
+  s=line(c.xR,1,'#ffd36b');
+  if(c.xL!==null)s+=line(c.xL,-1,'#7fb9ff',c.gap);
+  s+=light(c.xR);if(c.xL!==null&&c.xL!==c.xR)s+=light(c.xL);
+ }
+ $('pv').innerHTML=s;
+ $('say').textContent='يقول المريض: '+(S.cov==='none'?c.say:'أرى ضوءاً واحداً وخطاً واحداً فقط.');
+ $('cvr').textContent='اختبار التغطية: '+c.cov;
+ $('intr').textContent='التفسير: '+c.int;$('intr').hidden=!S.rev;
+ $('rev').setAttribute('aria-pressed',S.rev);$('rev').textContent=S.rev?'أخفِ التفسير':'اكشف التفسير';
+}
+Object.keys(CASES).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=CASES[k].n;$('cs').appendChild(o)});
+$('cs').onchange=e=>{S.c=e.target.value;S.rev=false;draw()};
+[['none','بدون تغطية'],['R','تغطية اليمنى'],['L','تغطية اليسرى']].forEach(([k,t])=>{const b=document.createElement('button');b.className='chip';b.type='button';b.textContent=t;b.dataset.k=k;
+ b.onclick=()=>{S.cov=k;document.querySelectorAll('#cv button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===k));draw()};b.setAttribute('aria-pressed',k==='none');$('cv').appendChild(b)});
+$('rnd').onclick=()=>{const ks=Object.keys(CASES);S.c=ks[Math.floor(Math.random()*ks.length)];S.rev=false;S.cov='none';$('cs').value=S.c;document.querySelectorAll('#cv button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k==='none'));draw()};
+$('rev').onclick=()=>{S.rev=!S.rev;draw()};
+
+const Q=[
+ {q:'ماذا يرى المريض عند النظر إلى ضوء نقطي عبر عدسة باغوليني؟',o:['حلقة ملوّنة','خطاً مضيئاً يمر بالضوء','نقطتين منفصلتين','لا يرى الضوء'],a:1,e:'الخطوط الدقيقة تمدّ الضوء النقطي إلى خط عمودي على اتجاهها.'},
+ {q:'خطان متقاطعان على ضوء واحد مع حَوَل ظاهر في اختبار التغطية يعني:',o:['رؤية طبيعية','كبت','استجابة شبكية شاذة','عمى ألوان'],a:2,e:'الرسم يبدو طبيعياً رغم وجود الحَوَل، وهذه علامة الاستجابة الشبكية الشاذة المتناغمة.'},
+ {q:'رؤية خط واحد فقط تدل على:',o:['ازدواج','كبت في إحدى العينين','رؤية ثنائية','استجماتيزم'],a:1,e:'العين التي لا يُرى خطها مكبوتة أثناء الرؤية الثنائية.'},
+ {q:'ضوءان وخطان لا يتقاطعان في حَوَل داخلي يسمى:',o:['ازدواجاً غير متقاطع','ازدواجاً متقاطعاً','كبتاً مركزياً','دمجاً'],a:0,e:'في الحَوَل الداخلي تقع صورة العين الحائدة في جهتها نفسها.'},
+ {q:'ما ميزة نظارات باغوليني على السينوبتوفور؟',o:['تقيس الزاوية بدقة','تُفحص بعينين مفتوحتين وظروف شبه طبيعية','لا تحتاج إلى ضوء','تغني عن اختبار التغطية'],a:1,e:'يرى المريض محيطه، فتقترب النتيجة من الحياة اليومية.'}
+];
+let qi=0,qs=0;
+function qshow(){
+ const b=$('qbody');b.innerHTML='';
+ if(qi>=Q.length){$('qn').textContent='';
+  const p=document.createElement('p');p.className='qb';p.textContent='نتيجتك: '+qs+' من '+Q.length;b.appendChild(p);
+  const r=document.createElement('button');r.className='nx';r.type='button';r.textContent='إعادة الأسئلة';r.onclick=()=>{qi=0;qs=0;qshow()};b.appendChild(r);return}
+ const c=Q[qi];$('qn').textContent='('+(qi+1)+' من '+Q.length+')';
+ const p=document.createElement('p');p.className='qb';p.textContent=c.q;b.appendChild(p);
+ const btns=c.o.map((t,i)=>{const x=document.createElement('button');x.type='button';x.className='opt';x.textContent=t;
+  x.onclick=()=>{btns.forEach((y,j)=>{y.disabled=true;if(j===c.a)y.classList.add('ok')});
+   if(i===c.a)qs++;else x.classList.add('no');
+   const e=document.createElement('p');e.className='say';e.textContent=(i===c.a?'إجابة صحيحة. ':'إجابة غير صحيحة. ')+c.e;b.appendChild(e);
+   const n=document.createElement('button');n.className='nx';n.type='button';n.textContent=qi===Q.length-1?'عرض النتيجة':'السؤال التالي';n.onclick=()=>{qi++;qshow()};b.appendChild(n)};
+  b.appendChild(x);return x});
+}
+draw();qshow();
+</script>
+</body>
+</html>
