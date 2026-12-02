@@ -97,6 +97,18 @@ const curriculum = [
   ]
 ]
 
+function SimulationFrame({title, file}) {
+  return (
+    <iframe
+      title={title}
+      src={`${import.meta.env.BASE_URL}${file}`}
+      sandbox="allow-scripts"
+      loading="lazy"
+      style={{width: '100%', height: '78vh', border: 0, borderRadius: '12px'}}
+    />
+  )
+}
+
 export default function App() {
   const [department, setDepartment] = useState(null)
   const [stage, setStage] = useState(null)
@@ -283,12 +295,21 @@ export default function App() {
           <div style={{...card, cursor: 'default'}}>
             <h2>{activity}</h2>
               {activity === 'المحاكاة العملية' && /^الأجهزة البصرية(?:\s+\d+)?$/.test(subject) ? (
-                <iframe
-                  title="محاكاة المصباح الشقي"
-                  src={`${import.meta.env.BASE_URL}slit-lamp-simulation.html`}
-                  sandbox="allow-scripts"
-                  style={{width: '100%', height: '78vh', border: 0, borderRadius: '12px'}}
-                />
+                ['الأجهزة البصرية 3', 'الأجهزة البصرية 4'].includes(subject) ? (
+                  <>
+                    {[
+                      ['محاكاة المصباح الشقي', 'slit-lamp-simulation.html'],
+                      ['محاكاة جهاز السينوبتوفور', 'synoptophore-simulation.html'],
+                    ].map(([title, file], index) => (
+                      <details key={file} name="optical-instruments-simulations" open={index === 0}>
+                        <summary style={{cursor: 'pointer', padding: '12px'}}>{title}</summary>
+                        <SimulationFrame title={title} file={file} />
+                      </details>
+                    ))}
+                  </>
+                ) : (
+                  <SimulationFrame title="محاكاة المصباح الشقي" file="slit-lamp-simulation.html" />
+                )
               ) : (
                 <p>سيضاف المحتوى التعليمي الخاص بهذه المادة لاحقاً.</p>
               )}

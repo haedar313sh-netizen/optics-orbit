@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>محاكاة جهاز السينوبتوفور</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f5f6;--card:#fff;--ink:#14262b;--muted:#566d73;--line:#d3dde0;--acc:#0b7a75;--chip:#e3edee;--onacc:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1619;--card:#162226;--ink:#e4eef0;--muted:#93a8ae;--line:#27373c;--acc:#5fd0c4;--chip:#1e2d32;--onacc:#06201d}}
+:root[data-theme="dark"]{--bg:#0e1619;--card:#162226;--ink:#e4eef0;--muted:#93a8ae;--line:#27373c;--acc:#5fd0c4;--chip:#1e2d32;--onacc:#06201d}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",Tahoma,system-ui,sans-serif;line-height:1.7}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0 0}
+.sub{color:var(--muted);margin:0 0 14px}
+.views{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:760px){.views{grid-template-columns:1fr 1fr}}
+.screen{background:#070b0d;border-radius:12px;padding:8px;color:#9fb4ba;font-size:.8rem}
+.screen svg{display:block;width:100%;height:auto}
+.cap{padding:4px 6px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}
+h2{font-size:1rem;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button.chip,button.nx{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+button.chip[aria-pressed="true"]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+button.nx{background:var(--acc);color:var(--onacc);border-color:var(--acc);margin-top:10px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ctl{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:760px){.ctl{grid-template-columns:1fr 1fr}}
+label{display:block;font-size:.9rem;color:var(--muted)}
+label b{color:var(--ink);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--acc)}
+input[type=checkbox]{accent-color:var(--acc);width:18px;height:18px;vertical-align:middle;margin-inline-end:6px}
+select{font:inherit;width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--ink)}
+.say{margin:10px 0 0;padding:10px 12px;border-radius:8px;background:var(--chip)}
+details{border-top:1px solid var(--line);padding:8px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:600}
+details ul,details ol{margin:6px 0 0;padding-inline-start:22px}
+.opt{display:block;width:100%;text-align:right;font:inherit;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:10px;padding:10px 12px;margin-top:8px;cursor:pointer}
+.opt.ok{border-color:#1a9c5b;background:#1a9c5b;color:#fff}
+.opt.no{border-color:#c0392b;background:#c0392b;color:#fff}
+.qb{font-size:1.05rem;font-weight:600;margin:6px 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>محاكاة جهاز السينوبتوفور (Synoptophore)</h1>
+<p class="sub">اختر حالة مريض، وحرّك ذراع الجهاز لتجد زاوية الحَوَل، ثم راقب ما يراه المريض.</p>
+
+<div class="views">
+ <div class="screen">
+  <svg viewBox="0 0 400 300" role="img" aria-label="مخطط علوي للجهاز والعينين">
+   <g font-size="12" fill="#9fb4ba"><text x="290" y="285" text-anchor="middle">العين اليمنى (المثبِّتة)</text><text x="110" y="285" text-anchor="middle">العين اليسرى (الحائدة)</text></g>
+   <rect x="276" y="40" width="28" height="150" rx="4" fill="#2d4047" stroke="#6e8a91"/>
+   <line x1="290" y1="230" x2="290" y2="20" stroke="#ffd36b" stroke-dasharray="5 5"/>
+   <g id="lt"><rect x="-14" y="-190" width="28" height="150" rx="4" fill="#2d4047" stroke="#6e8a91"/><rect x="-10" y="-186" width="20" height="10" fill="#fff3c4"/></g>
+   <g id="lg"><line x1="0" y1="0" x2="0" y2="-210" stroke="#ffd36b" stroke-dasharray="5 5"/></g>
+   <circle cx="110" cy="230" r="26" fill="#e9eef0"/><circle cx="290" cy="230" r="26" fill="#e9eef0"/>
+   <circle cx="290" cy="210" r="9" fill="#27434a"/>
+   <g id="lp"><circle cx="0" cy="-20" r="9" fill="#27434a"/></g>
+   <text id="tt" x="200" y="22" text-anchor="middle" font-size="13" fill="#fff3c4"></text>
+  </svg>
+  <div class="cap">منظر علوي: الذراع الأيسر قابل للتحريك، والأيمن ثابت على الصفر.</div>
+ </div>
+ <div class="screen">
+  <svg viewBox="0 0 300 240" role="img" aria-label="ما يراه المريض">
+   <rect width="300" height="240" fill="#10181b"/><g id="pv"></g>
+  </svg>
+  <div class="cap">ما يراه المريض داخل الجهاز</div>
+ </div>
+</div>
+
+<div class="card">
+ <h2>المريض</h2>
+ <div class="ctl">
+  <label>الحالة <select id="cond">
+   <option value="ortho">عين سليمة</option>
+   <option value="eso" selected>حَوَل داخلي 15°</option>
+   <option value="exo">حَوَل خارجي 20°</option>
+   <option value="hyper">حَوَل عمودي علوي 8°</option>
+   <option value="arc">حَوَل داخلي 20° مع استجابة شبكية شاذة</option>
+  </select></label>
+  <div><label><input type="checkbox" id="fus">المريض لديه قدرة على الدمج</label>
+  <label><input type="checkbox" id="sup">كبت في العين الحائدة</label></div>
+ </div>
+</div>
+
+<div class="card">
+ <h2>درجة الشرائح</h2>
+ <div class="chips" id="gr"></div>
+ <h2 style="margin-top:14px">الأذرع</h2>
+ <div class="ctl">
+  <label>الزاوية الأفقية للذراع الأيسر: <b id="tav"></b><input id="ta" type="range" min="-40" max="40" step="1" value="0"></label>
+  <label>الزاوية العمودية: <b id="tvv"></b><input id="tv" type="range" min="-20" max="20" step="1" value="0"></label>
+ </div>
+ <div class="chips" style="margin-top:12px">
+  <button class="chip" id="alt" type="button" aria-pressed="false">الإضاءة بالتناوب (قياس موضوعي)</button>
+  <button class="chip" id="rev" type="button" aria-pressed="false">اكشف الانحراف الحقيقي</button>
+ </div>
+ <p class="say" id="msg"></p>
+</div>
+
+<div class="card">
+ <h2>المحاضرة</h2>
+ <details open><summary>التعريف</summary><p style="margin:6px 0 0">جهاز يعرض لكل عين صورة مختلفة على حدة داخل أنبوبين قابلين للحركة، فيقيس زاوية الحَوَل ويقيّم الرؤية الثنائية، ويُستخدم أيضاً في التمارين التقويمية (Orthoptic exercises).</p></details>
+ <details><summary>الأجزاء</summary><ul>
+  <li>ذراعان (أنبوبان) يتحرك كلٌّ منهما أفقياً وعمودياً ودورانياً.</li>
+  <li>حامل شرائح في نهاية كل ذراع، وعدسة +6.5 دبتر في العينية تُبعد الصورة بصرياً وتقلل التكيّف.</li>
+  <li>مقاييس للزوايا (أفقي وعمودي ودوراني) بالدرجات.</li>
+  <li>إضاءة لكل ذراع مع مفتاح للتبديل بينهما وتحكم بالسطوع.</li>
+  <li>مسند للذقن والجبهة لتثبيت الرأس.</li>
+ </ul></details>
+ <details><summary>درجات الإدراك الثلاث</summary><ul>
+  <li><b>الدرجة الأولى (إدراك متزامن):</b> صورتان منفصلتان كالأسد والقفص.</li>
+  <li><b>الدرجة الثانية (دمج):</b> صورتان ناقصتان تكمل إحداهما الأخرى، وقدرة المريض على دمجهما ومتابعة الحركة.</li>
+  <li><b>الدرجة الثالثة (رؤية مجسمة):</b> صورتان بينهما اختلاف طفيف تعطيان إحساس العمق.</li>
+ </ul></details>
+ <details><summary>خطوات الفحص</summary><ol>
+  <li>اضبط مسند الذقن والجبهة وعدسات العينيات بحسب المريض.</li>
+  <li><b>القياس الموضوعي:</b> ضع الشريحة وبدّل الإضاءة بين الذراعين، وحرّك الذراع حتى تتوقف حركة إعادة التثبيت في العين الحائدة.</li>
+  <li><b>القياس الذاتي:</b> حرّك الذراع حتى يخبرك المريض أن الأسد داخل القفص.</li>
+  <li>قارن القياسين، وانتقل بعدها لتقييم الدمج ثم المجسمة.</li>
+ </ol></details>
+ <details><summary>الاستخدامات السريرية</summary><ul>
+  <li>قياس زاوية الحَوَل الموضوعية والذاتية.</li>
+  <li>كشف الاستجابة الشبكية الشاذة (ARC): تختلف الزاويتان، والفرق بينهما هو زاوية الشذوذ.</li>
+  <li>كشف الكبت وتقييم الرؤية الثنائية.</li>
+  <li>قياس مدى الدمج (Fusional amplitude).</li>
+  <li>التمارين التقويمية لتحسين الدمج والمجسمة.</li>
+ </ul></details>
+ <details><summary>الأخطاء الشائعة</summary><ul>
+  <li>عدم تثبيت رأس المريض أو ضبط المسافة بين البؤبؤين.</li>
+  <li>تحريك الذراع بسرعة، فيُفقد الانتباه إلى حركة العين.</li>
+  <li>الخلط بين الزاوية الموضوعية والذاتية عند تدوين النتائج.</li>
+ </ul></details>
+</div>
+
+<div class="card"><h2>أسئلة تقويمية <span id="qn" style="color:var(--muted);font-weight:400"></span></h2><div id="qbody"></div></div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const C={ortho:{h:0,hs:0,v:0},eso:{h:15,hs:15,v:0},exo:{h:-20,hs:-20,v:0},hyper:{h:0,hs:0,v:8},arc:{h:20,hs:12,v:0}};
+const G=[[1,'الدرجة الأولى: إدراك متزامن'],[2,'الدرجة الثانية: دمج'],[3,'الدرجة الثالثة: مجسمة']];
+const S={g:1,alt:false,rev:false};
+const lab=h=>h===0?'0°':Math.abs(h)+'° '+(h>0?'داخلي':'خارجي');
+const cage=()=>{let s='<rect x="95" y="50" width="110" height="140" rx="4" fill="none" stroke="#8fa3a8" stroke-width="3"/>';for(let x=111;x<205;x+=16)s+=`<line x1="${x}" y1="50" x2="${x}" y2="190" stroke="#8fa3a8" stroke-width="3"/>`;return s};
+const lion=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="30" fill="#d98a2b"/><circle r="19" fill="#f2c066"/><circle cx="-7" cy="-4" r="2.5" fill="#222"/><circle cx="7" cy="-4" r="2.5" fill="#222"/><path d="M-4 5h8l-4 5z" fill="#6b3a1a"/></g>`;
+const houseA=()=>'<rect x="105" y="105" width="90" height="70" fill="none" stroke="#9fb4ba" stroke-width="3"/><path d="M95 105L150 60L205 105Z" fill="none" stroke="#9fb4ba" stroke-width="3"/>';
+const houseB=(x,y,c)=>`<g transform="translate(${x} ${y})" fill="${c}"><rect x="138" y="135" width="24" height="40"/><rect x="115" y="117" width="14" height="14"/><rect x="171" y="117" width="14" height="14"/></g>`;
+const ring=(x,c)=>`<circle cx="${x}" cy="120" r="34" fill="none" stroke="${c}" stroke-width="6"/>`;
+
+function draw(){
+ const c=C[$('cond').value],ta=+$('ta').value,tv=+$('tv').value,fus=$('fus').checked,sup=$('sup').checked;
+ $('tav').textContent=lab(ta);$('tvv').textContent=tv===0?'0°':Math.abs(tv)+'° '+(tv>0?'علوي':'سفلي');
+ $('lt').setAttribute('transform',`translate(110 230) rotate(${ta})`);
+ $('lg').setAttribute('transform',`translate(110 230) rotate(${c.h})`);
+ $('lp').setAttribute('transform',`translate(110 230) rotate(${c.h})`);
+ $('tt').textContent='قراءة الذراع: '+lab(ta);
+ const dx=Math.max(-110,Math.min(110,(c.hs-ta)*4)),dy=Math.max(-90,Math.min(90,(c.v-tv)*4));
+ const ok=Math.abs(c.hs-ta)<=2&&Math.abs(c.v-tv)<=2;
+ let g='',m='';
+ if(S.g===1){
+  g=cage()+(sup?'':lion(150+dx,120+dy));
+  m=sup?'يرى المريض القفص فقط: كبت في العين الحائدة.':ok?'الأسد داخل القفص: الزاوية الذاتية '+lab(ta)+'.':'الأسد خارج القفص بمقدار '+Math.abs(c.hs-ta)+'° أفقياً و'+Math.abs(c.v-tv)+'° عمودياً.';
+ }else if(S.g===2){
+  if(sup){g=houseA();m='يرى المنزل دون الباب والنوافذ: كبت.'}
+  else if(ok&&fus){g=houseA()+houseB(0,0,'#ffd36b');m='تم الدمج: ظهر المنزل كاملاً.'}
+  else if(ok){g=houseA()+houseB(7,5,'#ffd36b');m='الصورتان متراكبتان دون دمج: الصورة غير ثابتة.'}
+  else{g=houseA()+houseB(dx,dy,'#ffd36b');m='الصورتان منفصلتان: اضبط الذراع أولاً.'}
+ }else{
+  if(sup){g=ring(150,'#ff6b6b');m='يرى حلقة واحدة فقط: كبت.'}
+  else if(ok&&fus){g='<ellipse cx="150" cy="170" rx="38" ry="8" fill="#000" opacity=".5"/>'+ring(150,'#ffd36b')+'<circle cx="150" cy="120" r="24" fill="#ffd36b" opacity=".12"/><text x="150" y="215" font-size="13" text-anchor="middle" fill="#ffd36b">الحلقة بارزة نحوك: رؤية مجسمة</text>';m='رؤية مجسمة موجودة.'}
+  else if(ok){g=ring(146,'#ff6b6b')+ring(154,'#4da3ff');m='لا مجسمة دون دمج: الحلقتان مسطحتان.'}
+  else{g=ring(150,'#ff6b6b')+ring(150+dx,'#4da3ff');m='الحلقتان منفصلتان: اضبط الذراع أولاً.'}
+ }
+ $('pv').innerHTML=g;
+ if(S.alt){
+  const e=Math.abs(c.h-ta),ev=Math.abs(c.v-tv);
+  m+=' | الإضاءة بالتناوب: '+(e<=1&&ev<=1?'لا حركة في العين الحائدة، الزاوية الموضوعية '+lab(ta)+'.':'العين تعيد التثبيت '+e+'° '+(ta<c.h?'للخارج':'للداخل')+(ev>1?' مع حركة عمودية '+ev+'°':'')+'.');
+ }
+ if(S.rev){
+  m+=' | الحقيقة: موضوعي '+lab(c.h)+'، ذاتي '+lab(c.hs)+(c.v?'، عمودي '+c.v+'° علوي':'')+(c.h!==c.hs?'، زاوية الشذوذ '+Math.abs(c.h-c.hs)+'° (ARC).':'.');
+ }
+ $('msg').textContent=m;
+}
+G.forEach(([k,t])=>{const b=document.createElement('button');b.className='chip';b.type='button';b.textContent=t;b.dataset.k=k;b.onclick=()=>{S.g=k;mk();draw()};$('gr').appendChild(b)});
+function mk(){document.querySelectorAll('#gr button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===S.g))}
+['cond','fus','sup'].forEach(i=>$(i).onchange=draw);['ta','tv'].forEach(i=>$(i).oninput=draw);
+$('alt').onclick=e=>{S.alt=!S.alt;e.target.setAttribute('aria-pressed',S.alt);draw()};
+$('rev').onclick=e=>{S.rev=!S.rev;e.target.setAttribute('aria-pressed',S.rev);draw()};
+
+const Q=[
+ {q:'أي درجة من درجات السينوبتوفور تقيّم الإدراك المتزامن؟',o:['الأولى','الثانية','الثالثة','لا واحدة منها'],a:0,e:'الدرجة الأولى تعرض صورتين منفصلتين كالأسد والقفص.'},
+ {q:'ما الغرض من إضاءة الذراعين بالتناوب؟',o:['قياس الزاوية الذاتية','قياس الزاوية الموضوعية','تقييم المجسمة','قياس ضغط العين'],a:1,e:'تتوقف حركة إعادة التثبيت عند الزاوية الموضوعية.'},
+ {q:'اختلاف الزاوية الموضوعية عن الذاتية يوحي بـ:',o:['كبت','حَسَر','استجابة شبكية شاذة','ساد'],a:2,e:'الفرق بين الزاويتين هو زاوية الشذوذ في الاستجابة الشبكية الشاذة.'},
+ {q:'الدرجة الثالثة تقيّم:',o:['الدمج','الرؤية المجسمة','الكبت','حدة الإبصار'],a:1,e:'تعرض صورتين بينهما اختلاف طفيف فيظهر العمق.'},
+ {q:'ما فائدة عدسة +6.5 دبتر في العينية؟',o:['تكبير الصورة','تلوين الصورة','إبعاد الصورة بصرياً وتقليل التكيّف','قياس الانكسار'],a:2,e:'تجعل الصورة كأنها بعيدة فيقل جهد التكيّف.'}
+];
+let qi=0,qs=0;
+function qshow(){
+ const b=$('qbody');b.innerHTML='';
+ if(qi>=Q.length){$('qn').textContent='';
+  const p=document.createElement('p');p.className='qb';p.textContent='نتيجتك: '+qs+' من '+Q.length;b.appendChild(p);
+  const r=document.createElement('button');r.className='nx';r.type='button';r.textContent='إعادة الأسئلة';r.onclick=()=>{qi=0;qs=0;qshow()};b.appendChild(r);return}
+ const c=Q[qi];$('qn').textContent='('+(qi+1)+' من '+Q.length+')';
+ const p=document.createElement('p');p.className='qb';p.textContent=c.q;b.appendChild(p);
+ const btns=c.o.map((t,i)=>{const x=document.createElement('button');x.type='button';x.className='opt';x.textContent=t;
+  x.onclick=()=>{btns.forEach((y,j)=>{y.disabled=true;if(j===c.a)y.classList.add('ok')});
+   if(i===c.a)qs++;else x.classList.add('no');
+   const e=document.createElement('p');e.className='say';e.textContent=(i===c.a?'إجابة صحيحة. ':'إجابة غير صحيحة. ')+c.e;b.appendChild(e);
+   const n=document.createElement('button');n.className='nx';n.type='button';n.textContent=qi===Q.length-1?'عرض النتيجة':'السؤال التالي';n.onclick=()=>{qi++;qshow()};b.appendChild(n)};
+  b.appendChild(x);return x});
+}
+mk();draw();qshow();
+</script>
+</body>
+</html>
