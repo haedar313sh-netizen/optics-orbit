@@ -1,0 +1,297 @@
+import { useState } from 'react'
+
+const departments = [
+  { name: 'تقنيات البصريات', en: 'Optics Techniques', icon: '👁️', color: '#38bdf8' },
+  { name: 'التجميل والليزر', en: 'Cosmetology & Laser', icon: '✨', color: '#c084fc' },
+  { name: 'الأشعة والسونار', en: 'Radiology & Sonography', icon: '🩻', color: '#34d399' },
+  { name: 'تقنيات المختبرات الطبية', en: 'Medical Laboratory', icon: '🔬', color: '#fbbf24' }
+]
+
+const stages = [
+  'المرحلة الأولى',
+  'المرحلة الثانية',
+  'المرحلة الثالثة',
+  'المرحلة الرابعة'
+]
+
+const curriculum = [
+  [
+    [
+      'تشريح الرأس والرقبة',
+      'مبادئ الكيمياء',
+      'الفيزياء الطبية والبصرية 1',
+      'الأحياء 1',
+      'مبادئ الحاسوب 1',
+      'حقوق الإنسان والديمقراطية',
+      'اللغة الإنجليزية'
+    ],
+    [
+      'تشريح العين',
+      'الكيمياء الحياتية',
+      'الفيزياء الطبية والبصرية 2',
+      'الأحياء 2',
+      'مبادئ الحاسوب 2',
+      'اللغة العربية'
+    ]
+  ],
+  [
+    [
+      'فسلجة العين والرؤيا 1',
+      'الأجهزة البصرية 1',
+      'الصحة العينية 1',
+      'أخطاء الانكسار 1',
+      'التطبيقات الإحصائية 1',
+      'المصطلحات الطبية',
+      'جرائم نظام البعث في العراق'
+    ],
+    [
+      'فسلجة العين والرؤيا 2',
+      'الأجهزة البصرية 2',
+      'الصحة العينية 2',
+      'أخطاء الانكسار 2',
+      'التطبيقات الإحصائية 2',
+      'أدوية',
+      'الليزر في طب العيون',
+      'اللغة العربية'
+    ]
+  ],
+  [
+    [
+      'مشاكل العين في الاضطرابات الجهازية 1',
+      'النظارات الطبية 1',
+      'الحول 1',
+      'أخطاء الانكسار 3',
+      'الأجهزة البصرية 3',
+      'علاج أمراض العين بالليزر',
+      'تطبيقات الحاسبة 1'
+    ],
+    [
+      'مشاكل العين في الاضطرابات الجهازية 2',
+      'النظارات الطبية 2',
+      'الحول 2',
+      'أخطاء الانكسار 4',
+      'الأجهزة البصرية 4',
+      'تطبيقات الحاسبة 2',
+      'طرق بحث'
+    ]
+  ],
+  [
+    [
+      'أمراض العين 1',
+      'الحول 3',
+      'الورشة 1',
+      'النظارات والعدسات اللاصقة 1',
+      'البدائل العينية 1',
+      'أشعة وسونار العين',
+      'طب عيون الأطفال'
+    ],
+    [
+      'أمراض العين 2',
+      'الحول 4',
+      'النظارات والعدسات اللاصقة 2',
+      'البدائل العينية 2',
+      'الورشة 2',
+      'أخلاقيات المهنة',
+      'مشروع التخرج'
+    ]
+  ]
+]
+
+export default function App() {
+  const [department, setDepartment] = useState(null)
+  const [stage, setStage] = useState(null)
+  const [semester, setSemester] = useState(null)
+  const [subject, setSubject] = useState(null)
+  const [activity, setActivity] = useState(null)
+
+  const card = {
+    background: '#152a40',
+    border: '1px solid #29445e',
+    borderRadius: '18px',
+    padding: '25px 15px',
+    color: 'white',
+    cursor: 'pointer',
+    width: '100%',
+    fontFamily: 'inherit',
+    boxSizing: 'border-box'
+  }
+
+  const grid = {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
+    gap: '20px'
+  }
+
+  function goBack() {
+    if (activity !== null) setActivity(null)
+    else if (subject !== null) setSubject(null)
+    else if (semester !== null) setSemester(null)
+    else if (stage !== null) setStage(null)
+    else setDepartment(null)
+  }
+
+  function goHome() {
+    setDepartment(null)
+    setStage(null)
+    setSemester(null)
+    setSubject(null)
+    setActivity(null)
+  }
+
+  const activities = [
+    { name: 'المحاضرات النظرية', icon: '📖' },
+    { name: 'المحاكاة العملية', icon: '🧊' },
+    { name: 'الفيديوهات التعليمية', icon: '🎬' },
+    { name: 'الاختبارات والتقييم', icon: '📝' }
+  ]
+
+  return (
+    <main dir="rtl" style={{
+      position: 'fixed',
+      inset: 0,
+      overflow: 'auto',
+      background: '#0b192b',
+      color: 'white',
+      fontFamily: 'Arial, sans-serif',
+      textAlign: 'center'
+    }}>
+
+      <header style={{
+        padding: '25px',
+        borderBottom: '1px solid #29445e'
+      }}>
+        <h1 style={{color: '#67e8f9', fontSize: '32px'}}>
+          OPTICS ORBIT
+        </h1>
+        <p>منصة المحاكاة الطبية والتعليم الجامعي</p>
+        <button style={{
+          ...card, width: 'auto', padding: '10px 20px'
+        }} onClick={goHome}>
+          🏠 الرئيسية
+        </button>
+      </header>
+
+      <section style={{
+        maxWidth: '950px',
+        margin: 'auto',
+        padding: '25px 20px'
+      }}>
+
+        {department !== null && (
+          <button style={{
+            ...card, width: 'auto', padding: '10px 25px'
+          }} onClick={goBack}>
+            العودة →
+          </button>
+        )}
+
+        <p style={{color: '#94a3b8'}}>
+          {department !== null && departments[department].name}
+          {stage !== null && ' / ' + stages[stage]}
+          {semester !== null && (semester === 0 ? ' / الفصل الأول' : ' / الفصل الثاني')}
+          {subject !== null && ' / ' + subject}
+        </p>
+
+        {department === null && (
+          <>
+            <h2>اختر القسم الدراسي</h2>
+            <div style={grid}>
+              {departments.map((d, i) => (
+                <button key={i} style={{
+                  ...card, borderTop: `4px solid ${d.color}`
+                }} onClick={() => setDepartment(i)}>
+                  <div style={{fontSize: '50px'}}>{d.icon}</div>
+                  <h2>{d.name}</h2>
+                  <p style={{color: d.color}}>{d.en}</p>
+                  <p>4 مراحل دراسية</p>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {department !== null && stage === null && (
+          <>
+            <h2>اختر المرحلة الدراسية</h2>
+            <div style={grid}>
+              {stages.map((s, i) => (
+                <button key={i} style={card}
+                  onClick={() => setStage(i)}>
+                  <div style={{fontSize: '45px'}}>🎓</div>
+                  <h2>{s}</h2>
+                  <p>الفصل الأول والثاني</p>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {stage !== null && semester === null && (
+          <>
+            <h2>اختر الفصل الدراسي</h2>
+            <div style={grid}>
+              {['الفصل الأول', 'الفصل الثاني'].map((s, i) => (
+                <button key={i} style={card}
+                  onClick={() => setSemester(i)}>
+                  <div style={{fontSize: '45px'}}>📚</div>
+                  <h2>{s}</h2>
+                  <p>{department === 0
+                    ? curriculum[stage][i].length + ' مواد دراسية'
+                    : 'سيضاف المنهاج لاحقاً'}</p>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {semester !== null && subject === null && (
+          <>
+            <h2>المواد الدراسية</h2>
+            {department === 0 ? (
+              <div style={grid}>
+                {curriculum[stage][semester].map((s, i) => (
+                  <button key={i} style={card}
+                    onClick={() => setSubject(s)}>
+                    <div style={{fontSize: '35px'}}>📘</div>
+                    <h3>{s}</h3>
+                    <p style={{color: '#38bdf8'}}>فتح المادة</p>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p>سيتم إضافة منهاج هذا القسم لاحقاً.</p>
+            )}
+          </>
+        )}
+
+        {subject !== null && activity === null && (
+          <>
+            <h2>{subject}</h2>
+            <div style={grid}>
+              {activities.map(a => (
+                <button key={a.name} style={card}
+                  onClick={() => setActivity(a.name)}>
+                  <div style={{fontSize: '45px'}}>{a.icon}</div>
+                  <h3>{a.name}</h3>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {activity !== null && (
+          <div style={{...card, cursor: 'default'}}>
+            <h2>{activity}</h2>
+            <p>سيضاف المحتوى التعليمي الخاص بهذه المادة لاحقاً.</p>
+          </div>
+        )}
+
+      </section>
+
+      <footer style={{padding: '30px', color: '#94a3b8'}}>
+        OPTICS ORBIT © 2026
+      </footer>
+
+    </main>
+  )
+}
