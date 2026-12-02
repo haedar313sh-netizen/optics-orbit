@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>محاكاة المصباح الشقّي</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f5f6;--card:#fff;--ink:#14262b;--muted:#566d73;--line:#d3dde0;--acc:#0b7a75;--chip:#e3edee;--onacc:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1619;--card:#162226;--ink:#e4eef0;--muted:#93a8ae;--line:#27373c;--acc:#5fd0c4;--chip:#1e2d32;--onacc:#06201d}}
+:root[data-theme="dark"]{--bg:#0e1619;--card:#162226;--ink:#e4eef0;--muted:#93a8ae;--line:#27373c;--acc:#5fd0c4;--chip:#1e2d32;--onacc:#06201d}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",Tahoma,system-ui,sans-serif;line-height:1.7}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0 0}
+.sub{color:var(--muted);margin:0 0 14px}
+.views{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:760px){.views{grid-template-columns:1.25fr 1fr}}
+.screen{background:#070b0d;border-radius:12px;padding:8px;color:#9fb4ba;font-size:.8rem}
+.screen svg{display:block;width:100%;height:auto}
+.cap{padding:4px 6px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}
+h2{font-size:1rem;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button.chip{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+button.chip[aria-pressed="true"]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ctl{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:760px){.ctl{grid-template-columns:1fr 1fr}}
+label{display:block;font-size:.9rem;color:var(--muted)}
+label b{color:var(--ink);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--acc)}
+select{font:inherit;width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--ink)}
+#tn{font-size:1.15rem;font-weight:600;margin:0}
+#te{color:var(--muted);direction:ltr;text-align:right;margin:0 0 6px}
+#fb{margin:10px 0 0;padding:10px 12px;border-radius:8px;background:var(--chip)}
+.opt{display:block;width:100%;text-align:right;font:inherit;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:10px;padding:10px 12px;margin-top:8px;cursor:pointer}
+.opt.ok{border-color:#1a9c5b;background:#1a9c5b;color:#fff}
+.opt.no{border-color:#c0392b;background:#c0392b;color:#fff}
+.qb{font-size:1.05rem;font-weight:600;margin:6px 0 0}
+.qx{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--chip)}
+.nx{margin-top:10px;font:inherit;border:0;border-radius:999px;background:var(--acc);color:var(--onacc);padding:8px 18px;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<h1>محاكاة المصباح الشقّي</h1>
+<p class="sub">غيّر التقنية والإعدادات، وراقب مسار الشعاع داخل العين وما يراه الفاحص في العينية.</p>
+
+<div class="views">
+ <div class="screen">
+  <svg viewBox="0 0 600 360" role="img" aria-label="مقطع أفقي في الجزء الأمامي من العين مع شعاع المصباح">
+   <defs>
+    <clipPath id="tis">
+     <path d="M133 10Q-13 180 133 350L150 350Q3 180 150 10Z"/>
+     <rect x="160" y="10" width="10" height="110"/><rect x="160" y="240" width="10" height="110"/>
+     <ellipse cx="225" cy="180" rx="60" ry="135"/>
+    </clipPath>
+    <clipPath id="bc"><rect id="b3" x="-200" y="-10" width="900" height="20"/></clipPath>
+   </defs>
+   <path d="M133 10Q-13 180 133 350L150 350Q3 180 150 10Z" fill="#7fb8c9" fill-opacity=".28" stroke="#7fb8c9"/>
+   <rect x="160" y="10" width="10" height="110" fill="#8a5a3c"/><rect x="160" y="240" width="10" height="110" fill="#8a5a3c"/>
+   <ellipse id="lens" cx="225" cy="180" rx="60" ry="135" fill="#9db4d6" fill-opacity=".14" stroke="#9db4d6"/>
+   <g id="beam1"><rect id="b1" x="-200" y="-10" width="900" height="20" fill="#fff3c4" fill-opacity=".2"/></g>
+   <g clip-path="url(#tis)"><g id="beam2"><rect id="b2" x="-200" y="-10" width="900" height="20" fill="#fff3c4" fill-opacity=".9"/></g></g>
+   <g clip-path="url(#bc)"><g id="dots1"></g></g>
+   <g font-size="12" fill="#9fb4ba">
+    <text x="10" y="24">القرنية</text><text x="178" y="64">القزحية</text>
+    <text x="225" y="184" text-anchor="middle">العدسة</text><text x="118" y="226" text-anchor="middle">الحجرة الأمامية</text>
+    <text x="10" y="350" fill="#6e8a91">الفاحص من هذه الجهة</text>
+   </g>
+  </svg>
+  <div class="cap">مقطع أفقي: الشعاع يدخل من القرنية ويمرّ بالحجرة الأمامية.</div>
+ </div>
+
+ <div class="screen">
+  <svg viewBox="0 0 300 300" role="img" aria-label="ما يُرى في عينية المجهر">
+   <defs>
+    <clipPath id="circ"><circle cx="150" cy="150" r="148"/></clipPath>
+    <clipPath id="band"><rect id="bandR" x="140" y="0" width="20" height="300"/></clipPath>
+    <radialGradient id="iris"><stop offset="0" stop-color="#6d8a8f"/><stop offset=".6" stop-color="#5a6f4e"/><stop offset="1" stop-color="#2f3b2a"/></radialGradient>
+    <g id="scene"><g id="zoom">
+     <rect x="-300" y="-300" width="900" height="900" fill="#c9cccd"/>
+     <g id="ves" fill="none" stroke-width="2" stroke-linecap="round">
+      <path d="M5 110q25 15 45 5M10 190q20-12 40-6M295 120q-25 12-45 4M290 185q-22-10-40-4M0 150q25 0 45-3"/></g>
+     <circle cx="150" cy="150" r="96" fill="url(#iris)"/>
+     <g stroke="#1d2a1d" stroke-opacity=".35" id="rad"></g>
+     <circle id="pup" cx="150" cy="150" r="32" fill="#05070a"/>
+     <circle id="cld" cx="150" cy="150" r="31" fill="#d8d0b8" opacity="0"/>
+     <g id="spk" stroke="#3a0f08" stroke-width="7" stroke-linecap="round" opacity="0"></g>
+     <g id="dots2" fill="#fff" opacity="0"></g>
+     <ellipse id="scar" cx="118" cy="128" rx="14" ry="9" fill="#fff" opacity="0" transform="rotate(-25 118 128)"/>
+     <circle id="edm" cx="150" cy="150" r="96" fill="#fff" opacity="0"/>
+     <ellipse id="ulc" cx="176" cy="178" rx="15" ry="11" fill="#7dff3a" opacity="0"/>
+    </g></g>
+   </defs>
+   <rect width="300" height="300" fill="#070b0d"/>
+   <g clip-path="url(#circ)">
+    <use href="#scene" opacity=".38"/>
+    <g clip-path="url(#band)"><use href="#scene"/><rect id="tint" width="300" height="300" fill="#fff" opacity="0" style="mix-blend-mode:multiply"/></g>
+   </g>
+   <circle cx="150" cy="150" r="148" fill="none" stroke="#1a2428" stroke-width="3"/>
+  </svg>
+  <div class="cap">المنظر في العينية: <span id="magT">×16</span></div>
+ </div>
+</div>
+
+<div class="card">
+ <h2>تقنية الإضاءة</h2>
+ <div class="chips" id="techs"></div>
+ <p id="tn" style="margin-top:12px"></p><p id="te"></p>
+ <p id="td" style="margin:0"></p>
+</div>
+
+<div class="card">
+ <h2>إعدادات الجهاز</h2>
+ <div class="ctl">
+  <label>عرض الشق: <b id="wv"></b><input id="w" type="range" min="0.1" max="12" step="0.1"></label>
+  <label>زاوية الإضاءة: <b id="av"></b><input id="a" type="range" min="0" max="70" step="1"></label>
+  <label>موضع الشق (عصا التحكم): <b id="pv"></b><input id="p" type="range" min="-100" max="100" step="1"></label>
+  <label>التكبير <div class="chips" id="mags" style="margin-top:4px"></div></label>
+  <label>المرشح <div class="chips" id="fils" style="margin-top:4px"></div></label>
+  <label>الحالة المرضية
+   <select id="path">
+    <option value="none">عين سليمة</option>
+    <option value="scar">ندبة قرنية</option>
+    <option value="cat">ساد (إعتام عدسة)</option>
+    <option value="cells">خلايا في الحجرة الأمامية</option>
+    <option value="edema">وذمة قرنية</option>
+    <option value="ulcer">قرحة قرنية (تُصبَغ بالفلورسين)</option>
+   </select></label>
+ </div>
+ <p id="fb"></p>
+</div>
+<div class="card" id="quiz"><h2>أسئلة تقويمية <span id="qn" style="color:var(--muted);font-weight:400"></span></h2><div id="qbody"></div></div>
+</main>
+
+<script>
+const T={
+ diffuse:{n:'الإضاءة المنتشرة',en:'Diffuse',w:12,a:30,p:0,m:10,d:'ضوء واسع خافت يغطي العين كلها. يُستخدم للمسح العام للجفون والملتحمة والقرنية قبل الفحص التفصيلي.'},
+ optic:{n:'المقطع البصري',en:'Optic Section',w:0.2,a:45,p:-40,m:25,d:'شق رفيع جداً يقطع القرنية والعدسة كشريحة رقيقة، فيُظهر عمق الآفة وسماكة الطبقات.'},
+ para:{n:'الشق المتوازي',en:'Parallelepiped',w:1.5,a:45,p:-40,m:16,d:'شق بعرض 1–2 مم يجعل القرنية تبدو كمنشور مضيء. مناسب للندبات والعتامات وتحديد عمقها.'},
+ conical:{n:'الحزمة المخروطية',en:'Conical Beam',w:0.5,a:45,p:-40,m:25,d:'حزمة صغيرة مركّزة في غرفة معتمة تكشف الخلايا والتوهج في الحجرة الأمامية (ظاهرة تندل).'},
+ retro:{n:'الانعكاس الخلفي',en:'Retroillumination',w:3,a:5,p:0,m:16,d:'ضوء شبه محوري ينعكس عن الشبكية فيظهر البؤبؤ أحمر، وتبدو العتامات داكنة أمامه.'},
+ scler:{n:'الانتثار الصلبي',en:'Sclerotic Scatter',w:2,a:60,p:-95,m:10,d:'ضوء على حافة القرنية ينتشر داخلها فتتوهج الحافة، وتظهر العتامات والوذمة مضيئة.'},
+ indirect:{n:'الإضاءة غير المباشرة',en:'Indirect',w:1.5,a:45,p:70,m:16,d:'يسقط الشق بجوار الآفة لا عليها، فتُرى بالضوء المنتثر. مناسبة للأكياس والعتامات الدقيقة.'}
+};
+const BEST={scar:['para','optic'],cat:['retro','optic'],cells:['conical'],edema:['scler']};
+const FIL={white:{n:'أبيض',c:'#fff3c4',t:'#ffffff'},blue:{n:'أزرق كوبالتي',c:'#4da3ff',t:'#7fb4ff'},green:{n:'أخضر (خالٍ من الأحمر)',c:'#6dffa8',t:'#9dffc2'}};
+const MAGS=[6,10,16,25,40];
+const S={t:'optic',f:'white',m:25,path:'none'};
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const mk=(tag,at,par)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);par.appendChild(e);return e};
+
+for(let i=0;i<48;i++){const g=i*Math.PI/24;mk('line',{x1:150+34*Math.cos(g),y1:150+34*Math.sin(g),x2:150+94*Math.cos(g),y2:150+94*Math.sin(g)},$('rad'))}
+for(let i=0;i<6;i++){const g=i*Math.PI/3+.3;mk('line',{x1:150,y1:150,x2:150+30*Math.cos(g),y2:150+30*Math.sin(g)},$('spk'))}
+let sd=7;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;
+for(let i=0;i<16;i++){const r=28*Math.sqrt(rnd()),g=rnd()*6.283;mk('circle',{cx:150+r*Math.cos(g),cy:150+r*Math.sin(g),r:1.7},$('dots2'))}
+for(let i=0;i<30;i++){mk('circle',{cx:70+rnd()*85,cy:-8+rnd()*16,r:1.6,fill:'#fff'},$('dots1'))}
+$('dots1').setAttribute('opacity','0');
+
+function vis(){
+ const{t,f,path}=S;
+ if(path==='none')return 0;
+ if(path==='ulcer')return f==='blue'?1:0.12;
+ if(BEST[path].includes(t))return 1;
+ if(t==='diffuse')return 0.35;
+ if(t==='indirect'&&path==='scar')return 0.7;
+ return 0.12;
+}
+function draw(){
+ const w=+$('w').value,a=+$('a').value,p=+$('p').value,m=S.m,f=FIL[S.f],v=vis(),path=S.path;
+ $('wv').textContent=w.toFixed(1)+' مم';$('av').textContent=a+'°';$('pv').textContent=p;
+ $('magT').textContent='×'+m;
+ const wp=Math.max(1.5,w*30),tr=`translate(60 ${180+p*1.875}) rotate(${a})`;
+ ['beam1','beam2'].forEach(i=>$(i).setAttribute('transform',tr));
+ $('b3').setAttribute('transform',tr);$('b3').setAttribute('height',wp);$('b3').setAttribute('y',-wp/2);
+ ['b1','b2'].forEach(i=>{$(i).setAttribute('height',wp);$(i).setAttribute('y',-wp/2);$(i).setAttribute('fill',f.c)});
+ $('dots1').setAttribute('opacity',path==='cells'?v:0);
+ $('lens').setAttribute('fill',path==='cat'?'#e6d9a8':'#9db4d6');
+ $('lens').setAttribute('fill-opacity',path==='cat'?.3:.14);
+ const s=.5+m*.025;
+ $('zoom').setAttribute('transform',`translate(150 150) scale(${s}) translate(-150 -150)`);
+ const bw=Math.min(w*16*s,400);
+ $('bandR').setAttribute('x',150+p-bw/2);$('bandR').setAttribute('width',bw);
+ const retro=S.t==='retro';
+ $('pup').setAttribute('fill',retro?'#b8402b':'#05070a');
+ $('cld').setAttribute('opacity',path==='cat'&&!retro?v*.6:0);
+ $('spk').setAttribute('opacity',path==='cat'&&retro?1:0);
+ $('dots2').setAttribute('opacity',path==='cells'?v:0);
+ $('scar').setAttribute('opacity',path==='scar'?v:0);
+ $('edm').setAttribute('opacity',path==='edema'?v*.3:0);
+ $('ulc').setAttribute('opacity',path==='ulcer'?v:0);
+ $('ves').setAttribute('stroke',S.f==='green'?'#1b1b1b':'#b3413a');
+ const tint=$('tint');tint.setAttribute('fill',f.t);tint.setAttribute('opacity',S.f==='white'?0:.55);
+ let msg;
+ if(path==='none')msg='اختر حالة مرضية لترى كيف تظهر بكل تقنية.';
+ else if(v>=.9)msg='الحالة ظاهرة بوضوح بهذه الإعدادات.';
+ else msg='الحالة ضعيفة الظهور. جرّب '+(path==='ulcer'?'المرشح الأزرق الكوبالتي.':'تقنية: '+BEST[path].map(k=>T[k].n).join(' أو ')+'.');
+ $('fb').textContent=msg;
+}
+function pick(k){
+ S.t=k;const c=T[k];
+ $('w').value=c.w;$('a').value=c.a;$('p').value=c.p;S.m=c.m;
+ $('tn').textContent=c.n;$('te').textContent=c.en;$('td').textContent=c.d;
+ marks();draw();
+}
+function marks(){
+ document.querySelectorAll('#techs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.t));
+ document.querySelectorAll('#mags button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===S.m));
+ document.querySelectorAll('#fils button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.f));
+}
+function chips(id,items,fn){
+ const box=$(id);
+ items.forEach(([k,label])=>{const b=document.createElement('button');b.className='chip';b.type='button';b.dataset.k=k;b.textContent=label;b.onclick=()=>fn(k);box.appendChild(b)});
+}
+chips('techs',Object.keys(T).map(k=>[k,T[k].n]),pick);
+chips('mags',MAGS.map(m=>[m,'×'+m]),k=>{S.m=+k;marks();draw()});
+chips('fils',Object.keys(FIL).map(k=>[k,FIL[k].n]),k=>{S.f=k;marks();draw()});
+['w','a','p'].forEach(i=>$(i).oninput=draw);
+$('path').onchange=e=>{S.path=e.target.value;draw()};
+const Q=[
+ {q:'أي تقنية تكشف الخلايا والتوهج في الحجرة الأمامية؟',o:['الإضاءة المنتشرة','الحزمة المخروطية','الانتثار الصلبي','الانعكاس الخلفي'],a:1,e:'حزمة صغيرة مركّزة في غرفة معتمة تُظهر الجسيمات العالقة في الخلط المائي (ظاهرة تندل).'},
+ {q:'أي مرشح يُستخدم مع صبغة الفلورسين لإظهار قرحة القرنية؟',o:['الأخضر','الأحمر','الأزرق الكوبالتي','لا حاجة لمرشح'],a:2,e:'الضوء الأزرق يثير الفلورسين فيتوهج باللون الأخضر في موضع القرحة.'},
+ {q:'أي تقنية تُظهر عمق الندبة القرنية بأفضل شكل؟',o:['المقطع البصري','الإضاءة المنتشرة','الانتثار الصلبي','الإضاءة غير المباشرة'],a:0,e:'الشق الرفيع يقطع القرنية كشريحة، فيُرى مستوى الآفة بين الطبقات.'},
+ {q:'في الانعكاس الخلفي يبدو البؤبؤ أحمر لأن الضوء ينعكس عن:',o:['القزحية','القرنية','العدسة','الشبكية'],a:3,e:'الضوء يعود من الشبكية الغنية بالدم، فتظهر العتامات داكنة أمام هذا الانعكاس.'},
+ {q:'ما فائدة المرشح الأخضر (الخالي من الأحمر)؟',o:['إبراز الأوعية الدموية','إظهار الفلورسين','تقليل التكبير','إضاءة الجفون'],a:0,e:'الأوعية الحمراء تمتص الضوء الأخضر فتبدو سوداء على خلفية فاتحة.'},
+ {q:'أي تقنية تناسب المسح العام للجفون والملتحمة قبل الفحص التفصيلي؟',o:['الحزمة المخروطية','المقطع البصري','الإضاءة المنتشرة','الشق المتوازي'],a:2,e:'الضوء الواسع الخافت يغطي العين كلها ويعطي نظرة شاملة أولاً.'}
+];
+let qi=0,qs=0;
+function qshow(){
+ const b=$('qbody');b.innerHTML='';
+ if(qi>=Q.length){
+  $('qn').textContent='';
+  const p=document.createElement('p');p.className='qb';p.textContent='نتيجتك: '+qs+' من '+Q.length;b.appendChild(p);
+  const r=document.createElement('button');r.className='nx';r.type='button';r.textContent='إعادة الأسئلة';r.onclick=()=>{qi=0;qs=0;qshow()};b.appendChild(r);return;
+ }
+ const c=Q[qi];$('qn').textContent='('+(qi+1)+' من '+Q.length+')';
+ const p=document.createElement('p');p.className='qb';p.textContent=c.q;b.appendChild(p);
+ const btns=c.o.map((t,i)=>{
+  const x=document.createElement('button');x.type='button';x.className='opt';x.textContent=t;
+  x.onclick=()=>{
+   btns.forEach((y,j)=>{y.disabled=true;if(j===c.a)y.classList.add('ok')});
+   if(i===c.a)qs++;else x.classList.add('no');
+   const e=document.createElement('div');e.className='qx';e.textContent=(i===c.a?'إجابة صحيحة. ':'إجابة غير صحيحة. ')+c.e;b.appendChild(e);
+   const n=document.createElement('button');n.className='nx';n.type='button';n.textContent=qi===Q.length-1?'عرض النتيجة':'السؤال التالي';n.onclick=()=>{qi++;qshow()};b.appendChild(n);
+  };
+  b.appendChild(x);return x;
+ });
+}
+qshow();
+pick('optic');
+</script>
+</body>
+</html>

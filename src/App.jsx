@@ -282,7 +282,16 @@ export default function App() {
         {activity !== null && (
           <div style={{...card, cursor: 'default'}}>
             <h2>{activity}</h2>
-            <p>سيضاف المحتوى التعليمي الخاص بهذه المادة لاحقاً.</p>
+              {activity === 'المحاكاة العملية' && /^الأجهزة البصرية(?:\s+\d+)?$/.test(subject) ? (
+                <iframe
+                  title="محاكاة المصباح الشقي"
+                  src={`${import.meta.env.BASE_URL}slit-lamp-simulation.html`}
+                  sandbox="allow-scripts"
+                  style={{width: '100%', height: '78vh', border: 0, borderRadius: '12px'}}
+                />
+              ) : (
+                <p>سيضاف المحتوى التعليمي الخاص بهذه المادة لاحقاً.</p>
+              )}
           </div>
         )}
 
