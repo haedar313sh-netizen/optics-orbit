@@ -300,6 +300,9 @@ export default function App() {
                     {[
                       ['محاكاة المصباح الشقي', 'slit-lamp-simulation.html'],
                       ['محاكاة جهاز السينوبتوفور', 'synoptophore-simulation.html'],
+                      ...(subject === 'الأجهزة البصرية 3'
+                        ? [['محاكاة مقياس ضغط العين', 'tonometer-simulation (1).html']]
+                        : []),
                     ].map(([title, file], index) => (
                       <details key={file} name="optical-instruments-simulations" open={index === 0}>
                         <summary style={{cursor: 'pointer', padding: '12px'}}>{title}</summary>
