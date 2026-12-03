@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 
 const departments = [
   { name: 'تقنيات البصريات', en: 'Optics Techniques', icon: '👁️', color: '#38bdf8' },
@@ -142,6 +142,62 @@ function parseRoute(hash) {
   return route
 }
 
+const semesters = ['الفصل الأول', 'الفصل الثاني']
+
+const opticsCourses = curriculum.flatMap((stage, stageIndex) =>
+  stage.flatMap((semester, semesterIndex) =>
+    semester.map(subject => ({subject, stageIndex, semesterIndex})),
+  ),
+)
+
+function normalizeCourseName(value) {
+  return value
+    .normalize('NFKD')
+    .replace(/\p{M}|ـ/gu, '')
+    .replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase()
+}
+
+function CourseSearch({card, grid}) {
+  const [query, setQuery] = useState('')
+  const search = normalizeCourseName(query)
+  const terms = search.split(' ')
+  const results = search ? opticsCourses.filter(({subject}) => {
+    const title = normalizeCourseName(subject)
+    return terms.every(term => title.includes(term))
+  }) : []
+
+  return (
+    <div role="search" aria-label="البحث في مقررات تقنيات البصريات" style={{marginBottom: '24px'}}>
+      <label htmlFor="course-search" style={{display: 'block', marginBottom: '8px'}}>ابحث عن مقرر</label>
+      <input
+        id="course-search"
+        type="search"
+        value={query}
+        onChange={event => setQuery(event.target.value)}
+        style={{...card, padding: '12px', cursor: 'text', maxWidth: '480px'}}
+      />
+      <p role="status">{search && (results.length ? 'عدد النتائج: ' + results.length : 'لا توجد مقررات مطابقة.')}</p>
+      {results.length > 0 && (
+        <div style={grid}>
+          {results.map(({subject, stageIndex, semesterIndex}) => (
+            <button
+              key={JSON.stringify([stageIndex, semesterIndex, subject])}
+              style={card}
+              onClick={() => navigate([0, stageIndex, semesterIndex, subject])}
+            >
+              <strong>{subject}</strong>
+              <div>{stages[stageIndex]} · {semesters[semesterIndex]}</div>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function LearningFrame({title, file}) {
   return (
     <iframe
@@ -252,6 +308,7 @@ export default function App() {
 
         {department !== null && stage === null && (
           <>
+            {department === 0 && <CourseSearch card={card} grid={grid} />}
             <h2>اختر المرحلة الدراسية</h2>
             <div style={grid}>
               {stages.map((s, i) => (
@@ -270,7 +327,7 @@ export default function App() {
           <>
             <h2>اختر الفصل الدراسي</h2>
             <div style={grid}>
-              {['الفصل الأول', 'الفصل الثاني'].map((s, i) => (
+              {semesters.map((s, i) => (
                 <button key={i} style={card}
                   onClick={() => navigate([...route, i])}>
                   <div style={{fontSize: '45px'}}>📚</div>
