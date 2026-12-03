@@ -101,7 +101,6 @@ const activities = [
   { name: 'المحاضرات النظرية', icon: '📖' },
   { name: 'المحاكاة العملية', icon: '🧊' },
   { name: 'الفيديوهات التعليمية', icon: '🎬' },
-  { name: 'الاختبارات والتقييم', icon: '📝' }
 ]
 
 function subscribeToRoute(onChange) {
@@ -223,6 +222,40 @@ function LearningFrame({title, file}) {
       loading="lazy"
       style={{width: '100%', height: '78vh', border: 0, borderRadius: '12px'}}
     />
+  )
+}
+
+function TrialLensCard({ onOpen }) {
+  const [coverFile, coverTitle] = trialLensImages[0]
+  const linkStyle = {
+    flex: '1 1 150px', padding: '12px', borderRadius: '12px',
+    border: '1px solid #23889c', background: '#102638', color: '#f0fdfa',
+    font: 'inherit', textAlign: 'center',
+  }
+
+  return (
+    <section dir="rtl" aria-labelledby="trial-lens-title" style={{marginBottom: '24px'}}>
+      <div style={{display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '16px', padding: '16px',
+        background: '#081b2c', border: '1px solid #23889c', borderRadius: '16px'}}>
+        <div style={{flex: '1 1 240px'}}>
+          <h3 id="trial-lens-title" style={{margin: 0}}>مجموعة العدسات التجريبية</h3>
+          <p style={{margin: '8px 0 0'}}>تُستخدم لاختيار قوة العدسة أثناء فحص النظر.</p>
+        </div>
+        <div style={{flex: '1 1 240px', minWidth: 0}}>
+          <img src={import.meta.env.BASE_URL + 'trial-lens-images/' + coverFile} alt={coverTitle}
+            style={{display: 'block', width: '100%', maxHeight: '240px', objectFit: 'contain', borderRadius: '12px'}} />
+        </div>
+      </div>
+      <div style={{display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '8px'}}>
+        <button type="button" style={{...linkStyle, cursor: 'pointer'}}
+          onClick={() => onOpen('الفيديوهات التعليمية')}>صور المجموعة</button>
+        <button type="button" style={{...linkStyle, cursor: 'pointer'}}
+          onClick={() => onOpen('المحاضرات النظرية')}>المحاضرة</button>
+        <span style={{...linkStyle, color: '#cbd5e1'}}>
+          فيديوهات تعليمية <small style={{display: 'block'}}>سيضاف لاحقاً</small>
+        </span>
+      </div>
+    </section>
   )
 }
 
@@ -474,6 +507,9 @@ export default function App() {
         {subject !== null && activity === null && (
           <>
             <h2>{subject}</h2>
+            {subject === 'النظارات الطبية 1' && (
+              <TrialLensCard onOpen={name => navigate([...route, name])} />
+            )}
             <div style={grid}>
               {activities.map(a => {
                 const available = renderCourseActivity(subject, a.name, grid) !== null
