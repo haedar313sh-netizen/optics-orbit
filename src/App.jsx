@@ -226,6 +226,84 @@ function LearningFrame({title, file}) {
   )
 }
 
+function renderCourseActivity(subject, activity, grid) {
+  return activity === 'الفيديوهات التعليمية' && subject === 'النظارات الطبية 1' ? (
+    <>
+      <h3>صور مجموعة العدسات التجريبية</h3>
+      <div style={grid}>
+        {trialLensImages.map(([file, title]) => (
+          <figure key={file} style={{margin: 0}}>
+            <a
+              href={import.meta.env.BASE_URL + 'trial-lens-images/' + file}
+              target="_blank"
+              rel="noopener"
+              aria-label={'فتح صورة ' + title + ' بالحجم الكامل'}
+            >
+              <img
+                src={import.meta.env.BASE_URL + 'trial-lens-images/' + file}
+                alt={title}
+                loading="lazy"
+                style={{display: 'block', width: '100%', borderRadius: '12px'}}
+              />
+            </a>
+            <figcaption style={{marginTop: '8px'}}>{title}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </>
+  ) : activity === 'الفيديوهات التعليمية' && subject === 'الأجهزة البصرية 2' ? (
+    <figure style={{margin: 0}}>
+      <figcaption style={{marginBottom: '12px'}}>نظارات باغوليني المخطّطة (فيديو صامت)</figcaption>
+      <video
+        aria-label="الفيديو التعليمي لنظارات باغوليني المخطّطة"
+        controls
+        playsInline
+        preload="metadata"
+        style={{width: '100%', maxWidth: '720px', borderRadius: '12px'}}
+      >
+        <source src={import.meta.env.BASE_URL + 'bagolini_silent_educational.mp4'} type="video/mp4" />
+      </video>
+    </figure>
+  ) : activity === 'المحاضرات النظرية' && subject === 'النظارات الطبية 1' ? (
+    <a
+      href={import.meta.env.BASE_URL + 'Trial_Lens_Set_Illustrated_Anonymous.pdf'}
+      target="_blank"
+      rel="noopener"
+      style={{color: '#67e8f9'}}
+    >
+      مجموعة العدسات التجريبية المصوّرة (PDF)
+    </a>
+  ) : activity === 'المحاكاة العملية' && subject === 'البدائل العينية 1' ? (
+    <LearningFrame title="مختبر باغوليني البصري 3D" file="Bagolini_Stage4_Optical_3D_Lab.html" />
+  ) : activity === 'المحاكاة العملية' && /^الأجهزة البصرية(?:\s+\d+)?$/.test(subject) ? (
+    ['الأجهزة البصرية 2', 'الأجهزة البصرية 3', 'الأجهزة البصرية 4'].includes(subject) ? (
+      <>
+        {[
+          ['محاكاة المصباح الشقي', 'slit-lamp-simulation.html'],
+          ...(subject === 'الأجهزة البصرية 2'
+            ? [['محاكاة باغوليني التفاعلية', 'Bagolini_Interactive_Lecture.html']]
+            : [
+                ['محاكاة جهاز السينوبتوفور', 'synoptophore-simulation.html'],
+                subject === 'الأجهزة البصرية 3'
+                  ? ['محاكاة مقياس ضغط العين', 'tonometer-simulation (1).html']
+                  : ['محاكاة نظارات باغوليني', 'bagolini-simulation.html'],
+              ]),
+          ...(subject === 'الأجهزة البصرية 4'
+            ? [['محاكاة نظارات باغوليني 3D', 'Bagolini_Stage3_3D_Interactive.html']]
+            : []),
+        ].map(([title, file], index) => (
+          <details key={file} name="optical-instruments-simulations" open={index === 0}>
+            <summary style={{cursor: 'pointer', padding: '12px'}}>{title}</summary>
+            <LearningFrame title={title} file={file} />
+          </details>
+        ))}
+      </>
+    ) : (
+      <LearningFrame title="محاكاة المصباح الشقي" file="slit-lamp-simulation.html" />
+    )
+  ) : null
+}
+
 export default function App() {
   const hash = useSyncExternalStore(subscribeToRoute, readRoute)
   const route = parseRoute(hash)
@@ -397,13 +475,19 @@ export default function App() {
           <>
             <h2>{subject}</h2>
             <div style={grid}>
-              {activities.map(a => (
-                <button key={a.name} style={card}
-                  onClick={() => navigate([...route, a.name])}>
-                  <div style={{fontSize: '45px'}}>{a.icon}</div>
-                  <h3>{a.name}</h3>
-                </button>
-              ))}
+              {activities.map(a => {
+                const available = renderCourseActivity(subject, a.name, grid) !== null
+                return (
+                  <button key={a.name} style={card}
+                    onClick={() => navigate([...route, a.name])}>
+                    <div style={{fontSize: '45px'}} aria-hidden="true">{a.icon}</div>
+                    <h3>{a.name}</h3>
+                    <span style={{color: available ? '#6ee7b7' : '#cbd5e1'}}>
+                      {available ? 'محتوى متاح' : 'سيضاف لاحقاً'}
+                    </span>
+                  </button>
+                )
+              })}
             </div>
           </>
         )}
@@ -411,81 +495,7 @@ export default function App() {
         {activity !== null && (
           <div style={{...card, cursor: 'default'}}>
             <h2>{activity}</h2>
-              {activity === 'الفيديوهات التعليمية' && subject === 'النظارات الطبية 1' ? (
-                <>
-                  <h3>صور مجموعة العدسات التجريبية</h3>
-                  <div style={grid}>
-                    {trialLensImages.map(([file, title]) => (
-                      <figure key={file} style={{margin: 0}}>
-                        <a
-                          href={import.meta.env.BASE_URL + 'trial-lens-images/' + file}
-                          target="_blank"
-                          rel="noopener"
-                          aria-label={'فتح صورة ' + title + ' بالحجم الكامل'}
-                        >
-                          <img
-                            src={import.meta.env.BASE_URL + 'trial-lens-images/' + file}
-                            alt={title}
-                            loading="lazy"
-                            style={{display: 'block', width: '100%', borderRadius: '12px'}}
-                          />
-                        </a>
-                        <figcaption style={{marginTop: '8px'}}>{title}</figcaption>
-                      </figure>
-                    ))}
-                  </div>
-                </>
-              ) : activity === 'الفيديوهات التعليمية' && subject === 'الأجهزة البصرية 2' ? (
-                <figure style={{margin: 0}}>
-                  <figcaption style={{marginBottom: '12px'}}>نظارات باغوليني المخطّطة (فيديو صامت)</figcaption>
-                  <video
-                    aria-label="الفيديو التعليمي لنظارات باغوليني المخطّطة"
-                    controls
-                    playsInline
-                    preload="metadata"
-                    style={{width: '100%', maxWidth: '720px', borderRadius: '12px'}}
-                  >
-                    <source src={import.meta.env.BASE_URL + 'bagolini_silent_educational.mp4'} type="video/mp4" />
-                  </video>
-                </figure>
-              ) : activity === 'المحاضرات النظرية' && subject === 'النظارات الطبية 1' ? (
-                <a
-                  href={import.meta.env.BASE_URL + 'Trial_Lens_Set_Illustrated_Anonymous.pdf'}
-                  target="_blank"
-                  rel="noopener"
-                  style={{color: '#67e8f9'}}
-                >
-                  مجموعة العدسات التجريبية المصوّرة (PDF)
-                </a>
-              ) : activity === 'المحاكاة العملية' && subject === 'البدائل العينية 1' ? (
-                <LearningFrame title="مختبر باغوليني البصري 3D" file="Bagolini_Stage4_Optical_3D_Lab.html" />
-              ) : activity === 'المحاكاة العملية' && /^الأجهزة البصرية(?:\s+\d+)?$/.test(subject) ? (
-                ['الأجهزة البصرية 2', 'الأجهزة البصرية 3', 'الأجهزة البصرية 4'].includes(subject) ? (
-                  <>
-                    {[
-                      ['محاكاة المصباح الشقي', 'slit-lamp-simulation.html'],
-                      ...(subject === 'الأجهزة البصرية 2'
-                        ? [['محاكاة باغوليني التفاعلية', 'Bagolini_Interactive_Lecture.html']]
-                        : [
-                            ['محاكاة جهاز السينوبتوفور', 'synoptophore-simulation.html'],
-                            subject === 'الأجهزة البصرية 3'
-                              ? ['محاكاة مقياس ضغط العين', 'tonometer-simulation (1).html']
-                              : ['محاكاة نظارات باغوليني', 'bagolini-simulation.html'],
-                          ]),
-                      ...(subject === 'الأجهزة البصرية 4'
-                        ? [['محاكاة نظارات باغوليني 3D', 'Bagolini_Stage3_3D_Interactive.html']]
-                        : []),
-                    ].map(([title, file], index) => (
-                      <details key={file} name="optical-instruments-simulations" open={index === 0}>
-                        <summary style={{cursor: 'pointer', padding: '12px'}}>{title}</summary>
-                        <LearningFrame title={title} file={file} />
-                      </details>
-                    ))}
-                  </>
-                ) : (
-                  <LearningFrame title="محاكاة المصباح الشقي" file="slit-lamp-simulation.html" />
-                )
-              ) : (
+              {renderCourseActivity(subject, activity, grid) ?? (
                 <p>سيضاف المحتوى التعليمي الخاص بهذه المادة لاحقاً.</p>
               )}
           </div>
