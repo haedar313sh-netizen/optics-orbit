@@ -142,7 +142,7 @@ function parseRoute(hash) {
   return route
 }
 
-function SimulationFrame({title, file}) {
+function LearningFrame({title, file}) {
   return (
     <iframe
       title={title}
@@ -322,7 +322,9 @@ export default function App() {
         {activity !== null && (
           <div style={{...card, cursor: 'default'}}>
             <h2>{activity}</h2>
-              {activity === 'المحاكاة العملية' && /^الأجهزة البصرية(?:\s+\d+)?$/.test(subject) ? (
+              {subject === 'الأجهزة البصرية 2' && activity === 'المحاضرات النظرية' ? (
+                <LearningFrame title="محاضرة باغوليني التفاعلية" file="Bagolini_Interactive_Lecture.html" />
+              ) : activity === 'المحاكاة العملية' && /^الأجهزة البصرية(?:\s+\d+)?$/.test(subject) ? (
                 ['الأجهزة البصرية 3', 'الأجهزة البصرية 4'].includes(subject) ? (
                   <>
                     {[
@@ -334,12 +336,12 @@ export default function App() {
                     ].map(([title, file], index) => (
                       <details key={file} name="optical-instruments-simulations" open={index === 0}>
                         <summary style={{cursor: 'pointer', padding: '12px'}}>{title}</summary>
-                        <SimulationFrame title={title} file={file} />
+                        <LearningFrame title={title} file={file} />
                       </details>
                     ))}
                   </>
                 ) : (
-                  <SimulationFrame title="محاكاة المصباح الشقي" file="slit-lamp-simulation.html" />
+                  <LearningFrame title="محاكاة المصباح الشقي" file="slit-lamp-simulation.html" />
                 )
               ) : (
                 <p>سيضاف المحتوى التعليمي الخاص بهذه المادة لاحقاً.</p>
