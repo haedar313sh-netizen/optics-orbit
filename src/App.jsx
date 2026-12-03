@@ -335,6 +335,9 @@ export default function App() {
                               ? ['محاكاة مقياس ضغط العين', 'tonometer-simulation (1).html']
                               : ['محاكاة نظارات باغوليني', 'bagolini-simulation.html'],
                           ]),
+                      ...(subject === 'الأجهزة البصرية 4'
+                        ? [['محاكاة نظارات باغوليني 3D', 'Bagolini_Stage3_3D_Interactive.html']]
+                        : []),
                     ].map(([title, file], index) => (
                       <details key={file} name="optical-instruments-simulations" open={index === 0}>
                         <summary style={{cursor: 'pointer', padding: '12px'}}>{title}</summary>
