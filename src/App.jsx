@@ -191,7 +191,8 @@ function CourseSearch({card, grid}) {
               style={card}
               onClick={() => navigate([0, stageIndex, semesterIndex, subject])}
             >
-              <strong>{subject}</strong>
+              <OrbitIcon path={sectionIcons.subject} size={28} />
+                <strong>{subject}</strong>
               <div>{stages[stageIndex]} · {semesters[semesterIndex]}</div>
             </button>
           ))}
@@ -225,6 +226,36 @@ function LearningFrame({title, file}) {
   )
 }
 
+const sectionIcons = {
+  stage: 'M2 12l14-7 14 7-14 7Z M7 15v7c5 5 13 5 18 0v-7 M29 13v9',
+  semester: 'M5 7h22v21H5z M5 13h22 M10 4v6 M22 4v6 M10 18h3 M19 18h3 M10 23h3',
+  subject: 'M16 9c-4-4-9-4-13-3v19c4-1 9-1 13 3 4-4 9-4 13-3V6c-4-1-9-1-13 3Z M16 9v19',
+  home: 'M4 15 16 4l12 11 M7 13v15h7v-8h4v8h7V13',
+}
+const departmentIcons = [
+  "M2 16s5-8 14-8 14 8 14 8-5 8-14 8S2 16 2 16Z M20 16a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
+  "M16 3l3 9 9 4-9 3-3 10-3-10-9-3 9-4Z M25 4v6 M22 7h6",
+  "M5 5h22v22H5z M8 18h4l3-6 3 9 3-7h3",
+  "M12 4h8 M14 4v9L7 24a2 2 0 0 0 2 4h14a2 2 0 0 0 2-4l-7-11V4 M11 20h10"
+]
+const orbitPanel = {
+  background: 'linear-gradient(150deg, #0c2d42, #041527 72%)',
+  border: '1px solid #20dce9',
+  boxShadow: 'inset 0 0 12px #2be7f326',
+  borderRadius: '16px',
+  color: '#f8fafc',
+}
+
+function OrbitIcon({ path, size = 44 }) {
+  return (
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 32 32" fill="none"
+      stroke="#44eff4" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"
+      style={{display: 'block', marginInline: 'auto', flexShrink: 0}}>
+      <path d={path} />
+    </svg>
+  )
+}
+
 const activityIcons = {
   'المحاضرات النظرية': 'M4 5h24 M6 5v15h20V5 M11 10h10 M11 14h8 M16 20v7 M10 27l6-5 6 5',
   'المحاكاة العملية': 'M12 4h8 M14 4v9L7 24a2 2 0 0 0 2 4h14a2 2 0 0 0 2-4l-7-11V4 M11 20h10 M15 24h.01 M19 23h.01',
@@ -240,13 +271,8 @@ function CourseActivityCards({ items, onOpen }) {
         <button key={icon} type="button" disabled={disabled} onClick={() => onOpen(name)}
           style={{display: 'grid', justifyItems: 'center', alignContent: 'center', gap: '9px',
             minHeight: '124px', padding: '12px 8px', borderRadius: '16px',
-            background: 'linear-gradient(150deg, #0c2d42, #041527 72%)',
-            border: '1px solid #20dce9', boxShadow: 'inset 0 0 12px #2be7f326',
-            color: '#f8fafc', cursor: disabled ? 'default' : 'pointer', font: 'inherit'}}>
-          <svg aria-hidden="true" width="44" height="44" viewBox="0 0 32 32" fill="none"
-            stroke="#44eff4" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d={activityIcons[icon]} />
-          </svg>
+            ...orbitPanel, cursor: disabled ? 'default' : 'pointer', font: 'inherit'}}>
+          <OrbitIcon path={activityIcons[icon]} />
           <strong>{label}</strong>
           <small style={{color: available ? '#8ff0cd' : '#cbd5e1'}}>
             {available ? 'محتوى متاح' : 'سيضاف لاحقاً'}
@@ -354,9 +380,7 @@ export default function App() {
   const routeLabels = [departments[department]?.name, stages[stage], semesters[semester], subject, activity]
 
   const card = {
-    background: '#152a40',
-    border: '1px solid #29445e',
-    borderRadius: '18px',
+    ...orbitPanel,
     padding: '25px 15px',
     color: 'white',
     cursor: 'pointer',
@@ -367,8 +391,8 @@ export default function App() {
 
   const grid = {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
-    gap: '20px'
+    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))',
+    gap: '16px'
   }
 
   function goBack() {
@@ -384,7 +408,7 @@ export default function App() {
       position: 'fixed',
       inset: 0,
       overflow: 'auto',
-      background: '#0b192b',
+      background: 'radial-gradient(ellipse at top, #0c2d42, #061426 46%, #041122)',
       color: 'white',
       fontFamily: 'Arial, sans-serif',
       textAlign: 'center'
@@ -392,16 +416,16 @@ export default function App() {
 
       <header style={{
         padding: '25px',
-        borderBottom: '1px solid #29445e'
+        borderBottom: '1px solid #237a8c'
       }}>
         <h1 style={{color: '#67e8f9', fontSize: '32px'}}>
           OPTICS ORBIT
         </h1>
         <p>منصة المحاكاة الطبية والتعليم الجامعي</p>
         <button style={{
-          ...card, width: 'auto', padding: '10px 20px'
+          ...card, width: 'auto', padding: '10px 20px', display: 'inline-flex', alignItems: 'center', gap: '8px'
         }} onClick={goHome}>
-          🏠 الرئيسية
+          <OrbitIcon path={sectionIcons.home} size={19} /> الرئيسية
         </button>
       </header>
 
@@ -447,11 +471,11 @@ export default function App() {
             <div style={grid}>
               {departments.map((d, i) => (
                 <button key={i} style={{
-                  ...card, borderTop: `4px solid ${d.color}`
+                  ...card
                 }} onClick={() => navigate([...route, i])}>
-                  <div style={{fontSize: '50px'}}>{d.icon}</div>
+                  <OrbitIcon path={departmentIcons[i]} />
                   <h2>{d.name}</h2>
-                  <p style={{color: d.color}}>{d.en}</p>
+                  <p style={{color: '#a5e7ef'}}>{d.en}</p>
                   <p>4 مراحل دراسية</p>
                 </button>
               ))}
@@ -467,7 +491,7 @@ export default function App() {
               {stages.map((s, i) => (
                 <button key={i} style={card}
                   onClick={() => navigate([...route, i])}>
-                  <div style={{fontSize: '45px'}}>🎓</div>
+                  <OrbitIcon path={sectionIcons.stage} />
                   <h2>{s}</h2>
                   <p>الفصل الأول والثاني</p>
                 </button>
@@ -483,7 +507,7 @@ export default function App() {
               {semesters.map((s, i) => (
                 <button key={i} style={card}
                   onClick={() => navigate([...route, i])}>
-                  <div style={{fontSize: '45px'}}>📚</div>
+                  <OrbitIcon path={sectionIcons.semester} />
                   <h2>{s}</h2>
                   <p>{department === 0
                     ? curriculum[stage][i].length + ' مواد دراسية'
@@ -502,7 +526,7 @@ export default function App() {
                 {curriculum[stage][semester].map((s, i) => (
                   <button key={i} style={card}
                     onClick={() => navigate([...route, s])}>
-                    <div style={{fontSize: '35px'}}>📘</div>
+                    <OrbitIcon path={sectionIcons.subject} />
                     <h3>{s}</h3>
                     <p style={{color: '#38bdf8'}}>فتح المادة</p>
                   </button>
