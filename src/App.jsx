@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useSyncExternalStore } from 'react'
 
 const departments = [
   { name: 'تقنيات البصريات', en: 'Optics Techniques', icon: '👁️', color: '#38bdf8' },
@@ -97,6 +97,51 @@ const curriculum = [
   ]
 ]
 
+const activities = [
+  { name: 'المحاضرات النظرية', icon: '📖' },
+  { name: 'المحاكاة العملية', icon: '🧊' },
+  { name: 'الفيديوهات التعليمية', icon: '🎬' },
+  { name: 'الاختبارات والتقييم', icon: '📝' }
+]
+
+function subscribeToRoute(onChange) {
+  window.addEventListener('hashchange', onChange)
+  return () => window.removeEventListener('hashchange', onChange)
+}
+
+function readRoute() {
+  return window.location.hash
+}
+
+function navigate(route) {
+  window.location.hash = '/' + route.map(encodeURIComponent).join('/')
+}
+
+function parseRoute(hash) {
+  if (!hash.startsWith('#/')) return []
+
+  let segments
+  try {
+    segments = hash.slice(2).split('/').map(decodeURIComponent)
+  } catch {
+    return []
+  }
+
+  const [departmentId, stageId, semesterId, subject, activity] = segments
+  const department = departments.findIndex((_, index) => String(index) === departmentId)
+  if (department === -1) return []
+  const stage = stages.findIndex((_, index) => String(index) === stageId)
+  if (stage === -1) return [department]
+  if (semesterId !== '0' && semesterId !== '1') return [department, stage]
+
+  const semester = Number(semesterId)
+  const route = [department, stage, semester]
+  if (department !== 0 || !curriculum[stage][semester].includes(subject)) return route
+  route.push(subject)
+  if (activities.some(item => item.name === activity)) route.push(activity)
+  return route
+}
+
 function SimulationFrame({title, file}) {
   return (
     <iframe
@@ -110,11 +155,9 @@ function SimulationFrame({title, file}) {
 }
 
 export default function App() {
-  const [department, setDepartment] = useState(null)
-  const [stage, setStage] = useState(null)
-  const [semester, setSemester] = useState(null)
-  const [subject, setSubject] = useState(null)
-  const [activity, setActivity] = useState(null)
+  const hash = useSyncExternalStore(subscribeToRoute, readRoute)
+  const route = parseRoute(hash)
+  const [department = null, stage = null, semester = null, subject = null, activity = null] = route
 
   const card = {
     background: '#152a40',
@@ -135,27 +178,12 @@ export default function App() {
   }
 
   function goBack() {
-    if (activity !== null) setActivity(null)
-    else if (subject !== null) setSubject(null)
-    else if (semester !== null) setSemester(null)
-    else if (stage !== null) setStage(null)
-    else setDepartment(null)
+    navigate(route.slice(0, -1))
   }
 
   function goHome() {
-    setDepartment(null)
-    setStage(null)
-    setSemester(null)
-    setSubject(null)
-    setActivity(null)
+    navigate([])
   }
-
-  const activities = [
-    { name: 'المحاضرات النظرية', icon: '📖' },
-    { name: 'المحاكاة العملية', icon: '🧊' },
-    { name: 'الفيديوهات التعليمية', icon: '🎬' },
-    { name: 'الاختبارات والتقييم', icon: '📝' }
-  ]
 
   return (
     <main dir="rtl" style={{
@@ -211,7 +239,7 @@ export default function App() {
               {departments.map((d, i) => (
                 <button key={i} style={{
                   ...card, borderTop: `4px solid ${d.color}`
-                }} onClick={() => setDepartment(i)}>
+                }} onClick={() => navigate([...route, i])}>
                   <div style={{fontSize: '50px'}}>{d.icon}</div>
                   <h2>{d.name}</h2>
                   <p style={{color: d.color}}>{d.en}</p>
@@ -228,7 +256,7 @@ export default function App() {
             <div style={grid}>
               {stages.map((s, i) => (
                 <button key={i} style={card}
-                  onClick={() => setStage(i)}>
+                  onClick={() => navigate([...route, i])}>
                   <div style={{fontSize: '45px'}}>🎓</div>
                   <h2>{s}</h2>
                   <p>الفصل الأول والثاني</p>
@@ -244,7 +272,7 @@ export default function App() {
             <div style={grid}>
               {['الفصل الأول', 'الفصل الثاني'].map((s, i) => (
                 <button key={i} style={card}
-                  onClick={() => setSemester(i)}>
+                  onClick={() => navigate([...route, i])}>
                   <div style={{fontSize: '45px'}}>📚</div>
                   <h2>{s}</h2>
                   <p>{department === 0
@@ -263,7 +291,7 @@ export default function App() {
               <div style={grid}>
                 {curriculum[stage][semester].map((s, i) => (
                   <button key={i} style={card}
-                    onClick={() => setSubject(s)}>
+                    onClick={() => navigate([...route, s])}>
                     <div style={{fontSize: '35px'}}>📘</div>
                     <h3>{s}</h3>
                     <p style={{color: '#38bdf8'}}>فتح المادة</p>
@@ -282,7 +310,7 @@ export default function App() {
             <div style={grid}>
               {activities.map(a => (
                 <button key={a.name} style={card}
-                  onClick={() => setActivity(a.name)}>
+                  onClick={() => navigate([...route, a.name])}>
                   <div style={{fontSize: '45px'}}>{a.icon}</div>
                   <h3>{a.name}</h3>
                 </button>
