@@ -322,17 +322,19 @@ export default function App() {
         {activity !== null && (
           <div style={{...card, cursor: 'default'}}>
             <h2>{activity}</h2>
-              {subject === 'الأجهزة البصرية 2' && activity === 'المحاضرات النظرية' ? (
-                <LearningFrame title="محاضرة باغوليني التفاعلية" file="Bagolini_Interactive_Lecture.html" />
-              ) : activity === 'المحاكاة العملية' && /^الأجهزة البصرية(?:\s+\d+)?$/.test(subject) ? (
-                ['الأجهزة البصرية 3', 'الأجهزة البصرية 4'].includes(subject) ? (
+              {activity === 'المحاكاة العملية' && /^الأجهزة البصرية(?:\s+\d+)?$/.test(subject) ? (
+                ['الأجهزة البصرية 2', 'الأجهزة البصرية 3', 'الأجهزة البصرية 4'].includes(subject) ? (
                   <>
                     {[
                       ['محاكاة المصباح الشقي', 'slit-lamp-simulation.html'],
-                      ['محاكاة جهاز السينوبتوفور', 'synoptophore-simulation.html'],
-                      ...(subject === 'الأجهزة البصرية 3'
-                        ? [['محاكاة مقياس ضغط العين', 'tonometer-simulation (1).html']]
-                        : [['محاكاة نظارات باغوليني', 'bagolini-simulation.html']]),
+                      ...(subject === 'الأجهزة البصرية 2'
+                        ? [['محاكاة باغوليني التفاعلية', 'Bagolini_Interactive_Lecture.html']]
+                        : [
+                            ['محاكاة جهاز السينوبتوفور', 'synoptophore-simulation.html'],
+                            subject === 'الأجهزة البصرية 3'
+                              ? ['محاكاة مقياس ضغط العين', 'tonometer-simulation (1).html']
+                              : ['محاكاة نظارات باغوليني', 'bagolini-simulation.html'],
+                          ]),
                     ].map(([title, file], index) => (
                       <details key={file} name="optical-instruments-simulations" open={index === 0}>
                         <summary style={{cursor: 'pointer', padding: '12px'}}>{title}</summary>
