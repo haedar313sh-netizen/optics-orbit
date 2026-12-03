@@ -226,35 +226,29 @@ function LearningFrame({title, file}) {
 }
 
 function TrialLensCard({ onOpen }) {
-  const [coverFile, coverTitle] = trialLensImages[0]
-  const linkStyle = {
-    flex: '1 1 150px', padding: '12px', borderRadius: '12px',
-    border: '1px solid #23889c', background: '#102638', color: '#f0fdfa',
-    font: 'inherit', textAlign: 'center',
+  // Match the displayed portion of the 1536 × 1024 artwork, below its sample header.
+  const tileStyle = {
+    position: 'absolute', top: '65.96%', height: '27.46%',
+    background: 'transparent', border: 0, borderRadius: '8px', padding: 0,
   }
 
   return (
-    <section dir="rtl" aria-labelledby="trial-lens-title" style={{marginBottom: '24px'}}>
-      <div style={{display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '16px', padding: '16px',
-        background: '#081b2c', border: '1px solid #23889c', borderRadius: '16px'}}>
-        <div style={{flex: '1 1 240px'}}>
-          <h3 id="trial-lens-title" style={{margin: 0}}>مجموعة العدسات التجريبية</h3>
-          <p style={{margin: '8px 0 0'}}>تُستخدم لاختيار قوة العدسة أثناء فحص النظر.</p>
-        </div>
-        <div style={{flex: '1 1 240px', minWidth: 0}}>
-          <img src={import.meta.env.BASE_URL + 'trial-lens-images/' + coverFile} alt={coverTitle}
-            style={{display: 'block', width: '100%', maxHeight: '240px', objectFit: 'contain', borderRadius: '12px'}} />
-        </div>
+    <section dir="rtl" aria-label="مجموعة العدسات التجريبية" style={{marginBottom: '24px'}}>
+      <div style={{position: 'relative', overflow: 'hidden', aspectRatio: '1536 / 896', background: '#041327'}}>
+        <img src={import.meta.env.BASE_URL + 'trial-lens-card.png'}
+          alt="حقيبة مجموعة العدسات التجريبية. تُستخدم لاختيار قوة العدسة أثناء فحص النظر."
+          width="1536" height="1024"
+          style={{position: 'absolute', top: '-14.2857%', left: 0, display: 'block', width: '100%', height: 'auto'}} />
+        <button type="button" aria-label="صور المجموعة" title="صور المجموعة"
+          style={{...tileStyle, left: '66.93%', width: '31.45%', cursor: 'pointer'}}
+          onClick={() => onOpen('الفيديوهات التعليمية')} />
+        <button type="button" aria-label="المحاضرة" title="المحاضرة"
+          style={{...tileStyle, left: '34.77%', width: '30.6%', cursor: 'pointer'}}
+          onClick={() => onOpen('المحاضرات النظرية')} />
+        <button type="button" aria-label="فيديوهات تعليمية، سيضاف لاحقاً" disabled
+          style={{...tileStyle, left: '1.63%', width: '31.51%'}} />
       </div>
-      <div style={{display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '8px'}}>
-        <button type="button" style={{...linkStyle, cursor: 'pointer'}}
-          onClick={() => onOpen('الفيديوهات التعليمية')}>صور المجموعة</button>
-        <button type="button" style={{...linkStyle, cursor: 'pointer'}}
-          onClick={() => onOpen('المحاضرات النظرية')}>المحاضرة</button>
-        <span style={{...linkStyle, color: '#cbd5e1'}}>
-          فيديوهات تعليمية <small style={{display: 'block'}}>سيضاف لاحقاً</small>
-        </span>
-      </div>
+      <p style={{margin: '4px 0 0', fontSize: '0.875em', textAlign: 'left'}}>فيديو المجموعة سيضاف لاحقاً.</p>
     </section>
   )
 }
