@@ -113,8 +113,12 @@ function readRoute() {
   return window.location.hash
 }
 
+function routeLink(route) {
+  return '#/' + route.map(encodeURIComponent).join('/')
+}
+
 function navigate(route) {
-  window.location.hash = '/' + route.map(encodeURIComponent).join('/')
+  window.location.hash = routeLink(route)
 }
 
 function parseRoute(hash) {
@@ -226,6 +230,7 @@ export default function App() {
   const hash = useSyncExternalStore(subscribeToRoute, readRoute)
   const route = parseRoute(hash)
   const [department = null, stage = null, semester = null, subject = null, activity = null] = route
+  const routeLabels = [departments[department]?.name, stages[stage], semesters[semester], subject, activity]
 
   const card = {
     background: '#152a40',
@@ -293,12 +298,27 @@ export default function App() {
           </button>
         )}
 
-        <p style={{color: '#94a3b8'}}>
-          {department !== null && departments[department].name}
-          {stage !== null && ' / ' + stages[stage]}
-          {semester !== null && (semester === 0 ? ' / الفصل الأول' : ' / الفصل الثاني')}
-          {subject !== null && ' / ' + subject}
-        </p>
+        {route.length > 0 && (
+          <nav aria-label="المسار الدراسي" style={{margin: '16px 0 24px'}}>
+            <ol style={{
+              display: 'flex', flexWrap: 'wrap', justifyContent: 'center',
+              alignItems: 'baseline', gap: '8px', listStyle: 'none', margin: 0, padding: 0,
+            }}>
+              {routeLabels.slice(0, route.length).map((label, index) => (
+                <li key={index} style={{display: 'inline-flex', alignItems: 'baseline', gap: '8px', maxWidth: '100%'}}>
+                  {index > 0 && <span aria-hidden="true" style={{color: '#94a3b8'}}>‹</span>}
+                  {index === route.length - 1 ? (
+                    <span aria-current="page" style={{fontWeight: 'bold'}}>{label}</span>
+                  ) : (
+                    <a href={routeLink(route.slice(0, index + 1))} style={{color: '#67e8f9', padding: '4px 2px'}}>
+                      {label}
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
 
         {department === null && (
           <>
