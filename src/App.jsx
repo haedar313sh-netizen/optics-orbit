@@ -198,6 +198,18 @@ function CourseSearch({card, grid}) {
   )
 }
 
+const trialLensImages = [
+  ['01_Trial_Lens_Case.png', 'حقيبة العدسات التجريبية'],
+  ['02_Trial_Frame.png', 'الإطار التجريبي'],
+  ['03_Spherical_Lenses.png', 'العدسات الكروية'],
+  ['04_Cylindrical_Lens.png', 'العدسة الأسطوانية'],
+  ['05_Prism_Lens.png', 'العدسة المنشورية'],
+  ['06_Jackson_Cross_Cylinder_JCC.png', 'أسطوانة جاكسون المتصالبة (JCC)'],
+  ['07_Maddox_Rod.png', 'قضيب مادوكس'],
+  ['08_Occluders.png', 'أدوات حجب الرؤية'],
+  ['09_Subjective_Refraction_Workflow.png', 'خطوات قياس الانكسار الذاتي'],
+]
+
 function LearningFrame({title, file}) {
   return (
     <iframe
@@ -379,7 +391,31 @@ export default function App() {
         {activity !== null && (
           <div style={{...card, cursor: 'default'}}>
             <h2>{activity}</h2>
-              {activity === 'الفيديوهات التعليمية' && subject === 'الأجهزة البصرية 2' ? (
+              {activity === 'الفيديوهات التعليمية' && subject === 'النظارات الطبية 1' ? (
+                <>
+                  <h3>صور مجموعة العدسات التجريبية</h3>
+                  <div style={grid}>
+                    {trialLensImages.map(([file, title]) => (
+                      <figure key={file} style={{margin: 0}}>
+                        <a
+                          href={import.meta.env.BASE_URL + 'trial-lens-images/' + file}
+                          target="_blank"
+                          rel="noopener"
+                          aria-label={'فتح صورة ' + title + ' بالحجم الكامل'}
+                        >
+                          <img
+                            src={import.meta.env.BASE_URL + 'trial-lens-images/' + file}
+                            alt={title}
+                            loading="lazy"
+                            style={{display: 'block', width: '100%', borderRadius: '12px'}}
+                          />
+                        </a>
+                        <figcaption style={{marginTop: '8px'}}>{title}</figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                </>
+              ) : activity === 'الفيديوهات التعليمية' && subject === 'الأجهزة البصرية 2' ? (
                 <figure style={{margin: 0}}>
                   <figcaption style={{marginBottom: '12px'}}>نظارات باغوليني المخطّطة (فيديو صامت)</figcaption>
                   <video
