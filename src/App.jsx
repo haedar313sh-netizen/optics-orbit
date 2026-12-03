@@ -379,7 +379,20 @@ export default function App() {
         {activity !== null && (
           <div style={{...card, cursor: 'default'}}>
             <h2>{activity}</h2>
-              {activity === 'المحاضرات النظرية' && subject === 'النظارات الطبية 1' ? (
+              {activity === 'الفيديوهات التعليمية' && subject === 'الأجهزة البصرية 2' ? (
+                <figure style={{margin: 0}}>
+                  <figcaption style={{marginBottom: '12px'}}>نظارات باغوليني المخطّطة (فيديو صامت)</figcaption>
+                  <video
+                    aria-label="الفيديو التعليمي لنظارات باغوليني المخطّطة"
+                    controls
+                    playsInline
+                    preload="metadata"
+                    style={{width: '100%', maxWidth: '720px', borderRadius: '12px'}}
+                  >
+                    <source src={import.meta.env.BASE_URL + 'bagolini_silent_educational.mp4'} type="video/mp4" />
+                  </video>
+                </figure>
+              ) : activity === 'المحاضرات النظرية' && subject === 'النظارات الطبية 1' ? (
                 <a
                   href={import.meta.env.BASE_URL + 'Trial_Lens_Set_Illustrated_Anonymous.pdf'}
                   target="_blank"
