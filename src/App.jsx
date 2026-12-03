@@ -322,7 +322,9 @@ export default function App() {
         {activity !== null && (
           <div style={{...card, cursor: 'default'}}>
             <h2>{activity}</h2>
-              {activity === 'المحاكاة العملية' && /^الأجهزة البصرية(?:\s+\d+)?$/.test(subject) ? (
+              {activity === 'المحاكاة العملية' && subject === 'البدائل العينية 1' ? (
+                <LearningFrame title="مختبر باغوليني البصري 3D" file="Bagolini_Stage4_Optical_3D_Lab.html" />
+              ) : activity === 'المحاكاة العملية' && /^الأجهزة البصرية(?:\s+\d+)?$/.test(subject) ? (
                 ['الأجهزة البصرية 2', 'الأجهزة البصرية 3', 'الأجهزة البصرية 4'].includes(subject) ? (
                   <>
                     {[
