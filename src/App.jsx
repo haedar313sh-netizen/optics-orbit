@@ -322,7 +322,16 @@ export default function App() {
         {activity !== null && (
           <div style={{...card, cursor: 'default'}}>
             <h2>{activity}</h2>
-              {activity === 'المحاكاة العملية' && subject === 'البدائل العينية 1' ? (
+              {activity === 'المحاضرات النظرية' && subject === 'النظارات الطبية 1' ? (
+                <a
+                  href={import.meta.env.BASE_URL + 'Trial_Lens_Set_Illustrated_Anonymous.pdf'}
+                  target="_blank"
+                  rel="noopener"
+                  style={{color: '#67e8f9'}}
+                >
+                  مجموعة العدسات التجريبية المصوّرة (PDF)
+                </a>
+              ) : activity === 'المحاكاة العملية' && subject === 'البدائل العينية 1' ? (
                 <LearningFrame title="مختبر باغوليني البصري 3D" file="Bagolini_Stage4_Optical_3D_Lab.html" />
               ) : activity === 'المحاكاة العملية' && /^الأجهزة البصرية(?:\s+\d+)?$/.test(subject) ? (
                 ['الأجهزة البصرية 2', 'الأجهزة البصرية 3', 'الأجهزة البصرية 4'].includes(subject) ? (
