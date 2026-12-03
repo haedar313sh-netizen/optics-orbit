@@ -225,31 +225,47 @@ function LearningFrame({title, file}) {
   )
 }
 
-function TrialLensCard({ onOpen }) {
-  // Match the displayed portion of the 1536 × 1024 artwork, below its sample header.
-  const tileStyle = {
-    position: 'absolute', top: '65.96%', height: '27.46%',
-    background: 'transparent', border: 0, borderRadius: '8px', padding: 0,
-  }
+const activityIcons = {
+  'المحاضرات النظرية': 'M4 5h24 M6 5v15h20V5 M11 10h10 M11 14h8 M16 20v7 M10 27l6-5 6 5',
+  'المحاكاة العملية': 'M12 4h8 M14 4v9L7 24a2 2 0 0 0 2 4h14a2 2 0 0 0 2-4l-7-11V4 M11 20h10 M15 24h.01 M19 23h.01',
+  'الفيديوهات التعليمية': 'M7 6h18a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4Z M13 11l8 5-8 5Z',
+  gallery: 'M5 10h20v16H5z M9 7l17-3 3 16 M6 23l6-6 5 5 3-3 4 4 M20 14h.01',
+}
 
+function CourseActivityCards({ items, onOpen }) {
   return (
-    <section dir="rtl" aria-label="مجموعة العدسات التجريبية" style={{marginBottom: '24px'}}>
-      <div style={{position: 'relative', overflow: 'hidden', aspectRatio: '1536 / 896', background: '#041327'}}>
-        <img src={import.meta.env.BASE_URL + 'trial-lens-card.png'}
-          alt="حقيبة مجموعة العدسات التجريبية. تُستخدم لاختيار قوة العدسة أثناء فحص النظر."
-          width="1536" height="1024"
-          style={{position: 'absolute', top: '-14.2857%', left: 0, display: 'block', width: '100%', height: 'auto'}} />
-        <button type="button" aria-label="صور المجموعة" title="صور المجموعة"
-          style={{...tileStyle, left: '66.93%', width: '31.45%', cursor: 'pointer'}}
-          onClick={() => onOpen('الفيديوهات التعليمية')} />
-        <button type="button" aria-label="المحاضرة" title="المحاضرة"
-          style={{...tileStyle, left: '34.77%', width: '30.6%', cursor: 'pointer'}}
-          onClick={() => onOpen('المحاضرات النظرية')} />
-        <button type="button" aria-label="فيديوهات تعليمية، سيضاف لاحقاً" disabled
-          style={{...tileStyle, left: '1.63%', width: '31.51%'}} />
-      </div>
-      <p style={{margin: '4px 0 0', fontSize: '0.875em', textAlign: 'left'}}>فيديو المجموعة سيضاف لاحقاً.</p>
-    </section>
+    <div dir="rtl" style={{display: 'grid', gap: '12px',
+      gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 145px), 1fr))'}}>
+      {items.map(({name, label = name, icon = name, available, disabled = false}) => (
+        <button key={icon} type="button" disabled={disabled} onClick={() => onOpen(name)}
+          style={{display: 'grid', justifyItems: 'center', alignContent: 'center', gap: '9px',
+            minHeight: '124px', padding: '12px 8px', borderRadius: '16px',
+            background: 'linear-gradient(150deg, #0c2d42, #041527 72%)',
+            border: '1px solid #20dce9', boxShadow: 'inset 0 0 12px #2be7f326',
+            color: '#f8fafc', cursor: disabled ? 'default' : 'pointer', font: 'inherit'}}>
+          <svg aria-hidden="true" width="44" height="44" viewBox="0 0 32 32" fill="none"
+            stroke="#44eff4" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d={activityIcons[icon]} />
+          </svg>
+          <strong>{label}</strong>
+          <small style={{color: available ? '#8ff0cd' : '#cbd5e1'}}>
+            {available ? 'محتوى متاح' : 'سيضاف لاحقاً'}
+          </small>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function TrialLensCard() {
+  return (
+    <div style={{position: 'relative', overflow: 'hidden', aspectRatio: '1536 / 562',
+      marginBottom: '12px', background: '#041327', borderRadius: '16px'}}>
+      <img src={import.meta.env.BASE_URL + 'trial-lens-card.png'}
+        alt="مجموعة العدسات التجريبية. تُستخدم لاختيار قوة العدسة أثناء فحص النظر."
+        width="1536" height="1024"
+        style={{position: 'absolute', top: '-22.78%', left: 0, display: 'block', width: '100%', height: 'auto'}} />
+    </div>
   )
 }
 
@@ -501,24 +517,22 @@ export default function App() {
         {subject !== null && activity === null && (
           <>
             <h2>{subject}</h2>
-            {subject === 'النظارات الطبية 1' && (
-              <TrialLensCard onOpen={name => navigate([...route, name])} />
-            )}
-            <div style={grid}>
-              {activities.map(a => {
-                const available = renderCourseActivity(subject, a.name, grid) !== null
-                return (
-                  <button key={a.name} style={card}
-                    onClick={() => navigate([...route, a.name])}>
-                    <div style={{fontSize: '45px'}} aria-hidden="true">{a.icon}</div>
-                    <h3>{a.name}</h3>
-                    <span style={{color: available ? '#6ee7b7' : '#cbd5e1'}}>
-                      {available ? 'محتوى متاح' : 'سيضاف لاحقاً'}
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
+            {subject === 'النظارات الطبية 1' && <TrialLensCard />}
+            <CourseActivityCards
+              items={[
+                ...(subject === 'النظارات الطبية 1' ? [{
+                  name: 'الفيديوهات التعليمية', label: 'صور المجموعة', icon: 'gallery', available: true,
+                }] : []),
+                ...activities.map(({name}) => ({
+                  name,
+                  label: subject === 'النظارات الطبية 1' && name === 'المحاضرات النظرية' ? 'المحاضرة' : name,
+                  disabled: subject === 'النظارات الطبية 1' && name === 'الفيديوهات التعليمية',
+                  available: !(subject === 'النظارات الطبية 1' && name === 'الفيديوهات التعليمية')
+                    && renderCourseActivity(subject, name, grid) !== null,
+                })),
+              ]}
+              onOpen={name => navigate([...route, name])}
+            />
           </>
         )}
 
