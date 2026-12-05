@@ -415,7 +415,9 @@ export default function App() {
       position: 'fixed',
       inset: 0,
       overflow: 'auto',
-      background: 'radial-gradient(ellipse at top, #0c2d42, #061426 46%, #041122)',
+      background: department === null
+        ? 'radial-gradient(ellipse at top, #287ac4, #1647a5 54%, #153783)'
+        : 'radial-gradient(ellipse at top, #0c2d42, #061426 46%, #041122)',
       color: 'white',
       fontFamily: 'Arial, sans-serif',
       textAlign: 'center'
@@ -478,7 +480,9 @@ export default function App() {
             <div style={grid}>
               {departments.map((d, i) => (
                 <button key={i} style={{
-                  ...card
+                  ...card,
+                  background: 'linear-gradient(150deg, #236cbb, #173f91)',
+                  borderColor: '#75e9ff',
                 }} onClick={() => navigate([...route, i])}>
                   <OrbitIcon path={departmentIcons[i]} />
                   <h2>{d.name}</h2>
