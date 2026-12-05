@@ -1,0 +1,63 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Reem+Kufi:wght@500;600&display=swap");
+
+
+.orbit-landing{--ink:#07182f;--brass:#d9b25f;--ivory:#efe8d6;--mut:#9db0c6;position:fixed;inset:0;overflow:auto;color-scheme:dark;min-height:100%;display:flex;flex-direction:column;align-items:center;overflow-x:hidden;box-sizing:border-box;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;color:var(--ivory);background:radial-gradient(ellipse at 50% 0%,#10305c 0%,var(--ink) 62%)}
+.orbit-landing .hero{position:relative;width:100%;height:42vh;min-height:310px;text-align:center;padding-top:54px;box-sizing:border-box}
+.orbit-landing .bw{position:absolute;inset:0;filter:blur(12px);mix-blend-mode:screen;pointer-events:none;animation:sweep 1.7s cubic-bezier(.2,.7,.2,1) both}
+.orbit-landing .bw.l{--s:-18%}.orbit-landing .bw.r{--s:18%}
+.orbit-landing .b{position:absolute;inset:0}
+.orbit-landing .l .b{clip-path:polygon(0 0,15% 0,52% 100%,48% 100%);background:linear-gradient(180deg,rgba(61,224,255,.6),rgba(61,224,255,.2))}
+.orbit-landing .r .b{clip-path:polygon(85% 0,100% 0,52% 100%,48% 100%);background:linear-gradient(180deg,rgba(255,68,102,.6),rgba(255,68,102,.2))}
+@keyframes sweep{from{transform:translateX(var(--s));opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.orbit-landing .bw,.orbit-landing .slide{animation:none;transition:none}}
+.orbit-landing .hero:after{content:"";position:absolute;left:50%;bottom:-6px;width:220px;height:16px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(255,255,255,.95),transparent)}
+.orbit-landing h1,.orbit-landing h2,.orbit-landing .lbl b{font-family:'Reem Kufi',Tahoma,sans-serif;font-weight:600;margin:0}
+.orbit-landing h1{position:relative;font-size:clamp(30px,3.6vw,50px);line-height:1.3}
+.orbit-landing .sub{position:relative;margin:8px 0 0;color:var(--mut);font-size:15px}
+.orbit-landing h2{position:absolute;left:0;right:0;bottom:30px;font-size:24px;color:var(--brass)}
+.orbit-landing .home{position:absolute;top:20px;inset-inline-start:24px;display:flex;gap:8px;align-items:center;padding:6px 16px;border:1px solid var(--brass);border-radius:999px;color:var(--ivory);text-decoration:none;font-family:'Reem Kufi',Tahoma,sans-serif;background:rgba(7,24,47,.6)}
+.orbit-landing .home:hover{background:rgba(217,178,95,.18)}
+.orbit-landing .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px;width:min(1034px,92%);margin-top:34px}
+.orbit-landing .slide{position:relative;width:100%;min-height:330px;display:flex;flex-direction:column;border-radius:6px;border:1px solid rgba(239,232,214,.28);background:linear-gradient(165deg,rgba(255,255,255,.12),rgba(255,255,255,.03));color:inherit;text-decoration:none;overflow:hidden;box-shadow:0 18px 30px -12px rgba(0,0,0,.6);transition:transform .25s,border-color .25s}
+.orbit-landing .slide:hover, .orbit-landing .slide:focus-visible{transform:translateY(-8px);border-color:var(--brass);outline:none}
+.orbit-landing .spec{flex:1;display:grid;place-items:center;background:radial-gradient(circle at 50% 55%,rgba(217,178,95,.24),transparent 62%)}
+.orbit-landing .spec svg{width:120px;fill:none;stroke:var(--ivory);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.orbit-landing .spec .a{stroke:var(--brass)}.spec .f{fill:var(--brass);stroke:none}
+.orbit-landing .live{position:absolute;top:12px;inset-inline-start:12px;font-size:12px;font-style:normal;display:flex;gap:6px;align-items:center}
+.orbit-landing .live:before{content:"";width:7px;height:7px;border-radius:50%;background:#3de0ff;box-shadow:0 0 8px #3de0ff}
+.orbit-landing .stages{display:flex;gap:6px;justify-content:center;padding-bottom:12px}
+.orbit-landing .stages i{width:22px;height:6px;background:var(--brass)}
+.orbit-landing .lbl{background:var(--brass);color:var(--ink);text-align:center;padding:12px 14px 14px}
+.orbit-landing .lbl b{display:block;font-size:21px;line-height:1.35}
+.orbit-landing .lbl span{display:block;font-size:13px;font-weight:600}
+.orbit-landing .lbl small{display:block;font-size:12px;margin-top:2px;opacity:.8}
+.orbit-landing .rail{width:min(1080px,92%);height:10px;border-radius:0 0 6px 6px;background:linear-gradient(#e0bf74,#8a6d2c);box-shadow:0 14px 24px rgba(0,0,0,.55)}
+.orbit-landing footer{margin:22px 0 18px;color:var(--mut);font-size:13px}
+
+.orbit-landing .slide-wrap {position:relative;min-width:0}
+.orbit-landing .slide {box-sizing:border-box}
+.orbit-landing .live {top:12px;color:var(--ivory);z-index:1}
+.orbit-landing .home {cursor:pointer}
+.orbit-landing a:focus-visible {outline:2px solid var(--brass);outline-offset:4px}
+.orbit-landing .hero {padding-inline:16px;flex-shrink:0}
+.orbit-landing .rail {min-height:10px;flex-shrink:0}
+@media (max-width: 900px) {
+  .orbit-landing .row {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .orbit-landing .slide {min-height:255px}
+}
+@media (max-width: 475px) {
+  .orbit-landing .hero {height:auto;min-height:280px;padding-top:72px}
+  .orbit-landing .row {grid-template-columns:minmax(0,1fr)}
+  .orbit-landing .spec {min-height:130px}
+}
+.orbit-desktop-notice {display:none}
+@media (max-width:1099px), (hover:none) and (pointer:coarse) {
+  .orbit-desktop-content, .orbit-landing {display:none !important}
+  .orbit-desktop-notice {
+    position:fixed;inset:0;display:grid;place-items:center;box-sizing:border-box;
+    padding:28px;text-align:center;background:#07182f;color:#efe8d6;
+    font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;line-height:1.9;
+  }
+  .orbit-desktop-notice h1 {margin:0 0 8px;color:#d9b25f;font:600 26px 'Reem Kufi',Tahoma,sans-serif}
+  .orbit-desktop-notice p {margin:0}
+}
