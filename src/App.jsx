@@ -1,4 +1,5 @@
 import { useState, useSyncExternalStore } from 'react'
+import OrbitLanding, { DesktopNotice } from './OrbitLanding.jsx'
 
 const departments = [
   { name: 'تقنيات البصريات', en: 'Optics Techniques', icon: '👁️', color: '#38bdf8' },
@@ -232,12 +233,6 @@ const sectionIcons = {
   subject: 'M16 9c-4-4-9-4-13-3v19c4-1 9-1 13 3 4-4 9-4 13-3V6c-4-1-9-1-13 3Z M16 9v19',
   home: 'M4 15 16 4l12 11 M7 13v15h7v-8h4v8h7V13',
 }
-const departmentIcons = [
-  "M2 16s5-8 14-8 14 8 14 8-5 8-14 8S2 16 2 16Z M20 16a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
-  "M16 3l3 9 9 4-9 3-3 10-3-10-9-3 9-4Z M25 4v6 M22 7h6",
-  "M5 5h22v22H5z M8 18h4l3-6 3 9 3-7h3",
-  "M12 4h8 M14 4v9L7 24a2 2 0 0 0 2 4h14a2 2 0 0 0 2-4l-7-11V4 M11 20h10"
-]
 const orbitPanel = {
   background: 'linear-gradient(150deg, #0c2d42, #041527 72%)',
   border: '1px solid #20dce9',
@@ -407,8 +402,20 @@ export default function App() {
     navigate([])
   }
 
+  if (department === null) {
+    return (
+      <>
+        <DesktopNotice />
+        <OrbitLanding departments={departments} routeLink={routeLink}
+          simulationLink={routeLink([0, 1, 1, 'الأجهزة البصرية 2', 'المحاكاة العملية'])} />
+      </>
+    )
+  }
+
   return (
-    <main dir="rtl" style={{
+    <>
+    <DesktopNotice />
+    <main className="orbit-desktop-content" dir="rtl" style={{
       position: 'fixed',
       inset: 0,
       overflow: 'auto',
@@ -467,24 +474,6 @@ export default function App() {
               ))}
             </ol>
           </nav>
-        )}
-
-        {department === null && (
-          <>
-            <h2>اختر القسم الدراسي</h2>
-            <div style={grid}>
-              {departments.map((d, i) => (
-                <button key={i} style={{
-                  ...card
-                }} onClick={() => navigate([...route, i])}>
-                  <OrbitIcon path={departmentIcons[i]} />
-                  <h2>{d.name}</h2>
-                  <p style={{color: '#a5e7ef'}}>{d.en}</p>
-                  <p>4 مراحل دراسية</p>
-                </button>
-              ))}
-            </div>
-          </>
         )}
 
         {department !== null && stage === null && (
@@ -580,5 +569,6 @@ export default function App() {
       </footer>
 
     </main>
+    </>
   )
 }
