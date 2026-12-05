@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>محاكاة السينوپتوفور ثلاثية الأبعاد</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f2;--card:#fff;--tx:#17221f;--mut:#5b6b66;--ac:#0f766e;--bd:#d3dcd7;--chip:#e6eee9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101715;--card:#1a2421;--tx:#e8efec;--mut:#9db0a9;--ac:#2dd4bf;--bd:#2b3935;--chip:#25332f}}
+:root[data-theme="dark"]{--bg:#101715;--card:#1a2421;--tx:#e8efec;--mut:#9db0a9;--ac:#2dd4bf;--bd:#2b3935;--chip:#25332f}
+html,body{height:100%;margin:0}
+body{font-family:Cairo,Tahoma,sans-serif;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;font-size:14px}
+#stage{flex:1;position:relative;min-height:0;overflow:hidden}
+#stage canvas.gl{display:block;width:100%;height:100%;touch-action:none}
+#views{position:absolute;top:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap}
+button,select{font:inherit;color:var(--tx);background:var(--chip);border:1px solid var(--bd);border-radius:8px;padding:5px 10px;cursor:pointer}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+#pvbox{position:absolute;left:8px;top:8px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:6px;text-align:center;width:132px}
+#pvbox canvas{width:120px;height:120px;display:block;border-radius:50%}
+#pvbox small{display:block;color:var(--mut);font-size:11px;margin-top:2px}
+#pvst{font-weight:700;font-size:12px;min-height:34px}
+#panel{background:var(--card);border-top:1px solid var(--bd);padding:10px 12px;max-height:46vh;overflow:auto}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.g{margin-bottom:6px}.g span{display:flex;justify-content:space-between;color:var(--mut);font-size:13px}.g b{color:var(--tx)}
+input[type=range]{width:100%;accent-color:var(--ac)}
+#ro{background:var(--chip);border-radius:10px;padding:8px 10px;margin:8px 0;line-height:1.7}
+#info{border:1px dashed var(--bd);border-radius:10px;padding:8px 10px;margin-bottom:8px;color:var(--mut)}
+#info b{color:var(--tx)}
+details{margin-top:4px}summary{cursor:pointer;font-weight:700}
+ol{padding-inline-start:20px;margin:6px 0}li{cursor:pointer;margin-bottom:3px}li.d{text-decoration:line-through;color:var(--mut)}
+#res{border:2px solid var(--bd);border-radius:10px;padding:8px 10px;margin-bottom:8px;line-height:1.7}#res:empty{display:none}#res ul{margin:4px 0 0;padding-inline-start:18px}.pb{display:block;width:100%;text-align:start;margin:3px 0}
+@media(min-width:820px){body{flex-direction:row}#panel{width:370px;max-height:none;border-top:0;border-inline-end:1px solid var(--bd);order:-1}}
+</style></head><body>
+<div id="stage">
+ <div id="views"><button data-v="0" class="on">خلف المريض</button><button data-v="1">علوي</button><button data-v="2">جانبي</button><button data-v="3">من الأمام</button></div>
+ <div id="pvbox"><canvas id="pv" width="240" height="240"></canvas><small>ما يراه المريض</small><div id="pvst"></div></div>
+</div>
+<div id="panel">
+ <div class="row"><label><input type="checkbox" id="pw" checked> تشغيل الجهاز</label><label><input type="checkbox" id="fl"> وميض بين العينين</label></div>
+ <div class="row"><button id="s0" class="on">إدراك متزامن</button><button id="s1">دمج</button><button id="s2">رؤية مجسمة</button></div>
+ <div class="row"><label>حالة المريض: <select id="cond"><option value="0">سليم</option><option value="1">حول إنسي (15°)</option><option value="2">حول وحشي (12°)</option><option value="3">حول رأسي (8°)</option></select></label></div>
+ <div class="g"><span>الذراع الأيسر (موجب = للداخل) <b id="vL">0°</b></span><input type="range" id="aL" min="-30" max="30" step="0.5" value="0"></div>
+ <div class="g"><span>الذراع الأيمن (موجب = للداخل) <b id="vR">0°</b></span><input type="range" id="aR" min="-30" max="30" step="0.5" value="0"></div>
+ <div class="g"><span>الرأسي، العين اليمنى (موجب = للأعلى) <b id="vV">0°</b></span><input type="range" id="av" min="-15" max="15" step="0.5" value="0"></div>
+ <div class="g"><span>شدة الإضاءة، العين اليسرى <b id="vbL">100%</b></span><input type="range" id="bL" min="15" max="100" value="100"></div>
+ <div class="g"><span>شدة الإضاءة، العين اليمنى <b id="vbR">100%</b></span><input type="range" id="bR" min="15" max="100" value="100"></div>
+ <div id="ro"></div>
+ <div class="row"><button id="chk" class="on">افحص النتيجة / Check result</button></div><div id="res"></div>
+ <details open><summary>أجزاء الجهاز / Device parts</summary><div id="parts"></div></details>
+ <div id="info">اضغط على أي جزء من الجهاز لمعرفة اسمه ووظيفته.</div>
+ <details open><summary>خطوات الفحص (اضغط لتعليم الخطوة)</summary><ol>
+  <li>شغّل الجهاز واضبط شدة الإضاءة للعينين.</li>
+  <li>ثبّت رأس المريض على مسند الذقن والجبهة.</li>
+  <li>ضع الذراعين على الصفر واختر شريحة الإدراك المتزامن (أسد وقفص).</li>
+  <li>حرّك الذراع حتى يرى المريض الأسد داخل القفص، ثم اقرأ الزاوية.</li>
+  <li>انتقل إلى شريحة الدمج وتأكد من اندماج الصورتين.</li>
+  <li>اختبر الرؤية المجسمة، وجرّب الوميض لتبديل العينين.</li></ol></details>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const $=id=>document.getElementById(id),D=Math.PI/180;
+const st={pw:true,fl:false,aL:0,aR:0,v:0,bL:1,bR:1,slide:0,cond:0,ph:0};
+const COND=[{h:0,v:0},{h:15,v:0},{h:-12,v:0},{h:0,v:8}];
+
+/* ---------- رسم الشرائح ---------- */
+function art(c,t,eye,cx,cy,s,al){
+ c.save();c.globalAlpha=al;c.translate(cx,cy);c.scale(s,s);c.lineWidth=3;c.lineJoin='round';
+ if(t==0){
+  if(eye==0){c.fillStyle='#d9902f';c.beginPath();c.arc(0,0,40,0,7);c.fill();c.fillStyle='#f2c264';c.beginPath();c.arc(0,0,26,0,7);c.fill();
+   c.fillStyle='#222';c.beginPath();c.arc(-9,-6,3.5,0,7);c.arc(9,-6,3.5,0,7);c.fill();c.beginPath();c.moveTo(-5,6);c.lineTo(5,6);c.lineTo(0,12);c.fill();}
+  else{c.strokeStyle='#1d2b3a';c.lineWidth=4;c.strokeRect(-46,-50,92,100);c.beginPath();for(let x=-34;x<=34;x+=17){c.moveTo(x,-50);c.lineTo(x,50)}c.stroke();}
+ }else if(t==1){
+  c.strokeStyle='#2a4d8f';c.beginPath();c.arc(0,0,38,0,7);c.stroke();c.beginPath();c.arc(0,10,18,.2,Math.PI-.2);c.stroke();
+  c.fillStyle='#2a4d8f';c.beginPath();c.arc(eye?14:-14,-10,6,0,7);c.fill();
+  c.strokeStyle='#c2410c';c.beginPath();c.moveTo(eye?30:-30,-40);c.lineTo(eye?38:-38,-50);c.stroke();
+ }else{
+  c.strokeStyle=eye?'#b4232a':'#1c7c54';c.lineWidth=4;
+  for(let i=1;i<=3;i++){const d=(eye?1:-1)*i*2.2,r=i*14;c.strokeRect(d-r,-r,2*r,2*r)}
+ }
+ c.restore();
+}
+
+/* ---------- المشهد ثلاثي الأبعاد ---------- */
+const stage=$('stage'),R=new THREE.WebGLRenderer({antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.domElement.className='gl';stage.insertBefore(R.domElement,stage.firstChild);
+const sc=new THREE.Scene();sc.background=new THREE.Color(0xdbe4da);
+const cam=new THREE.PerspectiveCamera(40,1,.1,100);
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.target.set(0,1.7,-.6);ctl.enableDamping=true;ctl.maxDistance=20;ctl.minDistance=2.5;
+sc.add(new THREE.HemisphereLight(0xffffff,0x8a948a,.95));
+const dl=new THREE.DirectionalLight(0xffffff,.7);dl.position.set(4,8,6);sc.add(dl);
+const P=[],MT=(c,r=.6,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const ivory=MT(0xece9e1,.5),blk=MT(0x17171b,.7),steel=MT(0x9aa1a6,.4,.6);
+function mk(geo,mat,x,y,z,par,n,d){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);(par||sc).add(m);if(n){m.userData={n,d};P.push(m)}return m}
+const Bx=(w,h,d)=>new THREE.BoxGeometry(w,h,d),Cy=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,32),
+ Cz=(a,b,h)=>{const g=Cy(a,b,h);g.rotateX(Math.PI/2);return g};
+
+const fl=mk(new THREE.PlaneGeometry(30,30),MT(0xcfd9cb,.9),0,0,0);fl.rotation.x=-Math.PI/2;
+sc.add(new THREE.GridHelper(30,30,0xb3bfb0,0xb3bfb0)).position.y=.01;
+mk(Bx(5.2,.5,5),ivory,0,.25,-.8,0,'القاعدة','تحمل الجهاز كله وتثبّت لوحة التحكم والعمود المركزي.');
+mk(Cy(.4,.5,1.5),ivory,0,1.25,0,0,'العمود المركزي','يحمل الذراعين ومحور دورانهما.');
+mk(Cy(.55,.55,.25),steel,0,2.05,0,0,'محور دوران الذراعين','يدور حوله كل ذراع أفقياً لتغيير زاوية الفحص.');
+mk(Cy(.05,.05,2.4),steel,0,1.7,1.55,0,'عمود المسند','يرفع مسند الجبهة ويضبط ارتفاع رأس المريض.');
+mk(Bx(.9,.12,.5),blk,0,.95,1.4,0,'مسند الذقن','يثبّت ذقن المريض حتى تبقى العينان أمام العدستين.');
+mk(Bx(.9,.15,.3),blk,0,2.65,1.45,0,'مسند الجبهة','يثبّت جبهة المريض ويمنع حركة الرأس أثناء الفحص.');
+
+const panel=mk(Bx(3.4,.14,1.5),ivory,0,.62,1.35,0,'لوحة التحكم','فيها مفتاح التشغيل، ومفتاح شدة الإضاءة لكل عين، وزر الوميض.');
+panel.rotation.x=.2;
+[-1.2,1.2].forEach(x=>mk(Cy(.14,.14,.14),blk,x,.12,.1,panel,x<0?'مفتاح شدة الإضاءة (العين اليسرى)':'مفتاح شدة الإضاءة (العين اليمنى)','يضبط سطوع المصباح خلف الشريحة، وتختلف الشدة بين العينين لاختبار الكبت.'));
+mk(Cy(.12,.12,.1),MT(0xb91c1c),0,.1,.15,panel,'زر الوميض (Flicker)','يضيء الشريحتين بالتناوب لتبديل ما تراه كل عين، ويُستعمل في اختبار الإدراك المتزامن.');
+const swMat=MT(0x16a34a,.4);swMat.emissive=new THREE.Color(0x16a34a);
+const sw=mk(Bx(.4,.1,.3),swMat,1.3,.1,-.4,panel,'مفتاح التشغيل (اضغط عليه)','يشغّل مصابيح الجهاز ويطفئها.');sw.userData.power=true;
+
+const tubeMat=MT(0xeeece6,.4);tubeMat.transparent=true;tubeMat.opacity=.55;
+const arms=[];
+[-1,1].forEach(s=>{
+ const g=new THREE.Group();g.position.set(s*.6,2.1,0);g.rotation.order='YXZ';sc.add(g);
+ const eye=s<0?'اليسرى':'اليمنى';
+ mk(Cz(.34,.34,2.6),tubeMat,0,0,-1.3,g,'الأنبوب البصري ('+eye+')','يحمل العدسة التي تجعل الشريحة تبدو بعيدة، ويدور مع الذراع لتغيير الزاوية.');
+ mk(Cz(.42,.3,.6),blk,0,0,.3,g,'قطعة العين ('+eye+')','ينظر منها المريض، وترى كل عين شريحتها فقط.');
+ mk(Bx(.9,.8,.7),ivory,0,0,-3.1,g,'صندوق المصباح ('+eye+')','يحوي مصدر الضوء خلف الشريحة.');
+ const bulb=new THREE.MeshBasicMaterial({color:0xffe9a8}),bm=mk(new THREE.PlaneGeometry(.5,.5),bulb,0,0,-2.74,g,'مصدر الضوء','يضيء الشريحة، وتتحكم شدته بمفتاح اللوحة.');
+ const cv=document.createElement('canvas');cv.width=cv.height=128;const tx=new THREE.CanvasTexture(cv);
+ const sm=new THREE.MeshBasicMaterial({map:tx});
+ mk(Bx(.8,.05,.8),blk,0,.39,-2.0,g,'حامل الشريحة','يثبّت شريحة الاختبار فوق الأنبوب.');
+ const sp=mk(new THREE.PlaneGeometry(.7,.7),sm,0,.43,-2.0,g,'شريحة الاختبار ('+eye+')','تتغير بحسب المرحلة: إدراك متزامن، دمج، رؤية مجسمة.');sp.rotation.x=-Math.PI/2;
+ mk(Bx(.05,.35,.05),MT(0xd0382c),0,-.18,-2.4,g,'المؤشر ('+eye+')','يشير على مقياس الزاوية إلى درجة دوران الذراع.');
+ const L=new THREE.PointLight(0xfff0c8,2,7);L.position.set(0,0,-2.6);g.add(L);
+ for(let i=-6;i<=6;i++){const f=i*5*D,M=i%2==0,
+  t=mk(Bx(.025,.02,M?.22:.12),MT(0x222222),s*.6-s*Math.sin(f)*2.4,1.75,-Math.cos(f)*2.4,0,'مقياس الزاوية','تدرّج بالدرجات، كل علامة 5 درجات. الموجب للداخل (تقارب).');t.rotation.y=s*f;}
+ arms.push({s,g,L,bulb,sm,cv,tx});
+});
+function slides(){arms.forEach((a,i)=>{const c=a.cv.getContext('2d');c.fillStyle='#f6f4ee';c.fillRect(0,0,128,128);art(c,st.slide,i,64,64,1.05,1);a.tx.needsUpdate=true})}
+
+/* ---------- ما يراه المريض ---------- */
+const pv=$('pv');
+function pvDraw(){
+ const c=pv.getContext('2d'),k=COND[st.cond],A=st.aL+st.aR,dx=k.h-A,dy=k.v-st.v;
+ c.clearRect(0,0,240,240);c.save();c.beginPath();c.arc(120,120,118,0,7);c.clip();
+ c.fillStyle=st.pw?'#e9eee6':'#101312';c.fillRect(0,0,240,240);
+ const tol=st.slide?2.5:1.2,ov=Math.abs(dx)<=1.2&&Math.abs(dy)<=1.2,fu=Math.abs(dx)<=tol&&Math.abs(dy)<=tol;
+ const ox=fu?0:dx*4.5,oy=fu?0:-dy*4.5;
+ if(st.pw){
+  if(!st.fl||st.ph==0)art(c,st.slide,0,120,120,1.05,.15+.85*st.bL);
+  if(!st.fl||st.ph==1)art(c,st.slide,1,120+ox,120+oy,1.05,.15+.85*st.bR);}
+ c.restore();
+ let m;
+ if(!st.pw)m='الجهاز مطفأ';
+ else if(st.fl)m='وميض: تُضاء عين واحدة في كل مرة';
+ else if(st.slide==0)m=ov?'الأسد داخل القفص: تراكب':'صورتان منفصلتان';
+ else if(st.slide==1)m=fu?'دمج: صورة واحدة':'ازدواج: لا يوجد دمج';
+ else m=fu?'رؤية مجسمة: تظهر الأبعاد':'ازدواج: لا توجد رؤية مجسمة';
+ $('pvst').textContent=m;
+ const deg=A.toFixed(1),pd=(100*Math.tan(A*D)).toFixed(0);
+ $('ro').innerHTML='مجموع زاوية الذراعين: <b>'+deg+'°</b> (حوالي <b>'+pd+' Δ</b>)<br>الانحراف الرأسي: <b>'+st.v.toFixed(1)+'°</b>'+
+  (st.pw&&ov?'<br><b style="color:var(--ac)">تراكب الصورتين: زاوية الحول = '+deg+'° أفقياً و '+st.v.toFixed(1)+'° رأسياً</b>':'');
+}
+
+/* ---------- ربط الواجهة ---------- */
+function sync(){
+ arms.forEach(a=>{const L=a.s<0;a.g.rotation.y=a.s*(L?st.aL:st.aR)*D;a.g.rotation.x=L?0:st.v*D;
+  const b=L?st.bL:st.bR,on=st.pw&&(!st.fl||st.ph==(L?0:1)),e=on?b:0;
+  a.L.intensity=e*2.2;a.bulb.color.setRGB(.2+.8*e,.2+.72*e,.18+.45*e);a.sm.color.setScalar(.3+.7*e);});
+ swMat.emissiveIntensity=st.pw?.8:0;swMat.color.set(st.pw?0x16a34a:0x3b4a40);
+ pvDraw();
+}
+const bind=(id,key,out,f=1,suf='°')=>$(id).oninput=e=>{st[key]=+e.target.value/f;$(out).textContent=e.target.value+suf;sync()};
+bind('aL','aL','vL');bind('aR','aR','vR');bind('av','v','vV');
+$('bL').oninput=e=>{st.bL=e.target.value/100;$('vbL').textContent=e.target.value+'%';sync()};
+$('bR').oninput=e=>{st.bR=e.target.value/100;$('vbR').textContent=e.target.value+'%';sync()};
+$('pw').onchange=e=>{st.pw=e.target.checked;sync()};
+$('fl').onchange=e=>{st.fl=e.target.checked;sync()};
+$('cond').onchange=e=>{st.cond=+e.target.value;sync()};
+[0,1,2].forEach(i=>$('s'+i).onclick=()=>{st.slide=i;[0,1,2].forEach(j=>$('s'+j).classList.toggle('on',j==i));slides();sync()});
+setInterval(()=>{if(st.fl){st.ph^=1;sync()}},800);
+document.querySelectorAll('li').forEach(li=>li.onclick=()=>li.classList.toggle('d'));
+
+/* ---------- الكاميرا والنقر على الأجزاء ---------- */
+const VW=[[0,3.6,8],[0,11,3.2],[9,3.4,-.5],[0,3.6,-9]];let goal=null;
+function setView(i){goal=new THREE.Vector3(...VW[i]);document.querySelectorAll('#views button').forEach((b,j)=>b.classList.toggle('on',j==i))}
+document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>setView(+b.dataset.v));
+cam.position.set(...VW[0]);
+R.domElement.addEventListener('pointerdown',()=>{goal=null});
+let dn=null;const rc=new THREE.Raycaster();
+R.domElement.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);
+R.domElement.addEventListener('pointerup',e=>{
+ if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;
+ const r=R.domElement.getBoundingClientRect();
+ rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1)),cam);
+ const h=rc.intersectObjects(P,false)[0];if(!h)return;
+ const u=h.object.userData;$('info').innerHTML='<b>'+u.n+'</b><br>'+u.d;if(u.pi!==undefined)showPart(u.pi);
+ if(u.power){st.pw=!st.pw;$('pw').checked=st.pw;sync()}
+});
+function fit(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(fit).observe(stage);fit();
+(function loop(){requestAnimationFrame(loop);
+ if(goal){cam.position.lerp(goal,.1);if(cam.position.distanceTo(goal)<.05)goal=null}
+ ctl.update();R.render(sc,cam)})();
+/* ---------- أجزاء إضافية ---------- */
+const kn=MT(0x222226,.5),rd=MT(0xb91c1c,.5);
+function knob(x,y,z,n,d,m){return mk(Cy(.1,.1,.14),m||kn,x,y,z,0,n,d)}
+mk(Bx(1.8,.06,.12),steel,0,2.62,-.1,0,'ضبط المسافة IPD','');mk(Cy(.04,.04,.5),steel,0,2.37,-.1,0,'ضبط المسافة IPD','');knob(0,2.7,-.1,'ضبط المسافة IPD','');
+[-1,1].forEach(s=>{knob(s*1.25,2.0,.15,'مقبض الاتجاه الأفقي','');knob(s*.95,1.8,.3,'قفل الذراع','',rd);knob(s*1.0,2.5,.35,'مقبض عمودي ودوران','');knob(s*1.6,1.75,.5,'مقبض التقارب والتباعد','')});
+knob(0,1.6,.45,'القفل المركزي','',rd);
+const PARTS=[
+{ar:'الأنبوبان البصريان',en:'Optical tubes',k:['الأنبوب البصري'],d:'يحملان العدسة التي تجعل الشريحة تبدو بعيدة، ويدوران مع الذراع لتغيير الزاوية. / Carry the lens that makes the slide appear distant and rotate with the arm.'},
+{ar:'العينية وحامل العدسة الإضافية',en:'Eyepiece and auxiliary lens holder',k:['قطعة العين'],d:'ينظر منها المريض، ويتسع حاملها لعدسة إضافية لتصحيح الانكسار. / The patient looks through it; the holder takes an extra lens to correct refractive error.'},
+{ar:'حامل الشرائح وقاذفها',en:'Slide holder and ejector',k:['حامل الشريحة','شريحة الاختبار'],d:'يثبّت شريحة الاختبار أمام الضوء، ويقذفها لتبديلها. / Holds the test slide in front of the light and ejects it for changing.'},
+{ar:'ضبط IPD / PD',en:'IPD / PD adjustment',k:['ضبط المسافة'],d:'يضبط المسافة بين مركزي الأنبوبين لتطابق المسافة بين بؤبؤي المريض. / Sets the distance between the tubes to match the patient’s interpupillary distance.'},
+{ar:'مسند الذقن ومسند الجبهة',en:'Chin rest and forehead rest',k:['مسند'],d:'يثبّتان رأس المريض لتبقى العينان في محاذاة العدستين. / Fix the patient’s head so the eyes stay aligned with the eyepieces.'},
+{ar:'مقابض الاتجاه الأفقي وتدريج الانحراف',en:'Horizontal movement knobs and deviation scale',k:['مقبض الاتجاه الأفقي','المؤشر'],d:'تحرّك الذراع أفقياً، ويُقرأ الانحراف من التدريج بالدرجات أو الديوبتر المنشوري. / Move the arm horizontally; the deviation is read off the scale in degrees or prism dioptres.'},
+{ar:'قفل كل ذراع والقفل المركزي',en:'Arm locks and central lock',k:['قفل'],d:'يثبّتان الذراعين في موضعهما بعد القياس، ويربط المركزي الذراعين معاً. / Lock the arms after measuring; the central lock links both arms together.'},
+{ar:'الإزاحة العمودية والدوران',en:'Vertical displacement and rotation (torsion)',k:['مقبض عمودي'],d:'يرفع الشريحة أو يخفضها لقياس الانحراف الرأسي، ويدوّرها لقياس الانحراف الدوراني. / Raises or lowers the slide for vertical deviation and rotates it for torsion.'},
+{ar:'مفاتيح الإضاءة اليدوية ومخفّضاتها',en:'Manual illumination switches and dimmers',k:['مفتاح شدة','مفتاح التشغيل','زر الوميض','مصدر الضوء','صندوق المصباح'],d:'تشغّل مصباح كل شريحة وتخفّض شدته لكل عين على حدة. / Switch on each slide lamp and dim it separately for each eye.'},
+{ar:'تدريج وتحكم التقارب والتباعد',en:'Convergence / divergence graduation and control',k:['مقياس الزاوية','مقبض التقارب'],d:'يقيس تقارب العينين وتباعدهما ويدرّب عليهما، والموجب للداخل. / Measures and trains convergence and divergence; positive means inward.'}];
+P.forEach(m=>PARTS.forEach((p,i)=>{if(p.k.some(k=>m.userData.n.includes(k))){m.userData.pi=i;m.userData.n=(i+1)+'. '+p.ar+' / '+p.en;m.userData.d=p.d}}));
+let hl=[];
+function showPart(i){const p=PARTS[i];$('info').innerHTML='<b>'+(i+1)+'. '+p.ar+' / '+p.en+'</b><br>'+p.d;hl.forEach(h=>sc.remove(h));hl=P.filter(m=>m.userData.pi===i).map(m=>{const h=new THREE.BoxHelper(m,0xf59e0b);sc.add(h);return h})}
+(function t(){requestAnimationFrame(t);hl.forEach(h=>h.update())})();
+$('parts').innerHTML=PARTS.map((p,i)=>'<button class="pb" data-i="'+i+'">'+(i+1)+'. '+p.ar+' / '+p.en+'</button>').join('');
+$('parts').onclick=e=>{const b=e.target.closest('button');if(b)showPart(+b.dataset.i)};
+/* ---------- تقييم الفحص ---------- */
+$('chk').onclick=()=>{
+ const k=COND[st.cond],A=st.aL+st.aR,V=st.v,why=[],f=x=>x.toFixed(1);
+ if(!st.pw)why.push('الجهاز مطفأ، فلا توجد إضاءة للشرائح.');
+ if(st.fl)why.push('الوميض يعمل، والقراءة لا تؤخذ أثناء التبديل بين العينين. أوقفه ثم اقرأ الزاوية.');
+ if(st.slide!=0)why.push('قياس زاوية الحول يتم بشريحة الإدراك المتزامن (الأسد والقفص)، وليس بشريحة الدمج أو المجسمة.');
+ if(Math.min(st.bL,st.bR)<.3||Math.abs(st.bL-st.bR)>.5)why.push('شدة الإضاءة ضعيفة أو غير متكافئة، وقد تُكبت إحدى الصورتين فتتأثر القراءة.');
+ if(Math.abs(A-k.h)>1.5){
+  if(k.h==0)why.push('المريض سليم ولا انحراف أفقي لديه، لكن مجموع الأذرع '+f(A)+'°. أعدها إلى الصفر.');
+  else if(A*k.h<=0)why.push('اتجاه التحريك خاطئ: '+(k.h>0?'الحول الإنسي يحتاج تقريب الأذرع للداخل (قيمة موجبة).':'الحول الوحشي يحتاج إبعاد الأذرع للخارج (قيمة سالبة).'));
+  else why.push('الزاوية المقاسة '+f(A)+'° '+(Math.abs(A)<Math.abs(k.h)?'أقل':'أكبر')+' من زاوية الحول الحقيقية، فلم تتراكب الصورتان. '+(Math.abs(A)<Math.abs(k.h)?'زد التحريك.':'قلّل التحريك.'));}
+ if(Math.abs(V-k.v)>1.5){
+  if(k.v==0)why.push('لا انحراف رأسي لدى المريض، لكن الإزاحة الرأسية '+f(V)+'°. أعدها إلى الصفر.');
+  else if(V*k.v<=0)why.push('اتجاه الإزاحة الرأسية خاطئ: الانحراف الرأسي هنا يحتاج رفع الشريحة للأعلى (قيمة موجبة).');
+  else why.push('الإزاحة الرأسية '+f(V)+'° '+(Math.abs(V)<Math.abs(k.v)?'أقل':'أكبر')+' من الانحراف الرأسي الحقيقي، فلم تتراكب الصورتان.');}
+ const ok=!why.length,r=$('res');
+ r.style.borderColor=ok?'#16a34a':'#dc2626';
+ r.innerHTML=ok?'<b>✔ فحص صحيح / Correct exam</b><ul><li>الزاوية المقاسة '+f(A)+'° (حوالي '+(100*Math.tan(A*D)).toFixed(0)+' Δ) تطابق زاوية الحول الحقيقية '+f(k.h)+'° أفقياً و '+f(k.v)+'° رأسياً ضمن هامش 1.5°.</li><li>الإعدادات سليمة: الجهاز يعمل، والوميض متوقف، وشريحة الإدراك المتزامن مختارة.</li></ul>'
+ :'<b>✘ فحص خاطئ / Incorrect exam</b><ul>'+why.map(w=>'<li>'+w+'</li>').join('')+'</ul>الزاوية الحقيقية للمريض: '+f(k.h)+'° أفقياً و '+f(k.v)+'° رأسياً.';
+};
+$('panel').addEventListener('input',()=>$('res').innerHTML='');
+$('panel').addEventListener('change',()=>$('res').innerHTML='');
+[0,1,2].forEach(i=>$('s'+i).addEventListener('click',()=>$('res').innerHTML=''));
+slides();sync();
+</script></body></html>
