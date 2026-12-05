@@ -30,9 +30,45 @@ details{margin-top:4px}summary{cursor:pointer;font-weight:700}
 ol{padding-inline-start:20px;margin:6px 0}li{cursor:pointer;margin-bottom:3px}li.d{text-decoration:line-through;color:var(--mut)}
 #res{border:2px solid var(--bd);border-radius:10px;padding:8px 10px;margin-bottom:8px;line-height:1.7}#res:empty{display:none}#res ul{margin:4px 0 0;padding-inline-start:18px}.pb{display:block;width:100%;text-align:start;margin:3px 0}
 @media(min-width:820px){body{flex-direction:row}#panel{width:370px;max-height:none;border-top:0;border-inline-end:1px solid var(--bd);order:-1}}
-</style></head><body>
+</style><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Reem+Kufi:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root:root:root{--bg:#07182f;--card:#0a2040;--tx:#efe8d6;--mut:#9db0c6;--ac:#d9b25f;--bd:rgba(217,178,95,.3);--chip:rgba(255,255,255,.07);color-scheme:dark}
+html,body{background:#07182f}
+body{font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif}
+#panel{background:linear-gradient(180deg,#0b2447,#07182f);border-color:var(--bd)}
+summary,button,#res b,#plaque b,.g b{font-family:'Reem Kufi',Tahoma,sans-serif}
+button,select{background:transparent;border:1px solid var(--ac);border-radius:999px;color:var(--tx);padding:5px 14px}
+select{background:#0b2447}
+button:hover{background:rgba(217,178,95,.15)}
+button.on{background:var(--ac);color:#07182f}
+#views button{background:rgba(7,24,47,.72);backdrop-filter:blur(6px)}
+#views button.on{background:var(--ac)}
+#pvbox{width:auto;background:radial-gradient(circle at 50% 30%,#10325e,#07182f);border:1px solid var(--bd);border-radius:22px;padding:10px 12px}
+#pvbox canvas{width:150px;height:150px;border:4px solid #c8a24a;box-shadow:0 0 0 2px #07182f,0 0 36px rgba(61,224,255,.28),0 0 36px rgba(255,68,102,.18)}
+#pvbox small{color:var(--mut);font-size:12px;margin-top:6px}
+.g span{color:var(--mut)}.g b{color:var(--ac)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,#d9b25f,rgba(217,178,95,.2))}
+input[type=range]::-moz-range-track{height:2px;background:rgba(217,178,95,.5)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-8px;border-radius:50%;background:#efe8d6;border:3px solid #07182f;box-shadow:0 0 0 1.5px #d9b25f}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#efe8d6;border:3px solid #07182f;box-shadow:0 0 0 1.5px #d9b25f}
+#ro,#res{background:rgba(255,255,255,.06);border-radius:14px}#ro b{color:var(--ac)}
+#info{border:0;border-inline-start:3px solid var(--ac);border-radius:4px;background:rgba(255,255,255,.05)}#info b{color:var(--ac)}
+#plaque{position:absolute;bottom:12px;inset-inline-start:16px;pointer-events:none;color:#efe8d6;line-height:1}
+#plaque b{display:block;font-size:30px;font-weight:600}
+#plaque i{display:block;margin-top:6px;font-size:13px;color:#d9b25f}
+body{flex-direction:row}
+#panel{width:380px;max-height:none;flex:none;border-top:0;border-inline-end:1px solid var(--bd);order:-1}
+#pvbox canvas{width:190px;height:190px}
+#stage #ro{position:absolute;bottom:12px;left:16px;margin:0;max-width:340px;background:rgba(7,24,47,.78);backdrop-filter:blur(6px);border:1px solid var(--bd)}
+#gate{display:none;position:fixed;inset:0;z-index:9;align-items:center;justify-content:center;text-align:center;padding:28px;background:#07182f;color:#efe8d6;line-height:1.9}
+#gate b{display:block;font-family:'Reem Kufi',Tahoma,sans-serif;font-size:26px;color:#d9b25f}
+@media(max-width:899px){#gate{display:flex}#stage,#panel{display:none}}
+</style>
+</head><body>
+<div id="gate"><div><b>هذه المحاكاة مخصصة لشاشات الحاسوب</b>افتحها من حاسوب لتشاهد الجهاز والإعدادات وهي تتغير معاً.<br>This simulation is designed for desktop screens. Please open it on a computer.</div></div>
 <div id="stage">
- <div id="views"><button data-v="0" class="on">خلف المريض</button><button data-v="1">علوي</button><button data-v="2">جانبي</button><button data-v="3">من الأمام</button></div>
+ <div id="plaque"><b>السينوپتوفور</b><i>Synoptophore</i></div><div id="views"><button data-v="0" class="on">خلف المريض</button><button data-v="1">علوي</button><button data-v="2">جانبي</button><button data-v="3">من الأمام</button></div>
  <div id="pvbox"><canvas id="pv" width="240" height="240"></canvas><small>ما يراه المريض</small><div id="pvst"></div></div>
 </div>
 <div id="panel">
@@ -69,11 +105,11 @@ function art(c,t,eye,cx,cy,s,al){
  if(t==0){
   if(eye==0){c.fillStyle='#d9902f';c.beginPath();c.arc(0,0,40,0,7);c.fill();c.fillStyle='#f2c264';c.beginPath();c.arc(0,0,26,0,7);c.fill();
    c.fillStyle='#222';c.beginPath();c.arc(-9,-6,3.5,0,7);c.arc(9,-6,3.5,0,7);c.fill();c.beginPath();c.moveTo(-5,6);c.lineTo(5,6);c.lineTo(0,12);c.fill();}
-  else{c.strokeStyle='#1d2b3a';c.lineWidth=4;c.strokeRect(-46,-50,92,100);c.beginPath();for(let x=-34;x<=34;x+=17){c.moveTo(x,-50);c.lineTo(x,50)}c.stroke();}
+  else{c.strokeStyle='#d7e6ff';c.lineWidth=4;c.strokeRect(-46,-50,92,100);c.beginPath();for(let x=-34;x<=34;x+=17){c.moveTo(x,-50);c.lineTo(x,50)}c.stroke();}
  }else if(t==1){
-  c.strokeStyle='#2a4d8f';c.beginPath();c.arc(0,0,38,0,7);c.stroke();c.beginPath();c.arc(0,10,18,.2,Math.PI-.2);c.stroke();
-  c.fillStyle='#2a4d8f';c.beginPath();c.arc(eye?14:-14,-10,6,0,7);c.fill();
-  c.strokeStyle='#c2410c';c.beginPath();c.moveTo(eye?30:-30,-40);c.lineTo(eye?38:-38,-50);c.stroke();
+  c.strokeStyle='#cfe0ff';c.beginPath();c.arc(0,0,38,0,7);c.stroke();c.beginPath();c.arc(0,10,18,.2,Math.PI-.2);c.stroke();
+  c.fillStyle='#cfe0ff';c.beginPath();c.arc(eye?14:-14,-10,6,0,7);c.fill();
+  c.strokeStyle='#ffd27a';c.beginPath();c.moveTo(eye?30:-30,-40);c.lineTo(eye?38:-38,-50);c.stroke();
  }else{
   c.strokeStyle=eye?'#b4232a':'#1c7c54';c.lineWidth=4;
   for(let i=1;i<=3;i++){const d=(eye?1:-1)*i*2.2,r=i*14;c.strokeRect(d-r,-r,2*r,2*r)}
@@ -83,20 +119,20 @@ function art(c,t,eye,cx,cy,s,al){
 
 /* ---------- المشهد ثلاثي الأبعاد ---------- */
 const stage=$('stage'),R=new THREE.WebGLRenderer({antialias:true});
-R.setPixelRatio(Math.min(devicePixelRatio,2));R.domElement.className='gl';stage.insertBefore(R.domElement,stage.firstChild);
-const sc=new THREE.Scene();sc.background=new THREE.Color(0xdbe4da);
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;R.domElement.className='gl';stage.insertBefore(R.domElement,stage.firstChild);
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x07182f);sc.fog=new THREE.Fog(0x07182f,18,38);
 const cam=new THREE.PerspectiveCamera(40,1,.1,100);
 const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.target.set(0,1.7,-.6);ctl.enableDamping=true;ctl.maxDistance=20;ctl.minDistance=2.5;
-sc.add(new THREE.HemisphereLight(0xffffff,0x8a948a,.95));
-const dl=new THREE.DirectionalLight(0xffffff,.7);dl.position.set(4,8,6);sc.add(dl);
+sc.add(new THREE.HemisphereLight(0x9db8dd,0x0a1a30,.55));
+const dl=new THREE.DirectionalLight(0xffffff,.4);dl.position.set(4,8,6);sc.add(dl);
 const P=[],MT=(c,r=.6,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const ivory=MT(0xece9e1,.5),blk=MT(0x17171b,.7),steel=MT(0x9aa1a6,.4,.6);
+const ivory=MT(0xf0e9d8,.38),blk=MT(0x0e0e12,.28,.15),steel=MT(0xc8a24a,.32,.55);
 function mk(geo,mat,x,y,z,par,n,d){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);(par||sc).add(m);if(n){m.userData={n,d};P.push(m)}return m}
 const Bx=(w,h,d)=>new THREE.BoxGeometry(w,h,d),Cy=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,32),
  Cz=(a,b,h)=>{const g=Cy(a,b,h);g.rotateX(Math.PI/2);return g};
 
-const fl=mk(new THREE.PlaneGeometry(30,30),MT(0xcfd9cb,.9),0,0,0);fl.rotation.x=-Math.PI/2;
-sc.add(new THREE.GridHelper(30,30,0xb3bfb0,0xb3bfb0)).position.y=.01;
+const fl=mk(new THREE.PlaneGeometry(30,30),MT(0x0c2547,.85),0,0,0);fl.rotation.x=-Math.PI/2;
+
 mk(Bx(5.2,.5,5),ivory,0,.25,-.8,0,'القاعدة','تحمل الجهاز كله وتثبّت لوحة التحكم والعمود المركزي.');
 mk(Cy(.4,.5,1.5),ivory,0,1.25,0,0,'العمود المركزي','يحمل الذراعين ومحور دورانهما.');
 mk(Cy(.55,.55,.25),steel,0,2.05,0,0,'محور دوران الذراعين','يدور حوله كل ذراع أفقياً لتغيير زاوية الفحص.');
@@ -127,22 +163,22 @@ const arms=[];
  mk(Bx(.05,.35,.05),MT(0xd0382c),0,-.18,-2.4,g,'المؤشر ('+eye+')','يشير على مقياس الزاوية إلى درجة دوران الذراع.');
  const L=new THREE.PointLight(0xfff0c8,2,7);L.position.set(0,0,-2.6);g.add(L);
  for(let i=-6;i<=6;i++){const f=i*5*D,M=i%2==0,
-  t=mk(Bx(.025,.02,M?.22:.12),MT(0x222222),s*.6-s*Math.sin(f)*2.4,1.75,-Math.cos(f)*2.4,0,'مقياس الزاوية','تدرّج بالدرجات، كل علامة 5 درجات. الموجب للداخل (تقارب).');t.rotation.y=s*f;}
+  t=mk(Bx(.025,.02,M?.22:.12),MT(0xf0e9d8),s*.6-s*Math.sin(f)*2.4,1.75,-Math.cos(f)*2.4,0,'مقياس الزاوية','تدرّج بالدرجات، كل علامة 5 درجات. الموجب للداخل (تقارب).');t.rotation.y=s*f;}
  arms.push({s,g,L,bulb,sm,cv,tx});
 });
-function slides(){arms.forEach((a,i)=>{const c=a.cv.getContext('2d');c.fillStyle='#f6f4ee';c.fillRect(0,0,128,128);art(c,st.slide,i,64,64,1.05,1);a.tx.needsUpdate=true})}
+function slides(){arms.forEach((a,i)=>{const c=a.cv.getContext('2d');c.fillStyle='#0b1830';c.fillRect(0,0,128,128);art(c,st.slide,i,64,64,1.05,1);a.tx.needsUpdate=true})}
 
 /* ---------- ما يراه المريض ---------- */
 const pv=$('pv');
 function pvDraw(){
  const c=pv.getContext('2d'),k=COND[st.cond],A=st.aL+st.aR,dx=k.h-A,dy=k.v-st.v;
  c.clearRect(0,0,240,240);c.save();c.beginPath();c.arc(120,120,118,0,7);c.clip();
- c.fillStyle=st.pw?'#e9eee6':'#101312';c.fillRect(0,0,240,240);
+ const gr=c.createRadialGradient(120,120,10,120,120,120);gr.addColorStop(0,st.pw?'#12315a':'#070b10');gr.addColorStop(1,'#050c18');c.fillStyle=gr;c.fillRect(0,0,240,240);
  const tol=st.slide?2.5:1.2,ov=Math.abs(dx)<=1.2&&Math.abs(dy)<=1.2,fu=Math.abs(dx)<=tol&&Math.abs(dy)<=tol;
  const ox=fu?0:dx*4.5,oy=fu?0:-dy*4.5;
  if(st.pw){
-  if(!st.fl||st.ph==0)art(c,st.slide,0,120,120,1.05,.15+.85*st.bL);
-  if(!st.fl||st.ph==1)art(c,st.slide,1,120+ox,120+oy,1.05,.15+.85*st.bR);}
+  if(!st.fl||st.ph==0)tint(c,0,120,120,.2+.8*st.bL,'rgba(61,224,255,.75)');
+  if(!st.fl||st.ph==1)tint(c,1,120+ox,120+oy,.2+.8*st.bR,'rgba(255,68,102,.75)');}
  c.restore();
  let m;
  if(!st.pw)m='الجهاز مطفأ';
@@ -160,7 +196,7 @@ function pvDraw(){
 function sync(){
  arms.forEach(a=>{const L=a.s<0;a.g.rotation.y=a.s*(L?st.aL:st.aR)*D;a.g.rotation.x=L?0:st.v*D;
   const b=L?st.bL:st.bR,on=st.pw&&(!st.fl||st.ph==(L?0:1)),e=on?b:0;
-  a.L.intensity=e*2.2;a.bulb.color.setRGB(.2+.8*e,.2+.72*e,.18+.45*e);a.sm.color.setScalar(.3+.7*e);});
+  a.L.intensity=e*2.2;a.bulb.color.setRGB(.2+.8*e,.2+.72*e,.18+.45*e);a.sm.color.setScalar(.3+.7*e);a.beam&&(a.beam.opacity=.03+.2*e);});
  swMat.emissiveIntensity=st.pw?.8:0;swMat.color.set(st.pw?0x16a34a:0x3b4a40);
  pvDraw();
 }
@@ -179,7 +215,7 @@ document.querySelectorAll('li').forEach(li=>li.onclick=()=>li.classList.toggle('
 const VW=[[0,3.6,8],[0,11,3.2],[9,3.4,-.5],[0,3.6,-9]];let goal=null;
 function setView(i){goal=new THREE.Vector3(...VW[i]);document.querySelectorAll('#views button').forEach((b,j)=>b.classList.toggle('on',j==i))}
 document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>setView(+b.dataset.v));
-cam.position.set(...VW[0]);
+cam.position.set(0,7,17);goal=new THREE.Vector3(...VW[0]);
 R.domElement.addEventListener('pointerdown',()=>{goal=null});
 let dn=null;const rc=new THREE.Raycaster();
 R.domElement.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);
@@ -241,6 +277,14 @@ $('chk').onclick=()=>{
 };
 $('panel').addEventListener('input',()=>$('res').innerHTML='');
 $('panel').addEventListener('change',()=>$('res').innerHTML='');
+/* ---------- معالجة الضوء والظلال ---------- */
+$('stage').appendChild($('ro'));
+const tmp=document.createElement('canvas');tmp.width=tmp.height=240;
+function tint(c,eye,x,y,al,col){const t=tmp.getContext('2d');t.clearRect(0,0,240,240);art(t,st.slide,eye,x,y,1.05,1);t.globalCompositeOperation='source-atop';t.fillStyle=col;t.fillRect(0,0,240,240);t.globalCompositeOperation='source-over';c.globalCompositeOperation='lighter';c.globalAlpha=al;c.drawImage(tmp,0,0)}
+const spot=new THREE.SpotLight(0xfff1d6,1.3,40,.45,.7);spot.position.set(0,13,6);spot.target.position.set(0,1.5,0);spot.castShadow=true;spot.shadow.mapSize.set(1024,1024);sc.add(spot,spot.target);
+[[0xff4d6a,7],[0x3de0ff,-7]].forEach(([col,x])=>{const l=new THREE.PointLight(col,.9,20);l.position.set(x,3.5,-3);sc.add(l)});
+sc.traverse(o=>{if(o.isMesh&&o!==fl)o.castShadow=true});fl.receiveShadow=true;
+arms.forEach(a=>{const m=new THREE.MeshBasicMaterial({color:a.s<0?0x3de0ff:0xff4466,transparent:true,opacity:.2,blending:THREE.AdditiveBlending,depthWrite:false});a.g.add(new THREE.Mesh(Cz(.04,.3,4.5),m)).position.set(0,0,-.5);a.beam=m});
 [0,1,2].forEach(i=>$('s'+i).addEventListener('click',()=>$('res').innerHTML=''));
 slides();sync();
 </script></body></html>
