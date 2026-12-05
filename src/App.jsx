@@ -350,7 +350,11 @@ function renderCourseActivity(subject, activity, grid) {
         {[
           ['محاكاة المصباح الشقي', 'slit-lamp-simulation.html'],
           ...(subject === 'الأجهزة البصرية 2'
-            ? [['محاكاة باغوليني التفاعلية', 'Bagolini_Interactive_Lecture.html']]
+            ? [
+          ['محاكاة باغوليني التفاعلية', 'Bagolini_Interactive_Lecture.html'],
+          ['محاكاة السينوبتوفور التفاعلية', 'Synoptophore_Interactive_AR.html'],
+          ['محاكاة السينوبتوفور — النسخة الثانية (3D)', 'synoptophore3d.html'],
+        ]
             : [
                 ['محاكاة جهاز السينوبتوفور', 'synoptophore-simulation.html'],
                 subject === 'الأجهزة البصرية 3'
