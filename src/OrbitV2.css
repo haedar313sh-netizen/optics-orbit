@@ -1,0 +1,398 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+        .orbit-v2 {
+            --bg-primary: #F8FAFC;
+            --bg-secondary: #FFFFFF;
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --text-muted: #94A3B8;
+            --border-color: #E2E8F0;
+            --card-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.04), 0 4px 10px -2px rgba(15, 23, 42, 0.02);
+            --card-hover-shadow: 0 20px 40px -10px rgba(14, 165, 233, 0.12), 0 8px 16px -4px rgba(15, 23, 42, 0.04);
+            --accent-blue: #0284C7;
+            --accent-teal: #0D9488;
+            --accent-purple: #7C3AED;
+            --accent-indigo: #4F46E5;
+            --header-bg: rgba(255, 255, 255, 0.85);
+            --blob-1: rgba(56, 189, 248, 0.12);
+            --blob-2: rgba(45, 212, 191, 0.10);
+            --blob-3: rgba(167, 139, 250, 0.10);
+        }
+
+        .orbit-v2[data-theme="dark"] {
+            --bg-primary: #0B1120;
+            --bg-secondary: #131C31;
+            --text-primary: #F8FAFC;
+            --text-secondary: #CBD5E1;
+            --text-muted: #64748B;
+            --border-color: #1E293B;
+            --card-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.3);
+            --card-hover-shadow: 0 20px 40px -10px rgba(56, 189, 248, 0.15);
+            --header-bg: rgba(19, 28, 49, 0.85);
+            --blob-1: rgba(14, 165, 233, 0.08);
+            --blob-2: rgba(20, 184, 166, 0.07);
+            --blob-3: rgba(139, 92, 246, 0.08);
+        }
+
+        .orbit-v2 .v2-home-content *, .orbit-v2 .v2-header * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .orbit-v2 {
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .orbit-v2 .en-font {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* Ambient Soft Background Shapes */
+        .orbit-v2 .ambient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .orbit-v2 .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+        }
+
+        .orbit-v2 .blob-1 {
+            width: 450px;
+            height: 450px;
+            background: var(--blob-1);
+            top: -100px;
+            right: -100px;
+        }
+
+        .orbit-v2 .blob-2 {
+            width: 400px;
+            height: 400px;
+            background: var(--blob-2);
+            bottom: 10%;
+            left: -80px;
+        }
+
+        .orbit-v2 .blob-3 {
+            width: 350px;
+            height: 350px;
+            background: var(--blob-3);
+            top: 40%;
+            right: 25%;
+        }
+
+        /* Navbar */
+        .orbit-v2 > .v2-header {
+            background: var(--header-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .orbit-v2 .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+
+        .orbit-v2 .brand-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #0284C7, #0D9488);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+        }
+
+        .orbit-v2 .brand-text h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            line-height: 1.2;
+        }
+
+        .orbit-v2 .brand-text span {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            display: block;
+        }
+
+        .orbit-v2 .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .orbit-v2 .nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0.55rem 1.1rem;
+            border-radius: 10px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .orbit-v2 .nav-btn:hover {
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        .orbit-v2 .theme-toggle {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .orbit-v2 .theme-toggle:hover {
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        /* Main Content */
+        .orbit-v2 > .v2-home-content {
+            flex: 1;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 3.5rem 1.5rem 4rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .orbit-v2 .hero-section {
+            text-align: center;
+            max-width: 680px;
+            margin-bottom: 3.5rem;
+        }
+
+        .orbit-v2 .pill-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0.4rem 1rem;
+            border-radius: 999px;
+            background: rgba(2, 132, 199, 0.08);
+            color: var(--accent-blue);
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(2, 132, 199, 0.15);
+        }
+
+        .orbit-v2 .hero-section h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            line-height: 1.3;
+        }
+
+        .orbit-v2 .hero-section p {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        /* Cards Grid */
+        .orbit-v2 .departments-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+            gap: 1.5rem;
+            width: 100%;
+        }
+
+        .orbit-v2 .dept-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .orbit-v2 .dept-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--card-hover-shadow);
+            border-color: var(--card-accent);
+        }
+
+        .orbit-v2 .dept-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--card-accent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .orbit-v2 .dept-card:hover::before {
+            opacity: 1;
+        }
+
+        .orbit-v2 .icon-wrapper {
+            width: 68px;
+            height: 68px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            background: var(--icon-bg);
+            color: var(--card-accent);
+            transition: transform 0.3s ease;
+        }
+
+        .orbit-v2 .dept-card:hover .icon-wrapper {
+            transform: scale(1.08);
+        }
+
+        .orbit-v2 .dept-title-ar {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.4rem;
+            min-height: 3.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .orbit-v2 .dept-title-en {
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .orbit-v2 .stages-badge {
+            margin-top: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0.45rem 1rem;
+            border-radius: 999px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .orbit-v2 .dept-card:hover .stages-badge {
+            background: var(--icon-bg);
+            color: var(--card-accent);
+            border-color: transparent;
+        }
+
+        /* Individual Card Themes */
+        .orbit-v2 .card-optics {
+            --card-accent: #0284C7;
+            --icon-bg: rgba(2, 132, 199, 0.1);
+        }
+
+        .orbit-v2 .card-laser {
+            --card-accent: #7C3AED;
+            --icon-bg: rgba(124, 58, 237, 0.1);
+        }
+
+        .orbit-v2 .card-radiology {
+            --card-accent: #2563EB;
+            --icon-bg: rgba(37, 99, 235, 0.1);
+        }
+
+        .orbit-v2 .card-lab {
+            --card-accent: #0D9488;
+            --icon-bg: rgba(13, 148, 136, 0.1);
+        }
+
+        
+        .orbit-v2 > .v2-footer {
+            border-top: 1px solid var(--border-color);
+            padding: 1.5rem 5%;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            background: var(--header-bg);
+        }
+
+        @media (max-width: 640px) {
+            .orbit-v2 .hero-section h2 {
+                font-size: 1.75rem;
+            }
+            .orbit-v2 .brand-text span {
+                display: none;
+            }
+        }
+    
+.orbit-v2 {isolation:isolate;color-scheme:light}
+.orbit-v2[data-theme="dark"] {color-scheme:dark}
+.orbit-v2 .dept-card {font:inherit;color:inherit;width:100%}
+.orbit-v2 .dept-card:focus-visible,.orbit-v2 button:focus-visible,.orbit-v2 a:focus-visible {outline:2px solid var(--accent-blue);outline-offset:3px}
+.orbit-v2 .v2-course-content {width:min(1120px,100%);box-sizing:border-box;margin-inline:auto}
+.orbit-v2 .v2-course-content h2 {color:var(--text-primary);line-height:1.35}
+.orbit-v2 .v2-course-content nav {color:var(--text-secondary)!important}
+.orbit-v2 .v2-course-content a {color:var(--accent-blue)!important}
+.orbit-v2[data-theme="dark"] .v2-course-content a {color:#7dd3fc!important}
+.orbit-v2 .v2-course-content svg {stroke:currentColor}
+.orbit-v2 .v2-course-content button:hover:not(:disabled) {border-color:var(--accent-blue)!important;box-shadow:var(--card-hover-shadow)!important}
+.orbit-v2 .v2-course-content button:disabled {opacity:.82}
+.orbit-v2 .v2-course-content details {border:1px solid var(--border-color);border-radius:12px;margin-block:10px;padding:4px}
+.orbit-v2 .v2-course-content summary {font-weight:600;color:var(--text-primary)}
+@media (prefers-reduced-motion:reduce) {.orbit-v2,.orbit-v2 * {transition:none!important}}
