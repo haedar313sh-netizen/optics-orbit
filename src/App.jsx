@@ -1,5 +1,6 @@
 import { useState, useSyncExternalStore } from 'react'
 import { DesktopNotice } from './OrbitLanding.jsx'
+import { OrbitV2Home, OrbitV2Shell } from './OrbitV2.jsx'
 
 const departments = [
   { name: 'تقنيات البصريات', en: 'Optics Techniques', icon: '👁️', color: '#38bdf8' },
@@ -233,12 +234,6 @@ const sectionIcons = {
   subject: 'M16 9c-4-4-9-4-13-3v19c4-1 9-1 13 3 4-4 9-4 13-3V6c-4-1-9-1-13 3Z M16 9v19',
   home: 'M4 15 16 4l12 11 M7 13v15h7v-8h4v8h7V13',
 }
-const departmentIcons = [
-  "M2 16s5-8 14-8 14 8 14 8-5 8-14 8S2 16 2 16Z M20 16a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
-  "M16 3l3 9 9 4-9 3-3 10-3-10-9-3 9-4Z M25 4v6 M22 7h6",
-  "M5 5h22v22H5z M8 18h4l3-6 3 9 3-7h3",
-  "M12 4h8 M14 4v9L7 24a2 2 0 0 0 2 4h14a2 2 0 0 0 2-4l-7-11V4 M11 20h10"
-]
 const orbitPanel = {
   background: 'linear-gradient(150deg, #0c2d42, #041527 72%)',
   border: '1px solid #20dce9',
@@ -264,7 +259,7 @@ const activityIcons = {
   gallery: 'M5 10h20v16H5z M9 7l17-3 3 16 M6 23l6-6 5 5 3-3 4 4 M20 14h.01',
 }
 
-function CourseActivityCards({ items, onOpen }) {
+function CourseActivityCards({ items, onOpen, panel = orbitPanel }) {
   return (
     <div dir="rtl" style={{display: 'grid', gap: '12px',
       gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 145px), 1fr))'}}>
@@ -272,10 +267,10 @@ function CourseActivityCards({ items, onOpen }) {
         <button key={icon} type="button" disabled={disabled} onClick={() => onOpen(name)}
           style={{display: 'grid', justifyItems: 'center', alignContent: 'center', gap: '9px',
             minHeight: '124px', padding: '12px 8px', borderRadius: '16px',
-            ...orbitPanel, cursor: disabled ? 'default' : 'pointer', font: 'inherit'}}>
+            ...panel, cursor: disabled ? 'default' : 'pointer', font: 'inherit'}}>
           <OrbitIcon path={activityIcons[icon]} />
           <strong>{label}</strong>
-          <small style={{color: available ? '#8ff0cd' : '#cbd5e1'}}>
+          <small style={{color: available ? 'var(--accent-teal, #8ff0cd)' : 'var(--text-secondary, #cbd5e1)'}}>
             {available ? 'محتوى متاح' : 'سيضاف لاحقاً'}
           </small>
         </button>
@@ -384,10 +379,18 @@ export default function App() {
   const [department = null, stage = null, semester = null, subject = null, activity = null] = route
   const routeLabels = [departments[department]?.name, stages[stage], semesters[semester], subject, activity]
 
+  const isOptics = department === 0
+  const panel = isOptics ? {
+    background: 'var(--bg-secondary)',
+    color: 'var(--text-primary)',
+    border: '1px solid var(--border-color)',
+    borderRadius: '20px',
+    boxShadow: 'var(--card-shadow)',
+  } : orbitPanel
+
   const card = {
-    ...orbitPanel,
+    ...panel,
     padding: '25px 15px',
-    color: 'white',
     cursor: 'pointer',
     width: '100%',
     fontFamily: 'inherit',
@@ -408,38 +411,21 @@ export default function App() {
     navigate([])
   }
 
-  return (
-    <>
-    <DesktopNotice />
-    <main className="orbit-desktop-content" dir="rtl" style={{
-      position: 'fixed',
-      inset: 0,
-      overflow: 'auto',
-      background: department === null
-        ? 'radial-gradient(ellipse at top, #287ac4, #1647a5 54%, #153783)'
-        : 'radial-gradient(ellipse at top, #0c2d42, #061426 46%, #041122)',
-      color: 'white',
-      fontFamily: 'Arial, sans-serif',
-      textAlign: 'center'
-    }}>
+  const homeHref = routeLink([])
+  if (department === null) {
+    return (
+      <>
+        <DesktopNotice />
+        <OrbitV2Shell homeHref={homeHref}>
+          <OrbitV2Home departments={departments} onOpen={index => navigate([index])} />
+        </OrbitV2Shell>
+      </>
+    )
+  }
 
-      <header style={{
-        padding: '25px',
-        borderBottom: '1px solid #237a8c'
-      }}>
-        <h1 style={{color: '#67e8f9', fontSize: '32px'}}>
-          OPTICS ORBIT
-        </h1>
-        <p>منصة المحاكاة الطبية والتعليم الجامعي</p>
-        <button style={{
-          ...card, width: 'auto', padding: '10px 20px', display: 'inline-flex', alignItems: 'center', gap: '8px'
-        }} onClick={goHome}>
-          <OrbitIcon path={sectionIcons.home} size={19} /> الرئيسية
-        </button>
-      </header>
-
-      <section style={{
-        maxWidth: '950px',
+  const courseContent = (
+      <section className={isOptics ? 'v2-course-content' : undefined} style={{
+        maxWidth: isOptics ? '1120px' : '950px',
         margin: 'auto',
         padding: '25px 20px'
       }}>
@@ -472,26 +458,6 @@ export default function App() {
               ))}
             </ol>
           </nav>
-        )}
-
-        {department === null && (
-          <>
-            <h2>اختر القسم الدراسي</h2>
-            <div style={grid}>
-              {departments.map((d, i) => (
-                <button key={i} style={{
-                  ...card,
-                  background: 'linear-gradient(150deg, #236cbb, #173f91)',
-                  borderColor: '#75e9ff',
-                }} onClick={() => navigate([...route, i])}>
-                  <OrbitIcon path={departmentIcons[i]} />
-                  <h2>{d.name}</h2>
-                  <p style={{color: '#a5e7ef'}}>{d.en}</p>
-                  <p>4 مراحل دراسية</p>
-                </button>
-              ))}
-            </div>
-          </>
         )}
 
         {department !== null && stage === null && (
@@ -539,7 +505,7 @@ export default function App() {
                     onClick={() => navigate([...route, s])}>
                     <OrbitIcon path={sectionIcons.subject} />
                     <h3>{s}</h3>
-                    <p style={{color: '#38bdf8'}}>فتح المادة</p>
+                    <p style={{color: isOptics ? 'var(--text-secondary)' : '#38bdf8'}}>فتح المادة</p>
                   </button>
                 ))}
               </div>
@@ -566,6 +532,7 @@ export default function App() {
                     && renderCourseActivity(subject, name, grid) !== null,
                 })),
               ]}
+              panel={panel}
               onOpen={name => navigate([...route, name])}
             />
           </>
@@ -581,12 +548,46 @@ export default function App() {
         )}
 
       </section>
+  )
 
+  if (isOptics) {
+    return (
+      <>
+        <DesktopNotice />
+        <OrbitV2Shell homeHref={homeHref}>
+          <main style={{textAlign: 'center'}}>{courseContent}</main>
+        </OrbitV2Shell>
+      </>
+    )
+  }
+
+  return (
+    <>
+      <DesktopNotice />
+      <main className="orbit-desktop-content" dir="rtl" style={{
+        position: 'fixed', inset: 0, overflow: 'auto',
+        background: 'radial-gradient(ellipse at top, #0c2d42, #061426 46%, #041122)',
+        color: 'white', fontFamily: 'Arial, sans-serif', textAlign: 'center'
+      }}>
+      <header style={{
+        padding: '25px',
+        borderBottom: '1px solid #237a8c'
+      }}>
+        <h1 style={{color: '#67e8f9', fontSize: '32px'}}>
+          OPTICS ORBIT
+        </h1>
+        <p>منصة المحاكاة الطبية والتعليم الجامعي</p>
+        <button style={{
+          ...card, width: 'auto', padding: '10px 20px', display: 'inline-flex', alignItems: 'center', gap: '8px'
+        }} onClick={goHome}>
+          <OrbitIcon path={sectionIcons.home} size={19} /> الرئيسية
+        </button>
+      </header>
+        {courseContent}
       <footer style={{padding: '30px', color: '#94a3b8'}}>
         OPTICS ORBIT © 2026
       </footer>
-
-    </main>
+      </main>
     </>
   )
 }
