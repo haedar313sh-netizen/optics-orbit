@@ -361,6 +361,8 @@ function renderCourseActivity(subject, activity, grid) {
         </details>
       ))}
     </>
+  ) : activity === 'المحاكاة العملية' && subject === 'تشريح الرأس والرقبة' ? (
+    <LearningFrame title="مختبر تشريح الرأس" file="head-anatomy-lab.html" />
   ) : activity === 'المحاكاة العملية' && subject === 'تشريح العين' ? (
     <>
       <details name="eye-anatomy-simulations" open>
@@ -370,6 +372,10 @@ function renderCourseActivity(subject, activity, grid) {
       <details name="eye-anatomy-simulations">
         <summary style={{cursor: 'pointer', padding: '12px'}}>مختبر تشريح العين</summary>
         <LearningFrame title="مختبر تشريح العين" file="eye-lab.html" />
+      </details>
+      <details name="eye-anatomy-simulations">
+        <summary style={{cursor: 'pointer', padding: '12px'}}>مختبر تشريح العين — النسخة الجديدة</summary>
+        <LearningFrame title="مختبر تشريح العين — النسخة الجديدة" file="eye-anatomy-lab-v2.html" />
       </details>
     </>
   ) : activity === 'المحاكاة العملية' && subject === 'البدائل العينية 1' ? (
