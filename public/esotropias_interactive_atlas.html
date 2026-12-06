@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الأطلس التفاعلي الشامل للحَوَل الإنسي (Esotropias) — نسخة متقدمة</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap');
+
+  :root {
+    --bg: #050914;
+    --surface: #0e1629;
+    --surface-2: #15203a;
+    --surface-3: #1d2c4e;
+    --cyan: #00e5ff;
+    --cyan-glow: rgba(0, 229, 255, 0.34);
+    --amber: #ffb703;
+    --amber-glow: rgba(255, 183, 3, 0.34);
+    --emerald: #00f59b;
+    --emerald-glow: rgba(0, 245, 155, 0.32);
+    --violet: #b967ff;
+    --violet-glow: rgba(185, 103, 255, 0.32);
+    --crimson: #ff2a55;
+    --crimson-glow: rgba(255, 42, 85, 0.35);
+    --text: #ffffff;
+    --muted: #cbd5e1;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Cairo', sans-serif;
+  }
+
+  body {
+    background:
+      radial-gradient(circle at 12% 8%, rgba(0, 229, 255, 0.16), transparent 36%),
+      radial-gradient(circle at 88% 12%, rgba(185, 103, 255, 0.16), transparent 38%),
+      radial-gradient(circle at 50% 96%, rgba(0, 245, 155, 0.12), transparent 45%),
+      var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+    line-height: 1.65;
+  }
+
+  .container {
+    max-width: 1320px;
+    margin: 0 auto;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(125deg, #132242 0%, #091020 55%, #241038 100%);
+    border: 2px solid var(--cyan);
+    box-shadow: 0 0 34px var(--cyan-glow);
+    border-radius: 24px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+  }
+
+  .hero-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .hero h1 {
+    font-size: 1.52rem;
+    font-weight: 900;
+  }
+
+  .badge-hero {
+    background: linear-gradient(90deg, #00e5ff, #7b2cbf);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    box-shadow: 0 6px 24px var(--violet-glow);
+  }
+
+  .quick-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .q-pill {
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    border: 1.5px solid;
+  }
+
+  .p-cyan { background: rgba(0, 229, 255, 0.15); border-color: var(--cyan); color: var(--cyan); }
+  .p-amber { background: rgba(255, 183, 3, 0.15); border-color: var(--amber); color: var(--amber); }
+  .p-emerald { background: rgba(0, 245, 155, 0.15); border-color: var(--emerald); color: var(--emerald); }
+  .p-violet { background: rgba(185, 103, 255, 0.18); border-color: var(--violet); color: #f3e8ff; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .tab-btn {
+    background: var(--surface);
+    color: #fff;
+    border: 2px solid rgba(255, 255, 255, 0.16);
+    padding: 10px 16px;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .tab-btn:hover { transform: translateY(-2px); border-color: var(--cyan); }
+
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--cyan), #0077ff);
+    color: #040812;
+    border-color: #fff;
+    box-shadow: 0 0 22px var(--cyan-glow);
+  }
+
+  .tab-btn.t-violet.active {
+    background: linear-gradient(135deg, var(--violet), #ff3ea5);
+    color: #fff;
+    box-shadow: 0 0 22px var(--violet-glow);
+  }
+
+  .tab-btn.t-emerald.active {
+    background: linear-gradient(135deg, var(--emerald), #00b4d8);
+    color: #040812;
+    border-color: #fff;
+    box-shadow: 0 0 22px var(--emerald-glow);
+  }
+
+  .tab-btn.t-amber.active {
+    background: linear-gradient(135deg, var(--amber), #ff6d00);
+    color: #040812;
+    border-color: #fff;
+    box-shadow: 0 0 22px var(--amber-glow);
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .card {
+    background: var(--surface);
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 18px;
+  }
+
+  .card-title {
+    font-size: 1.12rem;
+    font-weight: 900;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  @media (max-width: 960px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  /* Interactive Ocular Simulator */
+  .sim-stage {
+    background: linear-gradient(180deg, #111c34 0%, #091020 100%);
+    border: 2px solid var(--cyan);
+    border-radius: 20px;
+    padding: 18px;
+  }
+
+  .gaze-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .gaze-btn {
+    background: var(--surface-3);
+    color: #fff;
+    border: 1.5px solid rgba(255,255,255,0.18);
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .gaze-btn.active, .gaze-btn:hover {
+    background: var(--cyan);
+    color: #050912;
+    border-color: #fff;
+  }
+
+  .eyes-stage {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 10px;
+    background: radial-gradient(circle at center, rgba(0,229,255,0.08), transparent 70%);
+    border-radius: 16px;
+    margin-bottom: 14px;
+  }
+
+  .eye-wrap {
+    text-align: center;
+  }
+
+  .eye-label {
+    font-size: 0.85rem;
+    font-weight: 900;
+    color: var(--amber);
+    margin-bottom: 6px;
+  }
+
+  .sclera {
+    width: 118px;
+    height: 70px;
+    border-radius: 50%;
+    background: #f8fafc;
+    border: 3px solid #334155;
+    box-shadow: inset 0 0 12px rgba(15, 23, 42, 0.35), 0 0 18px rgba(0, 229, 255, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .iris {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #38bdf8, #0369a1 72%, #082f49 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pupil {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #020617;
+    box-shadow: inset 0 0 4px rgba(255,255,255,0.2);
+  }
+
+  .cover-lid {
+    position: absolute;
+    top: -100%;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(180deg, #9c6644, #7f4f24);
+    border-bottom: 3px solid #ddb892;
+    transition: top 0.25s ease;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 900;
+    color: #fff;
+  }
+
+  .cover-lid.covered {
+    top: 0;
+  }
+
+  .mode-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .mode-btn {
+    background: var(--surface-2);
+    color: #fff;
+    border: 1.5px solid var(--violet);
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .mode-btn.active {
+    background: linear-gradient(135deg, var(--violet), #ff3ea5);
+    color: #fff;
+    border-color: #fff;
+  }
+
+  .info-panel {
+    background: var(--surface-3);
+    border-right: 4px solid var(--emerald);
+    border-radius: 14px;
+    padding: 13px 16px;
+    font-size: 0.9rem;
+  }
+
+  /* AC/A & Accommodation Visualizer */
+  .ac-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  @media (max-width: 720px) {
+    .ac-grid { grid-template-columns: 1fr; }
+  }
+
+  .ac-card {
+    background: var(--surface-2);
+    border: 1.5px solid rgba(255,255,255,0.14);
+    border-radius: 16px;
+    padding: 14px;
+  }
+
+  .bar-track {
+    height: 12px;
+    background: #091020;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 6px 0 10px;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+
+  /* Red Flags & AACE */
+  .red-flag-box {
+    background: linear-gradient(135deg, rgba(255, 42, 85, 0.22), rgba(255, 109, 0, 0.14));
+    border: 2px solid var(--crimson);
+    box-shadow: 0 0 22px var(--crimson-glow);
+    border-radius: 16px;
+    padding: 15px;
+    margin-top: 12px;
+  }
+
+  .type-card {
+    background: var(--surface-2);
+    border: 1.5px solid var(--amber);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+
+  /* Quiz & Case Simulator */
+  .choice-btn {
+    display: block;
+    width: 100%;
+    text-align: right;
+    background: var(--surface-3);
+    color: #fff;
+    border: 1.5px solid rgba(255,255,255,0.16);
+    border-radius: 12px;
+    padding: 11px 14px;
+    margin-bottom: 9px;
+    font-weight: 800;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .choice-btn:hover { border-color: var(--cyan); }
+  .choice-btn.correct { border-color: var(--emerald); background: rgba(0, 245, 155, 0.2); }
+  .choice-btn.wrong { border-color: var(--crimson); background: rgba(255, 42, 85, 0.22); }
+
+  .btn-action {
+    background: linear-gradient(135deg, var(--amber), #ff7b00);
+    color: #050912;
+    border: none;
+    padding: 9px 15px;
+    border-radius: 11px;
+    font-weight: 900;
+    font-size: 0.84rem;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+
+  .sub-list {
+    list-style: none;
+    margin-top: 8px;
+  }
+
+  .sub-list li {
+    padding: 5px 0;
+    border-bottom: 1px dashed rgba(255,255,255,0.1);
+    font-size: 0.9rem;
+  }
+
+  .sub-list li:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="hero">
+    <div class="hero-top">
+      <div>
+        <h1>الأطلس التفاعلي الشامل للحَوَل الإنسي (Esotropias)</h1>
+        <p style="color:var(--muted); font-size:0.92rem;">محاكيات حركية وعينية • مقارنة AC/A والمطابقة • الحَوَل الإنسي المبكر والمطابقي وAACE والأنماط الخاصة</p>
+      </div>
+      <div class="badge-hero">👁️ طب العيون والحَوَل — عرض تفاعلي متكامل</div>
+    </div>
+    <div class="quick-stats">
+      <span class="q-pill p-cyan">التوافق: Comitant (ضمن 5Δ) مقابل Incomitant</span>
+      <span class="q-pill p-amber">المبكر: خلال 6 أشهر • الجراحة المثالية 12 شهراً (حد أقصى سنتان)</span>
+      <span class="q-pill p-emerald">المطابقي الانكساري: +2.00 إلى +7.00 D • الفارق &lt; 10Δ</span>
+      <span class="q-pill p-violet">AACE: الأنواع I و II و III + تحرّي العلامات الحمراء</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="openTab('motility', this)">🎯 محاكي حركات العين وCross-fixation وDVD</button>
+    <button class="tab-btn t-violet" onclick="openTab('accommodative', this)">👓 المطابقة ونسبة AC/A والأنماط الخاصة</button>
+    <button class="tab-btn t-amber" onclick="openTab('aace', this)">⚡ الحَوَل التوافقي الحاد (AACE) والعلامات الحمراء</button>
+    <button class="tab-btn t-emerald" onclick="openTab('quiz', this)">🩺 محاكي الحالات السريرية والاختبار</button>
+  </div>
+
+  <!-- TAB 1: MOTILITY, CROSS-FIXATION, LN/MLN & DVD -->
+  <div id="motility" class="section active">
+    <div class="grid-2">
+      <div class="sim-stage">
+        <div class="card-title">
+          <span style="color:var(--cyan);">👁️ محاكي وضعيات النظر والانحراف العيني</span>
+          <span id="gazeLabel" style="font-size:0.82rem; color:var(--amber);">الوضعية الأولية (Primary Gaze)</span>
+        </div>
+
+        <div class="mode-pills">
+          <button class="mode-btn active" onclick="setSimMode('early', this)">الحَوَل المبكر + Cross-fixation</button>
+          <button class="mode-btn" onclick="setSimMode('ln', this)">الرأرأة الكامنة (LN / MLN)</button>
+          <button class="mode-btn" onclick="setSimMode('dvd', this)">الانحراف العمودي المفصول (DVD)</button>
+          <button class="mode-btn" onclick="setSimMode('palsy', this)">شلل عصب / حَوَل غير توافقي</button>
+        </div>
+
+        <div class="gaze-bar">
+          <button class="gaze-btn active" onclick="setGaze('primary', this)">النظر المركزي</button>
+          <button class="gaze-btn" onclick="setGaze('right', this)">النظر لليمين (Right Gaze)</button>
+          <button class="gaze-btn" onclick="setGaze('left', this)">النظر لليسار (Left Gaze)</button>
+          <button class="gaze-btn" onclick="toggleCover('OD', this)">تغطية اليمنى (OD)</button>
+          <button class="gaze-btn" onclick="toggleCover('OS', this)">تغطية اليسرى (OS)</button>
+        </div>
+
+        <div class="eyes-stage">
+          <div class="eye-wrap">
+            <div class="eye-label">العين اليمنى (OD)</div>
+            <div class="sclera">
+              <div class="cover-lid" id="lidOD">مغطاة</div>
+              <div class="iris" id="irisOD"><div class="pupil"></div></div>
+            </div>
+          </div>
+          <div class="eye-wrap">
+            <div class="eye-label">العين اليسرى (OS)</div>
+            <div class="sclera">
+              <div class="cover-lid" id="lidOS">مغطاة</div>
+              <div class="iris" id="irisOS"><div class="pupil"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-panel" id="simCaption">
+          <strong>الحَوَل الإنسي المبكر (Early-onset esotropia):</strong> يظهر خلال الأشهر 6 الأولى بزاوية كبيرة مستقرة (&gt;30Δ) غالباً، وفي النظر الجانبي يحدث <strong>Cross-fixation</strong> بحيث يستخدم الطفل العين اليسرى للنظر لليمين والعين اليمنى للنظر لليسار، مما قد يوحي خطأً بضعف التبعيد الثنائي. يمكن إثبات التبعيد بمناورة رأس الدمية أو تدوير الطفل أو التغطية الأحادية لساعات.
+        </div>
+      </div>
+
+      <div class="card" style="border-color:var(--violet);">
+        <div class="card-title" style="color:var(--violet);">📌 الأسس التصنيفية والتدبير المبكر</div>
+        <ul class="sub-list">
+          <li><strong>التعريف:</strong> انحراف ظاهر للمحاور البصرية نحو الداخل؛ الأكثر شيوعاً في حَوَل الأطفال، وقد يكون أولياً (Primary)، ثانوياً (Secondary غالباً لضعف الرؤية أو آفة كالساد أو أورام داخل المقلة)، أو تالياً للجراحة (Consecutive بعد حَوَل وحشي).</li>
+          <li><strong>التوافق (Comitance):</strong> التوافقي تبقى فيه زاوية الانحراف ضمن $5\,\Delta$ في مختلف اتجاهات النظر الأفقية، بينما يختلف في غير التوافقي بسبب خلل تعصيبي أو تقييد ميكانيكي.</li>
+          <li><strong>الرأرأة الكامنة (LN و MLN):</strong> في LN تظهر عند تغطية عين واحدة وتكون المرحلة السريعة نحو جهة العين المثبّتة (وتنعكس بتبديل العين المغطاة)، أما MLN فتوجد والعينان مفتوحتان وتزداد سعتها عند التغطية.</li>
+          <li><strong>الانحراف العمودي المفصول (DVD):</strong> يتطور في 80% من حالات الحَوَل المبكر بحلول سن 3 سنوات، ويتميز بانجراف علوي مع دوران وحشي (Excyclorotation) تحت الغطاء، وعند رفع الغطاء تهبط العين دون هبوط مقابل للعين الأخرى.</li>
+          <li><strong>التدبير المبكر:</strong> تصحيح الكسل والخطأ الانكساري أولاً، ثم المواءمة الجراحية المثالية بعمر 12 شهراً وبحد أقصى سنتين؛ والهدف المقبول مواءمة ضمن $10\,\Delta$ مع التحذير من احتمالية فرط نشاط المائلة السفلية أو جراحات إضافية.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: ACCOMMODATIVE, AC/A & OTHER ESOTROPIAS -->
+  <div id="accommodative" class="section">
+    <div class="card" style="border-color:var(--cyan);">
+      <div class="card-title">
+        <span style="color:var(--cyan);">👓 مقارنة المطابقة ونسبة AC/A والأنماط السريرية</span>
+        <span style="font-size:0.82rem; color:var(--emerald);">اختر نمطاً لمشاهدة مؤشرات المطابقة والتقارب وتوجيه العلاج</span>
+      </div>
+
+      <div class="mode-pills">
+        <button class="mode-btn active" onclick="pickAcMode('refractive', this)">المطابقي الانكساري (Refractive)</button>
+        <button class="mode-btn" onclick="pickAcMode('conv_excess', this)">Convergence Excess</button>
+        <button class="mode-btn" onclick="pickAcMode('hypo_accom', this)">Hypoaccommodative Convergence Excess</button>
+      </div>
+
+      <div class="ac-grid">
+        <div class="ac-card">
+          <div style="font-size:0.82rem; color:var(--amber); font-weight:800;">نسبة AC/A</div>
+          <div id="acaVal" style="font-size:1.15rem; font-weight:900; margin-top:4px;">طبيعية (Normal)</div>
+          <div class="bar-track"><div class="bar-fill" id="acaBar" style="width:45%; background:var(--emerald);"></div></div>
+          <p id="acaNote" style="font-size:0.83rem; color:var(--muted);">استجابة فيزيولوجية لمد بصر مفرط (+2.00 إلى +7.00 D) مع فارق عادةً &lt; 10Δ بين البعيد والقرب.</p>
+        </div>
+
+        <div class="ac-card">
+          <div style="font-size:0.82rem; color:var(--cyan); font-weight:800;">المطابقة والتقارب (Accommodation &amp; Convergence)</div>
+          <div id="accomVal" style="font-size:1.15rem; font-weight:900; margin-top:4px;">جهد مطابقة مرتفع للبعيد والقرب</div>
+          <div class="bar-track"><div class="bar-fill" id="accomBar" style="width:72%; background:var(--cyan);"></div></div>
+          <p id="accomNote" style="font-size:0.83rem; color:var(--muted);">يظهر عادةً بين 18 شهراً و3 سنوات (المدى 6 أشهر – 7 سنوات)؛ وقد يزول تماماً مع التصحيح البصري في الشكل الكامل.</p>
+        </div>
+
+        <div class="ac-card">
+          <div style="font-size:0.82rem; color:var(--violet); font-weight:800;">الخط العلاجي الأساسي</div>
+          <div id="rxVal" style="font-size:1.15rem; font-weight:900; margin-top:4px;">تصحيح انكساري شامل</div>
+          <div class="bar-track"><div class="bar-fill" id="rxBar" style="width:85%; background:var(--violet);"></div></div>
+          <p id="rxNote" style="font-size:0.83rem; color:var(--muted);">وصف التصحيح الكامل لمد البصر تحت تأثير شلل المطابقة لمن هم دون 6 سنوات، وبعد 8 سنوات يُوصف أقصى موجب محتمل دون شلل مطابقة.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card" style="border-color:var(--amber);">
+        <div class="card-title" style="color:var(--amber);">🔍 أنماط الحَوَل الإنسي الأخرى في الملف</div>
+        <ul class="sub-list">
+          <li><strong>حَوَل القرب غير المطابقي:</strong> في الأطفال الأكبر والشباب؛ حَوَل إنسي للقرب مع رؤية بعيدة طبيعية أو حَوَل وحشي خفي صغير ونسبة AC/A طبيعية أو منخفضة؛ يعالج بإرجاع المستقيمتين الإنسيّتين.</li>
+          <li><strong>حَوَل البعيد وARDE (Sagging eye syndrome):</strong> يظهر حَوَل للبعيد مع حركة أفقية كاملة في الشباب، أو يرتبط في كبار السن بتنكس أربطة بكرة المستقيمة الوحشية وانزياحها مع تدلي جفن أو محدودية رفع العين.</li>
+          <li><strong>الحَوَل الحاد المتأخر (~5–6 سنوات):</strong> شفع وحَوَل إنسي مفاجئ يستوجب نفي شلل العصب السادس وفحص الحدقات وقاع العين وتقييم الأسباب العصبية.</li>
+          <li><strong>حَوَل قصر النظر الشديد (High myopia esotropia):</strong> انعدام استقرار بكرات المستقيمة العلوية والوحشية؛ يُشخّص بالـ MRI ويُعالج بطيّ (Plication) العضلتين بخيوط غير قابلة للامتصاص.</li>
+          <li><strong>الحَوَل الدوري (Cyclic esotropia):</strong> تناوب نادر بين حَوَل إنسي ظاهر ورؤية ثنائية مفردة كل 24 ساعة تقريباً وقد يصبح دائماً.</li>
+        </ul>
+      </div>
+
+      <div class="card" style="border-color:var(--emerald);">
+        <div class="card-title" style="color:var(--emerald);">✂️ ضوابط الجراحة والتأجيل</div>
+        <ul class="sub-list">
+          <li><strong>شرط الجراحة:</strong> تُنظر فيها عند عدم كفاية النظارات لتصحيح الانحراف وبعد محاولة علاج الكسل، بهدف تحسين الرؤية الثنائية أو المظهر والوظيفة الاجتماعية.</li>
+          <li><strong>اختيار العضلات:</strong> إرجاع المستقيمتين الإنسيّتين شائع عندما يكون الانحراف للقرب أكبر من البعيد أو في فرط التقارب، وقد يُجرى على العين الكسلى عند وجود كسل متبقٍ.</li>
+          <li><strong>التأجيل في المطابقي الجزئي:</strong> يُفضّل تأجيل جراحة تحسين المظهر في الحَوَل المطابقي الجزئي حتى يطلبها الطفل لتفادي الحَوَل الوحشي التالي المبكر، وتستهدف تصحيح الانحراف المتبقي مع النظارة.</li>
+          <li><strong>الحَوَل التالي (Consecutive esotropia):</strong> بعد إصلاح زائد لحَوَل وحشي متقطع لدى طفل لا يُترك لأكثر من 6 أسابيع دون تدخل إضافي.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: AACE & RED FLAGS -->
+  <div id="aace" class="section">
+    <div class="grid-2">
+      <div class="card" style="border-color:var(--cyan);">
+        <div class="card-title" style="color:var(--cyan);">⚡ الحَوَل الإنسي المكتسب التوافقي الحاد (AACE)</div>
+        <p style="color:var(--muted); margin-bottom:10px;">حدوث مفاجئ لحَوَل إنسي توافقي بزاوية كبيرة نسبياً بعد الرضاعة، يترافق غالباً بشفع أفقي مفاجئ مع حركة عينية كاملة أو شبه كاملة في جميع الاتجاهات.</p>
+
+        <div class="type-card">
+          <strong style="color:var(--amber);">النوع الأول — Swan / Occlusion:</strong> ينجم عن اضطراب الاندماج (مثل الإغلاق أحادي العين أو فقدان بصري مفاجئ).
+        </div>
+        <div class="type-card">
+          <strong style="color:var(--cyan);">النوع الثاني — Burian-Franceschetti / Idiopathic:</strong> يترافق غالباً بمد بصر طفيف وشفع، وقد يظهر بعد إجهاد جهازي أو مرض.
+        </div>
+        <div class="type-card">
+          <strong style="color:var(--emerald);">النوع الثالث — Bielschowsky (مرتبط بقصر النظر):</strong> شائع في المراهقين والبالغين الشباب ذوي قصر النظر؛ الشفع للبعيد أكبر من القرب، ويرتبط أحياناً بالعمل القريب الطويل أو الأجهزة الرقمية.
+        </div>
+      </div>
+
+      <div class="card" style="border-color:var(--crimson);">
+        <div class="card-title" style="color:#ff6b86;">🚨 العلامات الحمراء وخطة التدبير في AACE</div>
+        <div class="red-flag-box">
+          <strong>علامات تستدعي MRI عصبياً عاجلاً وتحويلاً عصبياً:</strong>
+          <p style="margin-top:6px;">صداع، إقياء، اختلال توازن، رأرأة، استجابات حدقية غير طبيعية، شلل أعصاب قحفية أخرى، اضطراب الوعي، أو علامات عصبية مترقية.</p>
+        </div>
+
+        <ul class="sub-list" style="margin-top:12px;">
+          <li><strong>التقييم الأساسي:</strong> فحص عيني شامل + قياس انكسار شال للمطابقة + قياس الحَوَل بالموشور للبعيد (6 م) والقرب (33/40 سم) + فحص التجسيم وWorth 4-dot / Bagolini.</li>
+          <li><strong>العلاج المحافظ والمبدئي:</strong> التصحيح الانكساري الكامل هو الخط الأول، وتُستخدم الموشورات (Fresnel أو مدمجة) أو الإغلاق المؤقت لتخفيف الشفع خلال فترة المراقبة (4–12 أسبوعاً في الحالات الخفيفة إلى المتوسطة المستقرة).</li>
+          <li><strong>العلاج النهائي:</strong> عند استمرار الشفع أو استقرار زاوية كبيرة لمدة 3 أشهر (أو 6–8 أسابيع بحسب الجراح) يُنظر في حقن <strong>Botulinum toxin A (BTX-A)</strong> في المستقيمة الإنسية أو جراحة إرجاع المستقيمتين الإنسيّتين.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: CASE SIMULATOR & QUIZ -->
+  <div id="quiz" class="section">
+    <div class="grid-2">
+      <div class="card" style="border-color:var(--emerald);">
+        <div class="card-title">
+          <span style="color:var(--emerald);">🩺 محاكي الحالات السريرية في الحَوَل الإنسي</span>
+          <span id="cIdxBadge" style="color:var(--cyan); font-size:0.84rem;">حالة 1 من 4</span>
+        </div>
+        <h3 id="cTitle" style="font-size:1.1rem; margin-bottom:8px;"></h3>
+        <p id="cBody" style="color:var(--muted); margin-bottom:12px;"></p>
+        <div id="cOptions"></div>
+        <div class="info-panel" id="cFeedback" style="display:none; margin-top:10px;"></div>
+        <button class="btn-action" onclick="nextCase()">الحالة التالية ⬅️</button>
+      </div>
+
+      <div class="card" style="border-color:var(--violet);">
+        <div class="card-title">
+          <span style="color:var(--violet);">🎯 اختبار المراجعة المركّز</span>
+          <span id="qScoreBadge" style="color:var(--amber); font-size:0.84rem;">النتيجة: 0 / 3</span>
+        </div>
+        <p id="qText" style="font-weight:800; margin-bottom:12px;"></p>
+        <div id="qOptions"></div>
+        <div class="info-panel" id="qFeedback" style="display:none; margin-top:10px;"></div>
+        <button class="btn-action" onclick="nextQuiz()">السؤال التالي ⬅️</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function openTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+let simMode = 'early';
+let gazeDir = 'primary';
+let coveredOD = false;
+let coveredOS = false;
+
+function setSimMode(mode, btn) {
+  simMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => {
+    if (b.parentElement.previousElementSibling === null && b.closest('#motility')) {
+      b.classList.remove('active');
+    }
+  });
+  btn.parentElement.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  updateEyes();
+}
+
+function setGaze(dir, btn) {
+  gazeDir = dir;
+  btn.parentElement.querySelectorAll('.gaze-btn').forEach(b => {
+    if (b.textContent.includes('النظر')) b.classList.remove('active');
+  });
+  btn.classList.add('active');
+  const names = {
+    primary: 'الوضعية الأولية (Primary Gaze)',
+    right: 'النظر لليمين (Right Gaze)',
+    left: 'النظر لليسار (Left Gaze)'
+  };
+  document.getElementById('gazeLabel').textContent = names[dir];
+  updateEyes();
+}
+
+function toggleCover(eye, btn) {
+  if (eye === 'OD') {
+    coveredOD = !coveredOD;
+    document.getElementById('lidOD').classList.toggle('covered', coveredOD);
+  } else {
+    coveredOS = !coveredOS;
+    document.getElementById('lidOS').classList.toggle('covered', coveredOS);
+  }
+  btn.classList.toggle('active');
+  updateEyes();
+}
+
+function updateEyes() {
+  const od = document.getElementById('irisOD');
+  const os = document.getElementById('irisOS');
+  const cap = document.getElementById('simCaption');
+
+  let xOD = 0, yOD = 0, xOS = 0, yOS = 0;
+
+  if (simMode === 'early') {
+    if (gazeDir === 'primary') {
+      xOD = 12; xOS = -12;
+      cap.innerHTML = '<strong>الحَوَل الإنسي المبكر:</strong> انحراف إنسي كبير ثابت غالباً (&gt;30Δ) في الوضعية الأولية مع تثبيت متناوب.';
+    } else if (gazeDir === 'right') {
+      // Cross-fixation: OS fixes in right gaze (adducted/centered on right target), OD turned in
+      xOD = 16; xOS = 10;
+      cap.innerHTML = '<strong>Cross-fixation في النظر لليمين:</strong> يستخدم الطفل العين اليسرى للنظر نحو اليمين بينما تبقى اليمنى منحرفة للداخل؛ قد يوحي خطأً بضعف تبعيد العين اليمنى.';
+    } else {
+      xOD = -10; xOS = -16;
+      cap.innerHTML = '<strong>Cross-fixation في النظر لليسار:</strong> يستخدم الطفل العين اليمنى للنظر نحو اليسار بينما تنحرف اليسرى للداخل.';
+    }
+  } else if (simMode === 'ln') {
+    xOD = coveredOS ? 12 : 4;
+    xOS = coveredOD ? -12 : -4;
+    cap.innerHTML = '<strong>الرأرأة الكامنة (LN / MLN):</strong> تظهر LN عند تغطية عين واحدة وتكون المرحلة السريعة نحو جهة العين المثبّتة، بينما توجد MLN والعينان مفتوحتان وتزداد سعتها عند التغطية.';
+  } else if (simMode === 'dvd') {
+    yOD = coveredOD ? -14 : 0;
+    xOD = coveredOD ? 8 : 0;
+    yOS = coveredOS ? -14 : 0;
+    xOS = coveredOS ? -8 : 0;
+    cap.innerHTML = '<strong>الانحراف العمودي المفصول (DVD):</strong> يحدث انجراف علوي مع دوران وحشي للعين تحت الغطاء أو أثناء الشرود، وعند رفع الغطاء تهبط العين دون هبوط مقابل للعين الأخرى.';
+  } else if (simMode === 'palsy') {
+    xOD = gazeDir === 'right' ? 18 : 6;
+    xOS = gazeDir === 'right' ? 14 : -6;
+    cap.innerHTML = '<strong>حَوَل غير توافقي / شلل عصبي:</strong> تتغير زاوية الانحراف باختلاف اتجاه النظر وتزداد في اتجاه العضلة المصابة (مثل استبعاد شلل العصب السادس).';
+  }
+
+  od.style.transform = `translate(${xOD}px, ${yOD}px)`;
+  os.style.transform = `translate(${xOS}px, ${yOS}px)`;
+}
+
+function pickAcMode(mode, btn) {
+  btn.parentElement.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  const acaVal = document.getElementById('acaVal');
+  const acaBar = document.getElementById('acaBar');
+  const acaNote = document.getElementById('acaNote');
+  const accomVal = document.getElementById('accomVal');
+  const accomBar = document.getElementById('accomBar');
+  const accomNote = document.getElementById('accomNote');
+  const rxVal = document.getElementById('rxVal');
+  const rxBar = document.getElementById('rxBar');
+  const rxNote = document.getElementById('rxNote');
+
+  if (mode === 'refractive') {
+    acaVal.textContent = 'طبيعية (Normal AC/A)';
+    acaBar.style.width = '45%';
+    acaBar.style.background = 'var(--emerald)';
+    acaNote.textContent = 'استجابة فيزيولوجية لمد بصر مفرط (+2.00 إلى +7.00 D) مع تقارب مقدار الانحراف للبعيد والقرب (فارق < 10Δ غالباً).';
+
+    accomVal.textContent = 'مطابقة مرتفعة للبعيد والقرب';
+    accomBar.style.width = '75%';
+    accomBar.style.background = 'var(--cyan)';
+    accomNote.textContent = 'يظهر عادةً بين 18 شهراً و3 سنوات؛ يزول تماماً مع التصحيح البصري في الشكل المطابقي الكامل وتبقى الرؤية الثنائية المفردة.';
+
+    rxVal.textContent = 'تصحيح مد البصر الكامل';
+    rxBar.style.width = '90%';
+    rxBar.style.background = 'var(--violet)';
+    rxNote.textContent = 'دون سن 6 سنوات يُوصف التصحيح الكامل تحت تأثير شلل المطابقة (Cycloplegic)، وبعد سن 8 سنوات يُوصف أقصى موجب محتمل دون شلل مطابقة.';
+  } else if (mode === 'conv_excess') {
+    acaVal.textContent = 'مرتفعة (High AC/A)';
+    acaBar.style.width = '88%';
+    acaBar.style.background = 'var(--amber)';
+    acaNote.textContent = 'زيادة التقارب المطابقي مع مطابقة طبيعية ونقطة قرب مطابقة طبيعية؛ العينان مستقيمتان للبعيد مع BSV وحَوَل إنسي للقرب.';
+
+    accomVal.textContent = 'تقارب مفرط للقرب';
+    accomBar.style.width = '82%';
+    accomBar.style.background = 'var(--cyan)';
+    accomNote.textContent = 'تستقيم العينان عبر النظارات ثنائية البؤرة (Bifocals) لتخفيف جهد المطابقة والتقارب المرافق.';
+
+    rxVal.textContent = 'نظارات ثنائية البؤرة أو إرجاع المستقيمتين الإنسيّتين';
+    rxBar.style.width = '80%';
+    rxBar.style.background = 'var(--violet)';
+    rxNote.textContent = 'النوع التنفيذي (Executive) من ثنائية البؤرة يُخفّض تدريجياً ويُزال مطلع المراهقة، أو يُجرى إرجاع المستقيمتين الإنسيّتين عند الحاجة.';
+  } else {
+    acaVal.textContent = 'مرتفعة (High AC/A)';
+    acaBar.style.width = '86%';
+    acaBar.style.background = 'var(--crimson)';
+    acaNote.textContent = 'ضعف المطابقة يتطلب جهداً أكبر فيولّد تقارباً زائداً مع نقطة قرب مطابقة بعيدة، وعينين مستقيمتين للبعيد.';
+
+    accomVal.textContent = 'ضعف المطابقة مع فرط تقارب';
+    accomBar.style.width = '70%';
+    accomBar.style.background = 'var(--cyan)';
+    accomNote.textContent = 'تُستخدم ثنائية البؤرة إذا لم يكن ارتفاع AC/A مفرطاً جداً مع احتمال جيد للاستغناء عنها مع الوقت، وإلا فالجراحة خيار طويل الأمد أفضل في الدرجات الأعلى.';
+
+    rxVal.textContent = 'ثنائية البؤرة أو جراحة في الدرجات الأعلى';
+    rxBar.style.width = '78%';
+    rxBar.style.background = 'var(--violet)';
+    rxNote.textContent = 'يعتمد مآل الاستغناء عن النظارات على مقدار AC/A ودرجة مد البصر واللابؤرية المرافقة.';
+  }
+}
+
+const cases = [
+  {
+    title: 'رضيع بعمر 5 أشهر بحَوَل إنسي كبير',
+    body: 'راجع رضيع بعمر 5 أشهر بحَوَل إنسي زاويته تتجاوز 30Δ، مع تثبيت متناوب وCross-fixation وخطأ انكساري +1.50 D. ما التشخيص الأرجح؟',
+    options: [
+      'الحَوَل الإنسي المبكر (Early-onset / infantile esotropia)',
+      'الحَوَل الإنسي المطابقي الانكساري النموذجي بعمر 3 سنوات',
+      'حَوَل البعيد المرتبط بالعمر (ARDE)'
+    ],
+    ans: 0,
+    exp: 'الحَوَل الإنسي المبكر يظهر خلال الأشهر 6 الأولى بزاوية كبيرة مستقرة غالباً (>30Δ) وخطأ انكساري طبيعي للعمر (+1 إلى +2 D).'
+  },
+  {
+    title: 'طفل عمره سنتان ونصف بحَوَل إنسي يزول بالنظارة',
+    body: 'طفل بعمر 30 شهراً لديه مد بصر +4.50 D وحَوَل إنسي يتساوى تقريباً للبعيد والقرب ويختفي كلياً مع التصحيح الكامل تحت شلل المطابقة. ما النمط؟',
+    options: [
+      'الحَوَل الإنسي المطابقي الانكساري الكامل (Fully accommodative refractive esotropia)',
+      'الحَوَل الدوري (Cyclic esotropia)',
+      'حَوَل قصر النظر الشديد (High myopia esotropia)'
+    ],
+    ans: 0,
+    exp: 'يظهر الحَوَل المطابقي الانكساري غالباً بين 18 شهراً و3 سنوات، وفي شكله الكامل يزول الانحراف وتتحقق BSV مع التصحيح الكامل لمد البصر.'
+  },
+  {
+    title: 'مراهق بعمر 16 عاماً بشفع أفقي مفاجئ وصداع وإقياء',
+    body: 'حضر مراهق بشفع أفقي مفاجئ وحَوَل إنسي توافقي مع صداع وإقياء. ما الخطوة الأساسية الواجبة؟',
+    options: [
+      'إجراء تصوير بالرنين المغناطيسي (MRI) عاجل وتحويل عصبي لتحرّي آفة داخل القحف',
+      'الانتظار 6 أشهر دون فحص عصبي أو انكسار',
+      'تشخيصه كحَوَل دوري دون أي استقصاء'
+    ],
+    ans: 0,
+    exp: 'في AACE، وجود علامات حمراء عصبية مثل الصداع والإقياء أو اختلال التوازن أو الرأرأة يتطلب MRI عصبياً عاجلاً وتقييماً عصبياً.'
+  },
+  {
+    title: 'مريض بقصر نظر شديد وحَوَل إنسي مكتسب',
+    body: 'مريض مصاب بقصر نظر شديد يعاني من حَوَل إنسي مكتسب مع انزياح أنفي للمستقيمة العلوية وانخفاض للمستقيمة الوحشية. ما الفحص التشخيصي المفتاحي؟',
+    options: [
+      'التصوير بالرنين المغناطيسي (MRI) لتقييم بكرات العضلات ومسارها',
+      'فحص رؤية الألوان فقط دون تصوير',
+      'إغلاق العين لمدة 24 ساعة كفحص تشخيصي وحيد'
+    ],
+    ans: 0,
+    exp: 'في حَوَل قصر النظر الشديد يُعد التصوير بالرنين المغناطيسي (MRI) مفتاحاً للتشخيص، ويُعالج بطيّ المستقيمتين العلوية والوحشية بخيوط غير قابلة للامتصاص.'
+  }
+];
+
+let cIdx = 0;
+function renderCase() {
+  const item = cases[cIdx];
+  document.getElementById('cIdxBadge').textContent = `حالة ${cIdx + 1} من ${cases.length}`;
+  document.getElementById('cTitle').textContent = item.title;
+  document.getElementById('cBody').textContent = item.body;
+  const fb = document.getElementById('cFeedback');
+  fb.style.display = 'none';
+
+  const wrap = document.getElementById('cOptions');
+  wrap.innerHTML = '';
+  item.options.forEach((opt, i) => {
+    const b = document.createElement('button');
+    b.className = 'choice-btn';
+    b.textContent = opt;
+    b.onclick = () => {
+      wrap.querySelectorAll('button').forEach(btn => btn.disabled = true);
+      if (i === item.ans) {
+        b.classList.add('correct');
+        fb.innerHTML = '✅ إجابة موفقة: ' + item.exp;
+      } else {
+        b.classList.add('wrong');
+        wrap.children[item.ans].classList.add('correct');
+        fb.innerHTML = '💡 التوضيح السريري: ' + item.exp;
+      }
+      fb.style.display = 'block';
+    };
+    wrap.appendChild(b);
+  });
+}
+
+function nextCase() {
+  cIdx = (cIdx + 1) % cases.length;
+  renderCase();
+}
+
+const qList = [
+  {
+    q: 'ما التوقيت المثالي للمواءمة الجراحية في الحَوَل الإنسي المبكر بعد تصحيح الكسل والخطأ الانكساري؟',
+    options: ['بعمر 12 شهراً (وبحد أقصى سنتين)', 'بعد عمر 12 سنة دائماً', 'لا تُجرى جراحة مطلقاً'],
+    ans: 0,
+    note: 'المواءمة الجراحية المثالية تكون بعمر 12 شهراً وبحد أقصى سنتين بعد معالجة الكسل وتصحيح الخطأ الانكساري.'
+  },
+  {
+    q: 'أي من أنواع AACE يرتبط غالباً بقصر النظر في المراهقين والبالغين الشباب ويكون الشفع للبعيد أكبر من القرب؟',
+    options: ['النوع الثالث — Bielschowsky', 'النوع الأول — Swan', 'الانحراف العمودي المفصول (DVD)'],
+    ans: 0,
+    note: 'النوع الثالث (Bielschowsky) يرتبط بقصر النظر في المراهقين والبالغين الشباب ويكون فيه الشفع للبعيد أكبر من القرب.'
+  },
+  {
+    q: 'ما الفترة التي لا يُسمح فيها باستمرار الحَوَل الإنسي التالي (Consecutive esotropia) بعد جراحة حَوَل وحشي متقطع لدى طفل دون تدخل إضافي؟',
+    options: ['أكثر من 6 أسابيع', 'أكثر من 3 سنوات', 'أقل من 24 ساعة'],
+    ans: 0,
+    note: 'إذا حدث حَوَل إنسي تالٍ بعد جراحة حَوَل وحشي متقطع في طفل فلا يُترك لأكثر من 6 أسابيع دون تدخل إضافي.'
+  }
+];
+
+let qIdx = 0;
+let qScore = 0;
+let qDone = false;
+
+function renderQuiz() {
+  qDone = false;
+  const item = qList[qIdx];
+  document.getElementById('qText').textContent = item.q;
+  const fb = document.getElementById('qFeedback');
+  fb.style.display = 'none';
+
+  const wrap = document.getElementById('qOptions');
+  wrap.innerHTML = '';
+  item.options.forEach((opt, i) => {
+    const b = document.createElement('button');
+    b.className = 'choice-btn';
+    b.textContent = opt;
+    b.onclick = () => {
+      if (qDone) return;
+      qDone = true;
+      wrap.querySelectorAll('button').forEach(btn => btn.disabled = true);
+      if (i === item.ans) {
+        qScore++;
+        b.classList.add('correct');
+        fb.innerHTML = '✅ أحسنتِ! ' + item.note;
+      } else {
+        b.classList.add('wrong');
+        wrap.children[item.ans].classList.add('correct');
+        fb.innerHTML = '💡 التوضيح: ' + item.note;
+      }
+      document.getElementById('qScoreBadge').textContent = `النتيجة: ${qScore} / ${qList.length}`;
+      fb.style.display = 'block';
+    };
+    wrap.appendChild(b);
+  });
+}
+
+function nextQuiz() {
+  qIdx = (qIdx + 1) % qList.length;
+  renderQuiz();
+}
+
+updateEyes();
+renderCase();
+renderQuiz();
+</script>
+</body>
+</html>
