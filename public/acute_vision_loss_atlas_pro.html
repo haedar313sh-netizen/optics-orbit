@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الأطلس التفاعلي الشامل للفقدان الحاد للرؤية — إصدار إضافي متقدم</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap');
+
+  :root {
+    --bg: #050811;
+    --surface: #0f1626;
+    --surface-2: #162036;
+    --surface-3: #1e2b48;
+    --emergency: #ff244e;
+    --emergency-glow: rgba(255, 36, 78, 0.36);
+    --cyan: #00e5ff;
+    --cyan-glow: rgba(0, 229, 255, 0.34);
+    --amber: #ffb703;
+    --amber-glow: rgba(255, 183, 3, 0.34);
+    --emerald: #00f59b;
+    --emerald-glow: rgba(0, 245, 155, 0.3);
+    --violet: #b967ff;
+    --violet-glow: rgba(185, 103, 255, 0.3);
+    --coral: #ff6b4a;
+    --text: #ffffff;
+    --muted: #cbd5e1;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Cairo', sans-serif;
+  }
+
+  body {
+    background:
+      radial-gradient(circle at 12% 8%, rgba(255, 36, 78, 0.18), transparent 36%),
+      radial-gradient(circle at 88% 10%, rgba(0, 229, 255, 0.18), transparent 38%),
+      radial-gradient(circle at 50% 95%, rgba(185, 103, 255, 0.14), transparent 45%),
+      var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+    line-height: 1.65;
+  }
+
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  .hero {
+    background: linear-gradient(125deg, #162340 0%, #0a101e 55%, #270e22 100%);
+    border: 2px solid var(--cyan);
+    box-shadow: 0 0 34px var(--cyan-glow);
+    border-radius: 24px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+  }
+
+  .hero-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 10px;
+  }
+
+  .hero h1 {
+    font-size: 1.5rem;
+    font-weight: 900;
+  }
+
+  .urgent-banner {
+    background: linear-gradient(90deg, #ff1744, #ff6d00);
+    color: #fff;
+    padding: 11px 18px;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    box-shadow: 0 6px 26px var(--emergency-glow);
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .tab-btn {
+    background: var(--surface);
+    color: #fff;
+    border: 2px solid rgba(255, 255, 255, 0.16);
+    padding: 10px 16px;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .tab-btn:hover { transform: translateY(-2px); border-color: var(--cyan); }
+
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--cyan), #0088ff);
+    color: #050912;
+    border-color: #fff;
+    box-shadow: 0 0 22px var(--cyan-glow);
+  }
+
+  .tab-btn.tab-emer.active {
+    background: linear-gradient(135deg, var(--emergency), #ff7b00);
+    color: #fff;
+    box-shadow: 0 0 22px var(--emergency-glow);
+  }
+
+  .tab-btn.tab-atlas.active {
+    background: linear-gradient(135deg, var(--violet), #ff4ecd);
+    color: #fff;
+    box-shadow: 0 0 22px var(--violet-glow);
+  }
+
+  .tab-btn.tab-sim.active {
+    background: linear-gradient(135deg, var(--emerald), #00b8d4);
+    color: #050912;
+    border-color: #fff;
+    box-shadow: 0 0 22px var(--emerald-glow);
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .card {
+    background: var(--surface);
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 18px;
+  }
+
+  .card-title {
+    font-size: 1.12rem;
+    font-weight: 900;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  @media (max-width: 920px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  /* Fundus Atlas Canvas & Cards */
+  .atlas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .atlas-card {
+    background: var(--surface-2);
+    border-radius: 18px;
+    padding: 16px;
+    border: 2px solid rgba(255,255,255,0.14);
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .atlas-card:hover, .atlas-card.active {
+    transform: translateY(-3px);
+    border-color: var(--cyan);
+    box-shadow: 0 0 22px var(--cyan-glow);
+  }
+
+  .fundus-circle {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    margin: 0 auto 12px;
+    position: relative;
+    overflow: hidden;
+    border: 3px solid var(--amber);
+    box-shadow: 0 0 20px rgba(255, 183, 3, 0.25);
+  }
+
+  .tag-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 900;
+    margin-bottom: 6px;
+  }
+
+  /* Triage & History */
+  .triage-trauma {
+    border: 2px solid var(--amber);
+    background: linear-gradient(180deg, #241d0c 0%, var(--surface-2) 100%);
+  }
+
+  .triage-chem {
+    border: 2px solid var(--emergency);
+    background: linear-gradient(180deg, #2b0c15 0%, var(--surface-2) 100%);
+  }
+
+  .action-box-red {
+    background: linear-gradient(90deg, #ff1744, #d90429);
+    color: #fff;
+    padding: 12px 15px;
+    border-radius: 12px;
+    font-weight: 800;
+    margin-top: 12px;
+  }
+
+  .action-box-amber {
+    background: rgba(255, 183, 3, 0.18);
+    color: #ffe699;
+    padding: 12px 15px;
+    border-radius: 12px;
+    font-weight: 700;
+    margin-top: 12px;
+    border: 1.5px solid var(--amber);
+  }
+
+  .heur-pain {
+    background: linear-gradient(135deg, rgba(255, 36, 78, 0.24), rgba(255, 109, 0, 0.14));
+    border: 2px solid var(--emergency);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .heur-painless {
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.22), rgba(0, 245, 155, 0.14));
+    border: 2px solid var(--cyan);
+    border-radius: 16px;
+    padding: 14px;
+  }
+
+  /* Checklist & Case Builder */
+  .step-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--surface-2);
+    border: 1.5px solid rgba(255,255,255,0.12);
+    border-radius: 14px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+
+  .step-row.done {
+    border-color: var(--emerald);
+    background: rgba(0, 245, 155, 0.14);
+  }
+
+  .step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--emerald), var(--cyan));
+    color: #050912;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 8px;
+  }
+
+  .btn-vivid {
+    background: linear-gradient(135deg, var(--amber), #ff7b00);
+    color: #050912;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-weight: 900;
+    font-size: 0.84rem;
+    cursor: pointer;
+    margin: 4px 4px 0 0;
+  }
+
+  .btn-cyan {
+    background: linear-gradient(135deg, var(--cyan), #0088ff);
+    color: #050912;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-weight: 900;
+    font-size: 0.84rem;
+    cursor: pointer;
+    margin: 4px 4px 0 0;
+  }
+
+  .result-box {
+    background: var(--surface-3);
+    border: 2px solid var(--emerald);
+    border-radius: 16px;
+    padding: 16px;
+    margin-top: 12px;
+  }
+
+  select {
+    width: 100%;
+    background: var(--surface-3);
+    color: #fff;
+    border: 1.5px solid var(--cyan);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-weight: 700;
+    margin-top: 6px;
+    margin-bottom: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="hero">
+    <div class="hero-top">
+      <div>
+        <h1>الأطلس التفاعلي الشامل للفقدان الحاد للرؤية والفرز العيني</h1>
+        <p style="color:var(--muted); font-size:0.9rem;">إصدار إضافي يضم أطلس قاع العين التفاعلي، مجمّع قرارات الفحص السباعي، ومحاكي السيناريوهات السريرية</p>
+      </div>
+      <div class="urgent-banner">🚨 طارئة طبية: استشارة عينية فورية لمنع العمى الدائم!</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn tab-atlas active" onclick="showTab('atlas', this)">🔭 أطلس قاع العين والاعتلالات العصبية</button>
+    <button class="tab-btn tab-emer" onclick="showTab('triage', this)">🚨 الفرز الفوري والخريطة التشخيصية</button>
+    <button class="tab-btn" onclick="showTab('history', this)">📋 القصة السريرية والألم</button>
+    <button class="tab-btn tab-sim" onclick="showTab('builder', this)">🧪 مجمّع الفحص السباعي وتوليد الحالات</button>
+  </div>
+
+  <!-- TAB 1: FUNDUS ATLAS & OPTIC NEUROPATHY -->
+  <div id="atlas" class="section active">
+    <div class="card" style="border-color:var(--violet);">
+      <div class="card-title">
+        <span style="color:var(--violet);">🔭 أطلس قاع العين التفاعلي (Fundoscopy Atlas)</span>
+        <span style="font-size:0.82rem; color:var(--amber);">انقر على أي بطاقة لعرض الموجودات والتفريقات</span>
+      </div>
+      <div class="atlas-grid">
+        <div class="atlas-card active" onclick="pickAtlas('rao', this)">
+          <div class="fundus-circle" style="background: radial-gradient(circle at 60% 52%, #ff244e 0%, #ff244e 9%, #d8e2dc 10%, #b7c4bd 70%, #8d99ae 100%);"></div>
+          <span class="tag-pill" style="background:rgba(0,229,255,0.18); color:var(--cyan);">انسداد شرياني</span>
+          <h4>Retinal Artery Occlusion</h4>
+          <p style="font-size:0.82rem; color:var(--muted);">ابيضاض شبكي (Retinal whitening) + بقعة حمراء كرزية في اللطخة (Macular cherry-red spot).</p>
+        </div>
+
+        <div class="atlas-card" onclick="pickAtlas('rvo', this)">
+          <div class="fundus-circle" style="background: repeating-radial-gradient(circle at 50% 50%, #ff5400 0px, #d90429 14px, #800f2f 28px);"></div>
+          <span class="tag-pill" style="background:rgba(255,36,78,0.2); color:#ff6b86;">انسداد وريدي</span>
+          <h4>Retinal Vein Occlusion</h4>
+          <p style="font-size:0.82rem; color:var(--muted);">أنزفة شبكية صغيرة متعددة (Multiple small retinal hemorrhages) + احتقان الأوردة الشبكية (Engorgement).</p>
+        </div>
+
+        <div class="atlas-card" onclick="pickAtlas('rd', this)">
+          <div class="fundus-circle" style="background: linear-gradient(155deg, #f8edeb 12%, #f4a261 48%, #c1121f 88%);"></div>
+          <span class="tag-pill" style="background:rgba(255,183,3,0.2); color:var(--amber);">انفصال الشبكية</span>
+          <h4>Retinal Detachment</h4>
+          <p style="font-size:0.82rem; color:var(--muted);">ارتفاع شبكي غير طبيعي (Abnormal retinal elevation)؛ فقدان بصري عميق خاصةً عند إصابة اللطخة.</p>
+        </div>
+
+        <div class="atlas-card" onclick="pickAtlas('optic_n', this)">
+          <div class="fundus-circle" style="background: radial-gradient(circle at 50% 50%, #fff3b0 0%, #e09f3e 38%, #9e2a2b 78%, #540b0e 100%);"></div>
+          <span class="tag-pill" style="background:rgba(185,103,255,0.22); color:#e9d5ff;">العصب البصري</span>
+          <h4>Optic Neuropathy</h4>
+          <p style="font-size:0.82rem; color:var(--muted);">تقييم رأس العصب البصري للتورم (Swelling) أو الشحوب (Pallor) أو المظهر الطبيعي.</p>
+        </div>
+      </div>
+
+      <div class="result-box" id="atlasDetail">
+        <h3 id="adTitle" style="color:var(--cyan); font-size:1.15rem;">Retinal Artery Occlusion (انسداد الشريان الشبكي)</h3>
+        <p id="adFindings" style="margin-top:6px;"><strong>الموجودات الرئيسية:</strong> ابياض شبكي (Retinal whitening) وبقعة حمراء كرزية في اللطخة (Macular cherry-red spot).</p>
+        <p id="adDiff" style="margin-top:6px; color:var(--amber);"><strong>ملاحظة سريرية:</strong> يُقارن مع انسداد الوريد الشبكي (أنزفة شبكية صغيرة متعددة واحتقان الأوردة) وانفصال الشبكية (ارتفاع شبكي غير طبيعي مع فقدان عميق عند إصابة اللطخة).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: TRIAGE & DIAGNOSTIC MAP -->
+  <div id="triage" class="section">
+    <div class="grid-2">
+      <div class="card triage-trauma">
+        <div class="card-title" style="color:var(--amber);">💥 إصابة عينية رضية (Traumatic Eye Injury)</div>
+        <p>• تقييم عاجل من قبل اختصاصي العيون.</p>
+        <div class="action-box-amber">
+          • تصوير مقطعي محوسب عاجل للحجاج (Orbit CT) ± الرأس لتقييم الإصابات العظمية والإصابات المرافقة والورم الدموي خلف المقلة (Retrobulbar hematoma).
+        </div>
+      </div>
+
+      <div class="card triage-chem">
+        <div class="card-title" style="color:#ff6b86;">🧪 إصابة كيميائية (Chemical Injury)</div>
+        <p>طارئة سطح عيني فورية تستوجب البدء فوراً.</p>
+        <div class="action-box-red">
+          ⚡ إرواء غزير وفوري (Immediate copious irrigation) حتى معادلة درجة الحموضة (pH).
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="border-color:var(--cyan);">
+      <div class="card-title" style="color:var(--cyan);">🗺️ الخريطة التشخيصية غير الرضية (Non-Traumatic Causes)</div>
+      <div class="grid-2">
+        <div>
+          <h4 style="color:var(--amber); margin-bottom:8px;">الأسباب العينية (Ocular Causes)</h4>
+          <p>• <strong>Media Opacities:</strong> Cataract، Vitreous hemorrhage، Corneal edema.</p>
+          <p>• <strong>Retinal Causes:</strong> Vascular occlusion، Retinal detachment.</p>
+          <p>• <strong>Optic Nerve Causes:</strong> Optic neuritis، Ischemic optic neuropathy.</p>
+        </div>
+        <div>
+          <h4 style="color:var(--emerald); margin-bottom:8px;">الأسباب غير العينية (Non-Ocular Causes)</h4>
+          <p>• <strong>Stroke</strong></p>
+          <p>• <strong>Functional visual loss</strong></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: HISTORY & PAIN HEURISTIC -->
+  <div id="history" class="section">
+    <div class="grid-2">
+      <div class="card" style="border-color:var(--cyan);">
+        <div class="card-title" style="color:var(--cyan);">📋 الخطوة 1: القصة السريرية المركزة</div>
+        <p><strong>1. Demographics & Medical History:</strong> تقييم عوامل الخطر الوعائية (السكري، ارتفاع الضغط)، السرطان، أو اضطرابات المناعة الذاتية.</p>
+        <p style="margin-top:8px;"><strong>2. Onset & Timing:</strong> تحديد توقيت البدء والمدة؛ التفريق بين عابر (Transient أقل من 24 ساعة) ومستمر (Persistent أكثر من 24 ساعة).</p>
+        <p style="margin-top:8px;"><strong>3. Symmetry:</strong> أحادي العين (Monocular) مقابل ثنائي العين (Binocular).</p>
+      </div>
+
+      <div class="card" style="border-color:var(--emergency);">
+        <div class="card-title" style="color:#ff6b86;">⚡ القاعدة التشخيصية (Diagnostic Heuristic)</div>
+        <div class="heur-pain">
+          <h4>🔴 مؤلم (Painful)</h4>
+          <p>يوجّه نحو التهاب العصب البصري (Optic Neuritis) أو الزرق حاد الزاوية (Acute Glaucoma).</p>
+        </div>
+        <div class="heur-painless">
+          <h4>🔵 غير مؤلم (Painless)</h4>
+          <p>يوجّه نحو أمراض الشبكية (Retinal Diseases).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: 7-STEP BUILDER & SCENARIO GENERATOR -->
+  <div id="builder" class="section">
+    <div class="grid-2">
+      <div class="card" style="border-color:var(--emerald);">
+        <div class="card-title">
+          <span style="color:var(--emerald);">🧪 متتبع قائمة الفحص السباعية</span>
+          <span id="stepCount" style="color:var(--amber); font-size:0.85rem;">0 / 7 مكتمل</span>
+        </div>
+        <div class="step-row" onclick="toggleStep(this)"><span style="font-weight:800;"><span class="step-num">1</span> Visual Acuity (VA)</span><span>✔️</span></div>
+        <div class="step-row" onclick="toggleStep(this)"><span style="font-weight:800;"><span class="step-num">2</span> Pupils (Including RAPD assessment)</span><span>✔️</span></div>
+        <div class="step-row" onclick="toggleStep(this)"><span style="font-weight:800;"><span class="step-num">3</span> Color Vision Testing</span><span>✔️</span></div>
+        <div class="step-row" onclick="toggleStep(this)"><span style="font-weight:800;"><span class="step-num">4</span> Confrontational Visual Fields</span><span>✔️</span></div>
+        <div class="step-row" onclick="toggleStep(this)"><span style="font-weight:800;"><span class="step-num">5</span> Intraocular Pressure (IOP)</span><span>✔️</span></div>
+        <div class="step-row" onclick="toggleStep(this)"><span style="font-weight:800;"><span class="step-num">6</span> Screening Neurologic Exam</span><span>✔️</span></div>
+        <div class="step-row" onclick="toggleStep(this)"><span style="font-weight:800;"><span class="step-num">7</span> Slit Lamp & Fundoscopy Examination</span><span>✔️</span></div>
+        <button class="btn-vivid" onclick="resetSteps()">إعادة ضبط القائمة</button>
+      </div>
+
+      <div class="card" style="border-color:var(--cyan);">
+        <div class="card-title" style="color:var(--cyan);">⚡ مولّد المسار السريري التفاعلي</div>
+        <label style="font-weight:800; font-size:0.88rem;">اختر نمط الأعراض:</label>
+        <select id="painSel">
+          <option value="pain_glaucoma">ألم شديد + احمرار + حدقة متسعة غير متفاعلة + وذمة قرنية</option>
+          <option value="pain_neuritis">ألم مع فقدان حاد واشتباه اعتلال عصب بصري</option>
+          <option value="painless_artery">غير مؤلم + ابياض شبكي + بقعة حمراء كرزية في اللطخة</option>
+          <option value="painless_vein">غير مؤلم + أنزفة شبكية صغيرة متعددة + احتقان الأوردة</option>
+          <option value="painless_rd">غير مؤلم + ارتفاع شبكي غير طبيعي</option>
+        </select>
+
+        <label style="font-weight:800; font-size:0.88rem;">المدة الزمنية:</label>
+        <select id="durSel">
+          <option value="transient">عابر (Transient — أقل من 24 ساعة)</option>
+          <option value="persistent">مستمر (Persistent — أكثر من 24 ساعة)</option>
+        </select>
+
+        <button class="btn-cyan" onclick="generatePathway()">توليد التوجيه السريري</button>
+
+        <div class="result-box" id="pathwayOut">
+          <strong>التوجيه السريري:</strong> اختر الأعراض والمدة ثم اضغط على "توليد التوجيه السريري" لاستعراض الأولويات والفحوصات من المحاضرة.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function showTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+const atlasData = {
+  rao: {
+    title: 'Retinal Artery Occlusion (انسداد الشريان الشبكي)',
+    findings: 'ابيضاض شبكي (Retinal whitening) وبقعة حمراء كرزية في اللطخة (Macular cherry-red spot).',
+    diff: 'يصنّف ضمن الأسباب الشبكية (Retinal Causes) التي غالباً ما تكون غير مؤلمة (Painless).'
+  },
+  rvo: {
+    title: 'Retinal Vein Occlusion (انسداد الوريد الشبكي)',
+    findings: 'أنزفة شبكية صغيرة متعددة (Multiple small retinal hemorrhages) واحتقان الأوردة الشبكية (Engorgement of retinal veins).',
+    diff: 'يصنّف ضمن الأسباب الشبكية (Retinal Causes)؛ يُقيّم مع السياق الوعائي (السكري، ارتفاع الضغط) وفحص قاع العين.'
+  },
+  rd: {
+    title: 'Retinal Detachment (انفصال الشبكية)',
+    findings: 'يُشخّص بملاحظة ارتفاع شبكي غير طبيعي (Abnormal retinal elevation)، ويسبب فقداناً بصرية عميقاً خاصةً عند إصابة اللطخة (Macula).',
+    diff: 'يستدعي تقييماً عينياً عاجلاً ضمن مسار الفقدان الحاد للرؤية.'
+  },
+  optic_n: {
+    title: 'Optic Neuropathy (اعتلال العصب البصري)',
+    findings: 'يُقيّم رأس العصب البصري للتحقق من التورم (Swelling) أو الشحوب (Pallor) أو المظهر الطبيعي، مع تقييم RAPD ورؤية الألوان والساحات البصرية.',
+    diff: 'تشمل التفريقات: التهاب العصب البصري المزيل للميالين مجهول السبب، الاعتلال الإقفاري، الالتهابية/المعدية، أو الارتشاحية/الورمية.'
+  }
+};
+
+function pickAtlas(key, el) {
+  document.querySelectorAll('.atlas-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  const d = atlasData[key];
+  document.getElementById('adTitle').textContent = d.title;
+  document.getElementById('adFindings').innerHTML = '<strong>الموجودات الرئيسية:</strong> ' + d.findings;
+  document.getElementById('adDiff').innerHTML = '<strong>الربط السريري:</strong> ' + d.diff;
+}
+
+function toggleStep(el) {
+  el.classList.toggle('done');
+  const totalDone = document.querySelectorAll('.step-row.done').length;
+  document.getElementById('stepCount').textContent = `${totalDone} / 7 مكتمل`;
+}
+
+function resetSteps() {
+  document.querySelectorAll('.step-row').forEach(r => r.classList.remove('done'));
+  document.getElementById('stepCount').textContent = '0 / 7 مكتمل';
+}
+
+function generatePathway() {
+  const sym = document.getElementById('painSel').value;
+  const dur = document.getElementById('durSel').value === 'transient' ? 'عابر (Transient < 24 ساعة)' : 'مستمر (Persistent > 24 ساعة)';
+  let text = '';
+
+  if (sym === 'pain_glaucoma') {
+    text = `<strong>النمط:</strong> مؤلم (${dur}) • <strong>الاعتبار الحاسم:</strong> Angle Closure Glaucoma — يتظاهر بألم شديد، واحمرار العين، وحدقة متسعة غير متفاعلة، ووذمة قرنية. <strong>الفحوصات:</strong> VA، الحدقات وRAPD، الساحات البصرية، IOP، والمصباح الشقي وقاع العين، مع استشارة عينية فورية.`;
+  } else if (sym === 'pain_neuritis') {
+    text = `<strong>النمط:</strong> مؤلم (${dur}) • <strong>التوجيه:</strong> يوجّه نحو التهاب العصب البصري (Optic Neuritis) أو الزرق حاد الزاوية. <strong>الفحوصات:</strong> VA، الحدقات وتقييم RAPD، رؤية الألوان (الخطوة 3)، الساحات البصرية، الفحص العصبي المسحي، وقاع العين.`;
+  } else if (sym === 'painless_artery') {
+    text = `<strong>النمط:</strong> غير مؤلم (${dur}) • <strong>التوجيه:</strong> أمراض الشبكية — Retinal Artery Occlusion (ابيضاض شبكي وبقعة حمراء كرزية في اللطخة). <strong>الأولوية:</strong> استشارة عينية فورية وتقييم عوامل الخطر الوعائية.`;
+  } else if (sym === 'painless_vein') {
+    text = `<strong>النمط:</strong> غير مؤلم (${dur}) • <strong>التوجيه:</strong> أمراض الشبكية — Retinal Vein Occlusion (أنزفة شبكية صغيرة متعددة واحتقان الأوردة). <strong>الأولوية:</strong> فحص قاع العين وتقييم عوامل الخطر الوعائية.`;
+  } else {
+    text = `<strong>النمط:</strong> غير مؤلم (${dur}) • <strong>التوجيه:</strong> أمراض الشبكية — Retinal Detachment (ارتفاع شبكي غير طبيعي؛ فقدان عميق خاصةً عند إصابة اللطخة). <strong>الأولوية:</strong> استشارة عينية عاجلة.`;
+  }
+
+  document.getElementById('pathwayOut').innerHTML = text;
+}
+</script>
+</body>
+</html>
