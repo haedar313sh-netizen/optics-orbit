@@ -51,13 +51,24 @@
   .orbit-landing .spec {min-height:130px}
 }
 .orbit-desktop-notice {display:none}
-@media (max-width:1099px), (hover:none) and (pointer:coarse) {
-  .orbit-desktop-content, .orbit-landing {display:none !important}
-  .orbit-desktop-notice {
-    position:fixed;inset:0;display:grid;place-items:center;box-sizing:border-box;
-    padding:28px;text-align:center;background:#07182f;color:#efe8d6;
-    font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;line-height:1.9;
+@media (max-width: 640px) {
+  .orbit-v2 > .v2-header {
+    flex-wrap: wrap;
+    gap: .65rem;
+    padding: .65rem 5%;
   }
-  .orbit-desktop-notice h1 {margin:0 0 8px;color:#d9b25f;font:600 26px 'Reem Kufi',Tahoma,sans-serif}
-  .orbit-desktop-notice p {margin:0}
+  .orbit-v2 .nav-actions {
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+  .orbit-v2 .nav-actions :is(a, button, select) {
+    min-height: 44px;
+  }
+  .orbit-v2 .departments-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+  }
+  .orbit-v2 .v2-course-content {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
 }
