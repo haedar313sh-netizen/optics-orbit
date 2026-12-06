@@ -29,6 +29,7 @@ const englishLabels = new Map([
   ["الأطلس التفاعلي للحول الإنسي","Interactive Esotropia Atlas"],
   ["محاكاة الحول الداخلي","Esotropia Simulation"],
   ["مختبر الحول الإنسي 3D / 4D","Esotropia Lab Pro 3D / 4D"],
+  ["مختبر الحول الإنسي المصوّر 3D / 4D","Esotropia Visual Lab 3D / 4D"],
   ["علاج أمراض العين بالليزر","Laser Treatment of Eye Diseases"],
   ["تطبيقات الحاسبة","Computer Applications"],
   ["طرق بحث","Research Methods"],
@@ -407,6 +408,7 @@ function renderCourseActivity(subject, activity, grid, t) {
             ['الأطلس التفاعلي للحول الإنسي', 'esotropias_interactive_atlas.html'],
             ['محاكاة الحول الداخلي', 'esotropia-sim.html'],
             ['مختبر الحول الإنسي 3D / 4D', 'Esotropia_Lab_Pro_3D_4D.html'],
+            ['مختبر الحول الإنسي المصوّر 3D / 4D', 'Esotropia_Visual_Lab_Embedded_Diagrams.html'],
           ].map(([title, file], index) => (
             <details key={file} name="strabismus-simulations" open={index === 0}>
               <summary style={{cursor: 'pointer', padding: '12px'}}>{t(title)}</summary>
