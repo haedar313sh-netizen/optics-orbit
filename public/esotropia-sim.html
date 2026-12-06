@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>محاكاة الحول الداخلي</title>
+<style>
+:root{--bg:#eef3f6;--card:#fff;--tx:#12263a;--mut:#56687a;--ac:#0b7285;--hot:#c2410c;--ok:#2b8a3e;--bd:#d3dde6;--sk:#e8c4a0;--ir:#2f80b5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1722;--card:#15232f;--tx:#e6f0f7;--mut:#94a9bb;--ac:#4fd0e4;--hot:#ff9a62;--ok:#6fd08a;--bd:#27384a;--sk:#b88c66;--ir:#5db3ea;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1722;--card:#15232f;--tx:#e6f0f7;--mut:#94a9bb;--ac:#4fd0e4;--hot:#ff9a62;--ok:#6fd08a;--bd:#27384a;--sk:#b88c66;--ir:#5db3ea;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.7 "Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif}
+main{max-width:760px;margin:0 auto;padding:14px}
+h1{font-size:1.35rem;margin:6px 0 10px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+nav button,.seg button{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 12px;border-radius:10px;font:inherit;font-size:.9rem;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true],.seg button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+section{display:none;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-top:8px}
+section.on{display:block}
+canvas{width:100%;display:block;border-radius:10px;background:var(--bg)}
+#c1,#c3{aspect-ratio:2.4/1}#c2{aspect-ratio:1.7/1}
+label{display:block;font-size:.9rem;color:var(--mut);margin-top:10px}
+select,input[type=range]{width:100%;font:inherit}
+select{padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.out{margin-top:10px;padding:10px;border-radius:10px;background:var(--bg);font-size:.95rem}
+.out b{color:var(--ac)}.warn{border-right:4px solid var(--hot)}.good{border-right:4px solid var(--ok)}
+.chk{display:flex;gap:8px;align-items:center;margin-top:8px;color:var(--tx)}
+.q button{display:block;width:100%;text-align:right;margin-top:6px;padding:9px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;cursor:pointer}
+.q button.r{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.q button.w{border-color:var(--hot);background:color-mix(in srgb,var(--hot) 18%,transparent)}
+.q{margin-bottom:16px}
+</style></head><body><main>
+<h1>محاضرة الحول الداخلي: محاكاة تفاعلية</h1>
+<nav role="tablist" id="tabs">
+<button role="tab" aria-selected="true" data-t="t1">العينان والتغطية</button>
+<button role="tab" aria-selected="false" data-t="t2">التطابق AC/A</button>
+<button role="tab" aria-selected="false" data-t="t3">AACE: الإنذارات</button>
+<button role="tab" aria-selected="false" data-t="t6">ثلاثي الأبعاد 3D</button>
+<button role="tab" aria-selected="false" data-t="t5">DVD والرأرأة الكامنة</button>
+<button role="tab" aria-selected="false" data-t="t4">حالات سريرية</button>
+</nav>
+
+<section id="t1" class="on">
+<canvas id="c1"></canvas>
+<label>نوع الحول<select id="type"></select></label>
+<label>اتجاه النظر: <b id="gv">0°</b><input type="range" id="gaze" min="-25" max="25" value="0"></label>
+<div class="seg" id="dist"><button data-n="0" class="on">هدف بعيد 6 م</button><button data-n="1">هدف قريب 33 سم</button></div>
+<label class="chk"><input type="checkbox" id="sw"><span>مسح تلقائي للنظر (يكشف التساوي أو عدمه)</span></label>
+<label class="chk"><input type="checkbox" id="tx"><span id="txl"></span></label>
+<div class="seg" id="cov"><button data-c="none" class="on">بدون غطاء</button><button data-c="OD">غطاء على OD</button><button data-c="OS">غطاء على OS</button></div>
+<div class="out" id="o1"></div><div class="out" id="n1"></div>
+</section>
+
+<section id="t2">
+<canvas id="c2"></canvas>
+<label>فرط البصر (دايوبتر): <b id="hv">4.0</b><input type="range" id="H" min="0" max="7" step="0.5" value="4"></label>
+<label>نسبة AC/A (Δ لكل دايوبتر): <b id="av">4</b><input type="range" id="A" min="3" max="14" step="1" value="4"></label>
+<label class="chk"><input type="checkbox" id="gl"><span>نظارة بتصحيح كامل لفرط البصر</span></label>
+<label class="chk"><input type="checkbox" id="bf"><span>ثنائية البؤرة (إضافة +2.50 للقريب)</span></label>
+<div class="out" id="o2"></div>
+</section>
+
+<section id="t3">
+<p>حدّد ما وجدته عند طفل أو مراهق جاءه حول داخلي حاد مع ازدواج:</p>
+<div id="flags"></div><div class="out" id="o3"></div>
+</section>
+
+<section id="t6"><canvas id="c4" style="aspect-ratio:1.9/1;touch-action:pan-y;cursor:grab"></canvas>
+<label>الحالة<select id="p3"></select></label>
+<label>النظر الأفقي: <b id="g3v">0°</b><input type="range" id="g3" min="-25" max="25" value="0"></label>
+<label>النظر الرأسي: <b id="v3v">0°</b><input type="range" id="v3" min="-20" max="20" value="0"></label>
+<label>شدة الحالة: <b id="k3v">100%</b><input type="range" id="k3" min="0" max="100" value="100"></label>
+<div class="out" id="o6"></div>
+<label>ما يراه المريض (اسحب المجسم لتدويره)</label><canvas id="c5" style="aspect-ratio:2.6/1"></canvas></section>
+<section id="t5"><canvas id="c3"></canvas>
+<div class="seg" id="md"><button data-m="dvd" class="on">DVD: انجراف علوي</button><button data-m="ln">رأرأة كامنة</button></div>
+<div class="seg" id="cv3"><button data-c="none" class="on">العينان مفتوحتان</button><button data-c="OD">غطاء OD</button><button data-c="OS">غطاء OS</button></div>
+<div class="out" id="o5"></div></section>
+<section id="t4"><div class="out" id="sc">النتيجة: 0 من 5</div><div id="quiz"></div></section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),V=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function fit(cv){const r=cv.getBoundingClientRect();if(!r.width)return null;const k=Math.min(Math.max(devicePixelRatio||1,2),3840/r.width);const w=Math.round(r.width*k),h=Math.round(r.height*k);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}return cv.getContext('2d')}
+/* ---------- tabs ---------- */
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));if(b.dataset.t==='t2')draw2()});
+/* ---------- tab 1 ---------- */
+const S={type:'early',g:0,near:0,tx:0,cover:'none'};
+const TY={
+early:{n:'حول داخلي مبكر (خلقي)',tl:'جراحة: تراجع العضلتين المستقيمتين الإنسيتين',d:()=>S.tx?6:40,
+ note:'زاوية كبيرة (>30Δ) وثابتة، تثبيت تبادلي، وتثبيت متصالب في النظرة الجانبية يوحي زوراً بشلل العصب السادس. الهدف بعد الجراحة: ضمن 10Δ. يتبعه غالباً فرط عمل المائلة السفلية وDVD، ويتطور الغمش في نحو 50%.'},
+full:{n:'تطابقي انكساري كامل',tl:'نظارة بتصحيح كامل لفرط البصر',d:()=>S.tx?0:28,
+ note:'AC/A طبيعي، فرط بصر بين +2 و+7 دايوبتر. الانحراف متقارب بين البعد والقرب، ويزول مع النظارة ويعود الإبصار ثنائي العين.'},
+partial:{n:'تطابقي انكساري جزئي',tl:'نظارة بتصحيح كامل',d:()=>S.tx?12:30,
+ note:'النظارة تنقص الانحراف ولا تلغيه. الجراحة للمتبقي مع النظارة فقط، وتُؤجَّل لتجميل المظهر حتى يطلبها الطفل لتجنب الحول الخارجي التالي.'},
+ce:{n:'فرط التقارب (AC/A عالٍ)',tl:'عدسة ثنائية البؤرة (تنفيذية)',d:()=>S.near?(S.tx?2:28):0,
+ note:'مستقيم للبعد مع رؤية ثنائية العين، وحول للقرب. ثنائية البؤرة تريح التطابق فتستقيم العينان. الجراحة المعتادة: تراجع الإنسيتين.'},
+dist:{n:'حول داخلي للبعد',tl:'منشورات',d:()=>S.near?0:(S.tx?5:25),
+ note:'شباب أصحاء وغالباً قصيرو النظر. حول للبعد وانحراف ضئيل للقرب مع حركة تبعيد سليمة. العلاج بالمنشورات حتى الشفاء التلقائي أو الجراحة.'},
+palsy:{n:'شلل العصب السادس (لا تعاودي، OD)',tl:'غير متاح',d:()=>0,
+ note:'الانحراف غير متساوٍ: يكبر في النظر نحو العضلة المشلولة (تبعيد OD) ويضعف أو يختفي في الجهة المعاكسة. حرّك شريط النظر لترى ذلك.'},
+aace:{n:'حول داخلي مكتسب حاد متساوٍ (AACE)',tl:'حقن توكسين البوتولينوم أو الجراحة',d:()=>S.tx?4:30,
+ note:'ازدواج أفقي مفاجئ بزاوية كبيرة متساوية في كل الاتجاهات مع حركات عينية كاملة. استبعد أولاً الأسباب العصبية.'}};
+const sel=$('#type');for(const k in TY){const o=document.createElement('option');o.value=k;o.textContent=TY[k].n;sel.appendChild(o)}
+function lab(){$('#txl').textContent='تطبيق العلاج: '+TY[S.type].tl;$('#tx').disabled=S.type==='palsy'}
+sel.onchange=()=>{S.type=sel.value;S.tx=0;$('#tx').checked=false;lab()};lab();
+$('#gaze').oninput=e=>{S.g=+e.target.value;$('#gv').textContent=S.g+'°'};
+$('#tx').onchange=e=>S.tx=e.target.checked?1:0;
+document.querySelectorAll('#dist button').forEach(b=>b.onclick=()=>{S.near=+b.dataset.n;document.querySelectorAll('#dist button').forEach(x=>x.classList.toggle('on',x===b))});
+document.querySelectorAll('#cov button').forEach(b=>b.onclick=()=>{S.cover=b.dataset.c;document.querySelectorAll('#cov button').forEach(x=>x.classList.toggle('on',x===b))});
+const K=0.573;
+function calc(){const t=S.type,g=S.g,c=S.near?5:0;let dev,fix='OD',od,os;
+ if(t==='palsy'){fix='OS';dev=(Math.max(g+c,-5)+3-(g+c))/K}
+ else{dev=TY[t].d();if(t==='early')fix=g>4?'OD':g<-4?'OS':'OD'}
+ let f=S.cover===fix?(fix==='OD'?'OS':'OD'):fix;const d=dev*K;
+ if(t==='palsy'&&f==='OS'){od=Math.max(g+c,-5)+3;os=g-c}
+ else if(f==='OD'){od=g+c;os=g-c-d}else{os=g-c;od=g+c+d}
+ return{od,os,dev,fix,f}}
+const cur={od:0,os:0};
+let VY=0;function eye(c,cx,cy,R,th,cov,name){
+ c.save();c.beginPath();c.ellipse(cx,cy,R*1.5,R*.85,0,0,7);c.clip();
+ c.fillStyle='#f6f4f0';c.fillRect(cx-2*R,cy-R,4*R,2*R);
+ const ix=cx+Math.max(-1,Math.min(1,th/40))*R*.82,ir=R*.52;c.translate(0,-VY*R);
+ let gr=c.createRadialGradient(ix,cy,ir*.2,ix,cy,ir);gr.addColorStop(0,'#1d4f73');gr.addColorStop(.7,V('--ir'));gr.addColorStop(1,'#14344d');
+ c.fillStyle=gr;c.beginPath();c.arc(ix,cy,ir,0,7);c.fill();
+ c.fillStyle='#050a10';c.beginPath();c.arc(ix,cy,ir*.42,0,7);c.fill();
+ c.fillStyle='#fff';c.beginPath();c.arc(ix+ir*.22,cy-ir*.25,ir*.13,0,7);c.fill();
+ c.translate(0,VY*R);let sh=c.createLinearGradient(0,cy-R,0,cy);sh.addColorStop(0,'rgba(0,0,0,.28)');sh.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=sh;c.fillRect(cx-2*R,cy-R,4*R,R);
+ c.restore();
+ c.lineWidth=R*.1;c.strokeStyle=V('--sk');c.beginPath();c.ellipse(cx,cy,R*1.5,R*.85,0,0,7);c.stroke();
+ if(cov){c.fillStyle='rgba(24,32,48,.62)';c.beginPath();c.roundRect(cx-R*1.85,cy-R*1.2,R*3.7,R*2.4,R*.25);c.fill()}
+ c.fillStyle=V('--mut');c.font=(R*.3)+'px sans-serif';c.textAlign='center';c.fillText(name,cx,cy+R*1.45)}
+function draw1(){const cv=$('#c1');const c=fit(cv);if(!c)return;const W=cv.width,H=cv.height;
+ c.clearRect(0,0,W,H);const m=calc();
+ cur.od+=(m.od-cur.od)*.14;cur.os+=(m.os-cur.os)*.14;
+ const R=H*.29,cy=H*.46;
+ eye(c,W*.3,cy,R,cur.od,S.cover==='OD','العين اليمنى OD');
+ eye(c,W*.7,cy,R,cur.os,S.cover==='OS','العين اليسرى OS');
+ const tx=W/2+S.g/25*W*.3;c.fillStyle=V('--hot');c.beginPath();c.moveTo(tx,H*.1);c.lineTo(tx-R*.18,H*.03);c.lineTo(tx+R*.18,H*.03);c.fill();
+ const o=$('#o1'),dv=Math.round(m.dev);
+ let s='<b>الانحراف:</b> '+dv+'Δ ('+(S.type==='palsy'?'غير متساوٍ Incomitant':'متساوٍ Comitant')+') | <b>العين المثبِّتة:</b> '+m.f;
+ if(S.cover!=='none'){s+='<br><b>اختبار التغطية:</b> '+(dv<2?'لا حركة. العينان متوازيتان.':S.cover===m.fix?'العين الأخرى تتحرك للخارج لتأخذ التثبيت، إذن حول ظاهر (Tropia).':'تغطية العين المنحرفة لا تغيّر العين المثبِّتة.')}
+ o.innerHTML=s;$('#n1').innerHTML=TY[S.type].note}
+let sw=false;$('#sw').onchange=e=>sw=e.target.checked;
+const S3={m:'dvd',c:'none'},vy={od:0,os:0};
+function bind(id,key,attr){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{S3[key]=b.dataset[attr];document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b))})}
+bind('md','m','m');bind('cv3','c','c');
+function draw3(){const cv=$('#c3');const c=fit(cv);if(!c)return;const W=cv.width,H=cv.height,t=Date.now()/1000;c.clearRect(0,0,W,H);
+ const dv=S3.m==='dvd',tg={od:dv&&S3.c==='OD'?.5:0,os:dv&&S3.c==='OS'?.5:0};
+ if(dv&&S3.c==='none'&&Math.sin(t*.7)>.6)tg.od=.4;
+ vy.od+=(tg.od-vy.od)*.07;vy.os+=(tg.os-vy.os)*.07;
+ let nys=0;if(!dv){const s=S3.c==='OD'?1:-1,a=S3.c==='none'?1.5:7,ph=(t*2.5)%1;nys=s*a*(ph<.85?1-2*ph/.85:-1+2*(ph-.85)/.15)}
+ const R=H*.29,cy=H*.46;
+ VY=vy.od;eye(c,W*.3,cy,R,nys,S3.c==='OD','العين اليمنى OD');
+ VY=vy.os;eye(c,W*.7,cy,R,nys,S3.c==='OS','العين اليسرى OS');VY=0;
+ $('#o5').innerHTML=dv?'<b>DVD:</b> العين المغطاة ترتفع مع انفتال خارجي، وعند رفع الغطاء تنزل دون انحدار مقابل في العين الأخرى. تظهر أيضاً تلقائياً عند شرود الانتباه (جرّب العينين مفتوحتين). غالباً ثنائية الجانب، وتتطور في 80% من الحول الداخلي المبكر بعمر 3 سنوات، والجراحة لأسباب نفسية اجتماعية.':'<b>الرأرأة الكامنة:</b> تظهر عند تغطية إحدى العينين، والطور السريع نحو جهة العين المثبِّتة، فينعكس اتجاهه بتبديل الغطاء. في الكامنة الظاهرة (MLN) تكون موجودة والعينان مفتوحتان ويزداد اتساعها بالتغطية.'}
+(function loop(){if(sw){S.g=Math.round(25*Math.sin(Date.now()/1300));$('#gaze').value=S.g;$('#gv').textContent=S.g+'°'}draw1();draw3();requestAnimationFrame(loop)})();
+/* ---------- tab 2 ---------- */
+const eso=(d,H,A,bf)=>{const a=1/d,e=bf&&d<.5?Math.max(0,a-2.5):a;return Math.max(0,A*(e+H)-4*a-5)};
+function draw2(){const cv=$('#c2');const c=fit(cv);if(!c)return;const W=cv.width,H=cv.height;
+ const h=+$('#H').value,A=+$('#A').value,gl=$('#gl').checked,bf=$('#bf').checked;
+ $('#hv').textContent=h.toFixed(1);$('#av').textContent=A;
+ c.clearRect(0,0,W,H);const L=W*.1,Rr=W*.95,T=H*.1,B=H*.8,ymax=50;
+ const X=d=>L+(Math.log(6)-Math.log(d))/(Math.log(6)-Math.log(.33))*(Rr-L),Y=v=>B-Math.min(v,ymax)/ymax*(B-T);
+ c.font=(H*.045)+'px sans-serif';c.fillStyle=V('--mut');c.strokeStyle=V('--bd');c.lineWidth=2;c.textAlign='right';
+ for(let v=0;v<=50;v+=10){c.beginPath();c.moveTo(L,Y(v));c.lineTo(Rr,Y(v));c.stroke();c.fillText(v+'Δ',L-8,Y(v)+6)}
+ c.textAlign='center';[6,2,1,.5,.33].forEach(d=>c.fillText(d+' م',X(d),B+H*.07));
+ c.fillText('المسافة إلى الهدف',(L+Rr)/2,H*.97);
+ const line=(f,col)=>{c.strokeStyle=col;c.lineWidth=H*.012;c.beginPath();for(let i=0;i<=80;i++){const d=Math.exp(Math.log(6)+(Math.log(.33)-Math.log(6))*i/80),x=X(d),y=Y(f(d));i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()};
+ line(d=>eso(d,h,A,false),V('--hot'));
+ const cor=d=>eso(d,gl?0:h,A,bf);line(cor,V('--ac'));
+ c.textAlign='right';c.fillStyle=V('--hot');c.fillText('— بدون تصحيح',Rr,T-4);c.fillStyle=V('--ac');c.fillText('— مع التصحيح المختار',Rr-W*.3,T-4);
+ const dd=eso(6,h,A,false),dn=eso(.33,h,A,false),cd=cor(6),cn=cor(.33);let k;
+ if(dd<=5&&dn<=5)k='عينان مستقيمتان: الحول لا يظهر في هذه المعطيات.';
+ else if(h>=2&&Math.abs(dn-dd)<10)k='<b>تطابقي انكساري</b>: AC/A قريب من الطبيعي والانحراف متقارب بين البعد والقرب (أقل من 10Δ فرقاً).';
+ else if(dn-dd>=10)k='<b>فرط التقارب</b>: مستقيم للبعد وحول للقرب بسبب AC/A عالٍ.';else k='نمط مختلط.';
+ const fixd=cd<=5&&cn<=5;
+ $('#o2').className='out '+(fixd?'good':'warn');
+ $('#o2').innerHTML=k+'<br>بدون تصحيح: بعد '+Math.round(dd)+'Δ، قرب '+Math.round(dn)+'Δ.<br>مع التصحيح: بعد '+Math.round(cd)+'Δ، قرب '+Math.round(cn)+'Δ. '+(fixd?'الانحراف مضبوط.':'المتبقي يحتاج متابعة، وقد يلزم جراحة بعد معالجة الغمش.')+'<br><small>نموذج مبسّط للتعليم: ثمة احتياطي تباعد اندماجي نحو 5Δ.</small>'}
+['H','A','gl','bf'].forEach(i=>$('#'+i).oninput=draw2);addEventListener('resize',draw2);
+/* ---------- tab 3 ---------- */
+const FL=['صداع','قيء','اختلال توازن','رأرأة','شذوذ في استجابة الحدقة','شلل عصب قحفي آخر','عدم تساوٍ في الاتجاهات أو مركّبة رأسية','علامات عصبية متدرجة'];
+$('#flags').innerHTML=FL.map((f,i)=>'<label class="chk"><input type="checkbox" class="fl">'+f+'</label>').join('');
+function upd3(){const n=document.querySelectorAll('.fl:checked').length,o=$('#o3');
+ if(n){o.className='out warn';o.innerHTML='<b>إنذار عصبي ('+n+'):</b> تصوير بالرنين المغناطيسي (الدماغ مع جذع الدماغ والمخيخ ± الحجاج) على وجه السرعة، وإحالة إلى أعصاب العين.'}
+ else{o.className='out good';o.innerHTML='<b>لا إنذارات:</b> فحص كامل وانكسار بشل الحدقة، ثم تصحيح الانكسار، ثم منشورات أو تمارين تقويم الحول 4 إلى 12 أسبوعاً. إن بقي الازدواج أو الزاوية ثابتة 3 أشهر (بعضهم 6 إلى 8 أسابيع): توكسين البوتولينوم أو تراجع الإنسيتين الثنائي. المتابعة بعد 1 إلى 2 أسبوع، ثم 6 إلى 8 أسابيع، ثم 3 أشهر.'}}
+document.querySelectorAll('.fl').forEach(x=>x.onchange=upd3);upd3();
+/* ---------- tab 4 ---------- */
+const Q=[
+{q:'رضيع 8 أشهر، حول داخلي 40Δ، تثبيت تبادلي، انكسار +1.5، والعينان تُبعِّدان بحركة رأس الدمية.',o:['شلل عصب سادس ثنائي','حول داخلي مبكر (خلقي)','تطابقي انكساري'],a:1,w:'التبعيد ممكن، فالتثبيت المتصالب كاذب. التشخيص: الحول الداخلي المبكر، والهدف التقويم قبل عمر سنة بعد علاج الغمش.'},
+{q:'طفلة 3 سنوات، فرط بصر +5.00 والانحراف 28Δ للبعد والقرب، ويزول تماماً بالنظارة. ما الخطوة؟',o:['جراحة فورية','وصف التصحيح الكامل بعد شل الحدقة','ثنائية البؤرة فقط'],a:1,w:'تطابقي انكساري كامل: دون سن 6 سنوات يوصف الانكسار الكامل بعد شل الحدقة.'},
+{q:'عمره 7 سنوات: مستقيم العينين للبعد مع رؤية ثنائية، وحول للقرب، وAC/A عالٍ. أقل العلاج تدخلاً؟',o:['ثنائية بؤرة تنفيذية بأقل إضافة','تراجع العضلات المستقيمة الوحشية','حقن توكسين في الإنسية'],a:0,w:'فرط التقارب: تُوصف ثنائية البؤرة بأقل إضافة، وتُخفَّض تدريجياً حتى سن المراهقة.'},
+{q:'مراهق: ازدواج أفقي مفاجئ، زاوية متساوية، مع صداع وقيء ورأرأة.',o:['تصحيح النظر وتمارين','رنين مغناطيسي عاجل وإحالة','انتظار 3 أشهر'],a:1,w:'الصداع والقيء والرأرأة إنذارات لآفة الحفرة الخلفية، فالتصوير العاجل أولاً.'},
+{q:'شاب 22 سنة، استخدام شاشات مكثف، ازدواج أفقي أسوأ للبعد، 25Δ متساوية، بلا إنذارات.',o:['تصحيح الانكسار ثم منشورات وتمارين 4 إلى 12 أسبوعاً','جراحة فورية','لا علاج'],a:0,w:'AACE بلا إنذارات: مسار تحفظي أولاً، ثم توكسين أو جراحة إن بقيت الزاوية ثابتة.'}];
+$('#quiz').innerHTML=Q.map((x,i)=>'<div class="q" id="q'+i+'"><b>'+(i+1)+'. '+x.q+'</b>'+x.o.map((t,j)=>'<button data-i="'+i+'" data-j="'+j+'">'+t+'</button>').join('')+'<div class="out" hidden></div></div>').join('');
+const ans={};$('#quiz').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.i;if(ans[k]!==undefined)return;ans[k]=+b.dataset.j===Q[k].a?1:0;$('#sc').textContent='النتيجة: '+Object.values(ans).reduce((a,v)=>a+v,0)+' من '+Q.length;const i=+b.dataset.i,j=+b.dataset.j,x=Q[i],bx=document.querySelectorAll('#q'+i+' button');
+ bx.forEach((y,k)=>{y.classList.toggle('r',k===x.a);if(k===j&&j!==x.a)y.classList.add('w')});
+ const o=document.querySelector('#q'+i+' .out');o.hidden=false;o.textContent=(j===x.a?'صحيح. ':'غير صحيح. ')+x.w};
+/* ---------- 3D + extra quiz ---------- */
+const D=Math.PI/180;let R3,sc3,cam,eyes=[],az=0;
+const ex=(g,k)=>g<0?g*(1-.85*k):g;
+const P3={
+normal:{n:'عينان سليمتان',f:(g,v)=>[[g,-v,0,0],[g,-v,0,0]],tx:'الخطان البصريان (البرتقاليان) يتلاقيان على الهدف وتتحرك العينان معاً.'},
+eso:{n:'حول داخلي (OD منحرفة)',f:(g,v,k)=>[[g+22*k,-v,0,0],[g,-v,0,0]],tx:'تدور OD نحو الأنف (22° تقارب 40Δ) فيتقاطع الخطان قبل الهدف، ويحدث ازدواج غير متصالب إن لم يوجد كبت.'},
+dvd:{n:'انجراف رأسي متباعد DVD',f:(g,v,k,t)=>{const p=k*(Math.sin(t*.8)*.5+.5);return[[g,-v-14*p,8*p,0],[g,-v,0,0]]},tx:'ترتفع OD مع انفتال خارجي دورياً (تغطية أو شرود) وتنزل دون حركة مقابلة في OS. لاحظ العلامة الحمراء تدور.'},
+io:{n:'فرط عمل المائلة السفلية (OD)',f:(g,v,k)=>{const a=Math.max(0,g)/25;return[[g,-v-16*k*a,5*k*a,0],[g,-v,0,0]]},tx:'اسحب النظر نحو اليمين: عند التقريب ترتفع OD. تظهر بعد الجراحة عند نحو عمر سنتين، وتصير ثنائية خلال 6 أشهر، وعلاجها إضعاف المائلة السفلية.'},
+duane:{n:'متلازمة دوان نوع 1 (OD)',f:(g,v,k)=>[[ex(g,k),-v,0,-.3*k*Math.max(0,g)/25],[g,-v,0,0]],tx:'اسحب النظر لليسار: تحدُّد التبعيد. لليمين: تنكمش المقلة نحو الحجاج. هذا يميّزها عن شلل السادس وعن الحول الداخلي المبكر.'},
+palsy:{n:'شلل العصب السادس (OD)',f:(g,v,k)=>[[ex(g,k)+8*k,-v,0,0],[g,-v,0,0]],tx:'تبعيد OD ناقص وحول يكبر باتجاه العضلة المشلولة (اسحب لليسار)، بلا انكماش للمقلة.'},
+arde:{n:'العين المتهادلة ARDE',f:(g,v,k)=>{const u=v>0?v*(1-.7*k):v;return[[g+8*k,-u,0,0],[g-8*k,-u,0,0]]},tx:'حول داخلي للبعد مع نقص في رفع العينين (اسحب النظر الرأسي لأعلى). تنشأ عن تنكس رباط العضلة المستقيمة الوحشية مع العضلة المستقيمة العلوية مع العمر.'}};
+for(const k in P3){const o=document.createElement('option');o.value=k;o.textContent=P3[k].n;$('#p3').appendChild(o)}
+function mk(x){const g=new THREE.Group();g.rotation.order='YXZ';g.position.x=x;const M=(c,r)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+ g.add(new THREE.Mesh(new THREE.SphereGeometry(1,64,48),M(0xf3efe9,.45)));
+ const ir=new THREE.Mesh(new THREE.SphereGeometry(1.012,48,16,0,6.2832,0,.62),M(0x2f80b5,.35)),pu=new THREE.Mesh(new THREE.SphereGeometry(1.02,32,12,0,6.2832,0,.26),new THREE.MeshBasicMaterial({color:0x04080c}));
+ ir.rotation.x=pu.rotation.x=Math.PI/2;g.add(ir,pu);
+ const mk=new THREE.Mesh(new THREE.SphereGeometry(.07,16,12),new THREE.MeshBasicMaterial({color:0xd62828}));mk.position.set(0,.95,.3);g.add(mk);
+ const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,1),new THREE.Vector3(0,0,7)]),new THREE.LineBasicMaterial({color:0xf08c00}));g.add(ln);
+ return{g,c:[0,0,0,0]}}
+function init3(cv){R3=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+ const k=Math.min(Math.max(devicePixelRatio||1,2),3);R3.setPixelRatio(k);sc3=new THREE.Scene();cam=new THREE.PerspectiveCamera(38,2,.1,50);
+ sc3.add(new THREE.AmbientLight(0xffffff,.75));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(2,4,6);sc3.add(dl);
+ eyes=[-1.45,1.45].map(x=>{const e=mk(x);sc3.add(e.g);return e});
+ let dn=0,px=0;cv.onpointerdown=e=>{dn=1;px=e.clientX;cv.setPointerCapture(e.pointerId)};cv.onpointerup=()=>dn=0;
+ cv.onpointermove=e=>{if(dn){az=Math.max(-1.2,Math.min(1.2,az+(e.clientX-px)*.008));px=e.clientX}}}
+function draw3d(){const cv=$('#c4');if(!cv.clientWidth||!$('#t6').classList.contains('on'))return;
+ if(!R3)init3(cv);const w=cv.clientWidth,h=cv.clientHeight;
+ if(cv._w!==w){R3.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();cv._w=w}
+ const g=+$('#g3').value,v=+$('#v3').value,k=+$('#k3').value/100,t=Date.now()/1000,P=P3[$('#p3').value];
+ $('#g3v').textContent=g+'°';$('#v3v').textContent=v+'°';$('#k3v').textContent=Math.round(k*100)+'%';
+ const a=P.f(g,v,k,t);eyes.forEach((e,i)=>{for(let j=0;j<4;j++)e.c[j]+=(a[i][j]-e.c[j])*.15;e.g.rotation.set(e.c[1]*D,e.c[0]*D,e.c[2]*D);e.g.position.z=e.c[3]});
+ cam.position.set(Math.sin(az)*7.5,.5,Math.cos(az)*7.5);cam.lookAt(0,0,0);R3.render(sc3,cam);
+ $('#o6').innerHTML='<b>'+P.n+':</b> '+P.tx;
+ const c5=$('#c5'),c=fit(c5);if(!c)return;const W=c5.width,H=c5.height,s=H*.025;c.clearRect(0,0,W,H);
+ const dx=(eyes[0].c[0]-eyes[1].c[0])*s,dy=(eyes[1].c[1]-eyes[0].c[1])*s,rt=-(eyes[0].c[2]-eyes[1].c[2])*D;
+ const img=(x,y,r,al,col)=>{c.save();c.translate(x,y);c.rotate(r);c.globalAlpha=al;c.strokeStyle=col;c.lineWidth=H*.025;c.beginPath();c.arc(0,0,H*.2,0,7);c.moveTo(-H*.3,0);c.lineTo(H*.3,0);c.moveTo(0,-H*.3);c.lineTo(0,H*.3);c.stroke();c.restore()};
+ img(W/2,H/2,0,1,V('--ac'));if(Math.abs(dx)+Math.abs(dy)+Math.abs(rt)>.5)img(W/2+dx,H/2+dy,rt,.6,V('--hot'));
+ c.fillStyle=V('--mut');c.font=(H*.08)+'px sans-serif';c.textAlign='center';const hz=(eyes[0].c[0]-eyes[1].c[0]).toFixed(0),vt=(eyes[1].c[1]-eyes[0].c[1]).toFixed(0);
+ c.fillText(Math.abs(dx)+Math.abs(dy)+Math.abs(rt)>.5?'ازدواج: أفقي '+hz+'°، رأسي '+vt+'°':'رؤية مفردة',W/2,H*.96)}
+(function l3(){draw3d();requestAnimationFrame(l3)})();
+Q.push(
+{q:'بعد جراحة حول داخلي مبكر بعمر سنتين ترتفع العين عند التقريب وتصير ثنائية. ما العلاج؟',o:['تقوية المائلة السفلية','إضعاف المائلة السفلية (تراجع أو استئصال أو قطع)','نظارة منشورية فقط'],a:1,w:'فرط عمل المائلة السفلية يعالج بإضعافها.'},
+{q:'طفل لديه تحدد في التبعيد وانكماش المقلة مع ضيق الفتحة الجفنية عند التقريب.',o:['شلل العصب السادس','متلازمة دوان','متلازمة موبيوس المستقيمة'],a:1,w:'انكماش المقلة عند التقريب هو العلامة الفارقة لدوان.'},
+{q:'مسن عمره 65 سنة: حول داخلي للبعد فقط، نقص رفع العينين، وتدلي الجفن مع تعمق التجويف العلوي.',o:['متلازمة العين المتهادلة (ARDE)','فرط التقارب','شلل العصب الرابع'],a:0,w:'تنكس رباط المستقيمة الوحشية والعلوية مع العمر.'},
+{q:'حول داخلي تالٍ لجراحة حول خارجي متقطع عند طفل. متى تجب التدخل؟',o:['بعد 6 أشهر','لا يترك أكثر من 6 أسابيع','لا تدخل أبداً'],a:1,w:'الحول الداخلي التالي لا يترك أكثر من 6 أسابيع دون تدخل.'},
+{q:'قصير نظر شديد يعاني حولاً داخلياً مكتسباً. الفحص المفتاحي؟',o:['قياس ضغط العين','رنين مغناطيسي للحجاج (رباط العضلات)','تخطيط القلب'],a:1,w:'الرنين يكشف عدم ثبات رباط العضلتين العلوية والوحشية، والعلاج بثني العضلتين بخيط غير قابل للامتصاص.'});
+$('#quiz').innerHTML=Q.map((x,i)=>'<div class="q" id="q'+i+'"><b>'+(i+1)+'. '+x.q+'</b>'+x.o.map((t,j)=>'<button data-i="'+i+'" data-j="'+j+'">'+t+'</button>').join('')+'<div class="out" hidden></div></div>').join('');$('#sc').textContent='النتيجة: 0 من '+Q.length;
+</script></body></html>
