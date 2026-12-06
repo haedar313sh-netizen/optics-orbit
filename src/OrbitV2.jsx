@@ -20,7 +20,8 @@ function Icon({ path, size = 24 }) {
   )
 }
 
-export function OrbitV2Shell({ children, homeHref }) {
+export function OrbitV2Shell({ children, homeHref, language = 'ar', onLanguageChange }) {
+  const en = language === 'en'
   const [dark, setDark] = useState(() => localStorage.getItem('orbit-appearance') === 'dark')
 
   function toggleTheme() {
@@ -30,7 +31,7 @@ export function OrbitV2Shell({ children, homeHref }) {
   }
 
   return (
-    <div className="orbit-v2 orbit-desktop-content" dir="rtl" data-theme={dark ? 'dark' : 'light'}
+    <div className="orbit-v2 orbit-desktop-content" lang={language} dir={en ? 'ltr' : 'rtl'} data-theme={dark ? 'dark' : 'light'}
       style={{position: 'fixed', inset: 0, overflow: 'auto'}}>
       <div className="ambient-bg" aria-hidden="true">
         <div className="blob blob-1" /><div className="blob blob-2" /><div className="blob blob-3" />
@@ -40,44 +41,53 @@ export function OrbitV2Shell({ children, homeHref }) {
           <div className="brand-logo"><Icon path={sun} /></div>
           <div className="brand-text">
             <h1 className="en-font">OPTICS ORBIT</h1>
-            <span>منصة المحاكاة الطبية والتعليم الجامعي</span>
+            <span>{en ? 'Medical Simulation and University Education' : 'منصة المحاكاة الطبية والتعليم الجامعي'}</span>
           </div>
         </a>
         <div className="nav-actions">
           <a href={homeHref} className="nav-btn">
             <Icon size={18} path="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 22V12h6v10" />
-            <span>الرئيسية</span>
+            <span>{en ? 'Home' : 'الرئيسية'}</span>
           </a>
-          <button type="button" className="theme-toggle" aria-label="المظهر الداكن"
+          {onLanguageChange && (
+            <select className="nav-btn" aria-label={en ? 'Language' : 'اللغة'} value={language}
+              onChange={event => onLanguageChange(event.target.value)}>
+              <option value="ar" lang="ar">العربية</option>
+              <option value="en" lang="en">English</option>
+            </select>
+          )}
+          <button type="button" className="nav-btn" aria-label={en ? 'Dark mode' : 'المظهر الداكن'}
             aria-pressed={dark} onClick={toggleTheme}>
-            <Icon size={20} path={dark ? sun : moon} />
+            <Icon size={20} path={dark ? moon : sun} />
+            <span>{dark ? (en ? 'Night' : 'ليلي') : (en ? 'Day' : 'نهاري')}</span>
           </button>
         </div>
       </header>
       {children}
-      <footer className="v2-footer"><p className="en-font">OPTICS ORBIT © 2026 — منصة المحاكاة الطبية والتعليم الجامعي</p></footer>
+      <footer className="v2-footer"><p className="en-font">OPTICS ORBIT © 2026 — {en ? 'Medical Simulation and University Education' : 'منصة المحاكاة الطبية والتعليم الجامعي'}</p></footer>
     </div>
   )
 }
 
-export function OrbitV2Home({ departments, onOpen }) {
+export function OrbitV2Home({ departments, onOpen, language = 'ar' }) {
+  const english = language === 'en'
   return (
     <main className="v2-home-content">
       <section className="hero-section">
         <div className="pill-badge">
           <Icon size={16} path="M22 10v6M2 10l10-5 10 5-10 5z M6 12v5c3 3 9 3 12 0v-5" />
-          <span>بيئة تعليمية تفاعلية متكاملة</span>
+          <span>{english ? 'Interactive learning' : 'بيئة تعليمية تفاعلية متكاملة'}</span>
         </div>
-        <h2>اختر القسم الدراسي</h2>
-        <p>استكشف المختبرات الافتراضية والمناهج الدراسية المصممة خصيصاً لتعزيز مهاراتك التطبيقية في التخصصات الطبية.</p>
+        <h2>{english ? 'Choose a department' : 'اختر القسم الدراسي'}</h2>
+        <p>{english ? 'Explore virtual labs and course materials to build practical skills in the medical disciplines.' : 'استكشف المختبرات الافتراضية والمناهج الدراسية المصممة خصيصاً لتعزيز مهاراتك التطبيقية في التخصصات الطبية.'}</p>
       </section>
-      <section className="departments-grid" aria-label="الأقسام الدراسية">
+      <section className="departments-grid" aria-label={english ? 'Departments' : 'الأقسام الدراسية'}>
         {departments.map(({name, en}, index) => (
           <button type="button" key={name} className={'dept-card ' + cardStyles[index]} onClick={() => onOpen(index)}>
             <span className="icon-wrapper"><Icon size={32} path={icons[index]} /></span>
-            <span className="dept-title-ar">{name}</span>
-            <span className="dept-title-en en-font" lang="en">{en}</span>
-            <span className="stages-badge">4 مراحل دراسية <Icon size={14} path="M15 18 9 12l6-6" /></span>
+            <span className="dept-title-ar">{english ? en : name}</span>
+            <span className="dept-title-en en-font" lang={english ? 'ar' : 'en'}>{english ? name : en}</span>
+            <span className="stages-badge">{english ? '4 academic stages' : '4 مراحل دراسية'} <Icon size={14} path="M15 18 9 12l6-6" /></span>
           </button>
         ))}
       </section>
