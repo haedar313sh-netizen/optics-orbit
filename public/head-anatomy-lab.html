@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>مختبر تشريح الرأس</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Reem+Kufi:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#07182f;--deep:#0b2447;--brass:#d9b25f;--iv:#efe8d6;--mut:#9db0c6;--bd:rgba(217,178,95,.3);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;background:var(--ink)}
+body{display:flex;flex-direction:column;font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;color:var(--iv);font-size:14px;overflow:hidden}
+h2,button,a.b,.k{font-family:'Reem Kufi',Tahoma,sans-serif}
+header{display:flex;gap:18px;align-items:center;padding:10px 18px;border-bottom:1px solid var(--bd);background:var(--deep)}
+button,a.b{color:var(--iv);background:transparent;border:1px solid var(--brass);border-radius:999px;padding:5px 16px;cursor:pointer;font-size:14px;text-decoration:none;display:inline-block}
+button:hover,a.b:hover{background:rgba(217,178,95,.15)}button.on,a.b.on{background:var(--brass);color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,a.b:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+nav{display:flex;gap:6px;flex:1}
+input,select,textarea{font:inherit;color:var(--iv);background:rgba(255,255,255,.07);border:1px solid var(--bd);border-radius:10px;padding:6px 10px}
+main{flex:1;display:flex;min-height:0}
+#view{flex:1;position:relative;min-width:0}
+#view canvas{display:block;width:100%;height:100%}
+#cut{position:absolute;top:12px;inset-inline-start:12px;display:flex;gap:10px;align-items:center;background:rgba(7,24,47,.75);border:1px solid var(--bd);border-radius:12px;padding:6px 12px}
+#bar{position:absolute;bottom:12px;left:12px;right:12px;background:rgba(7,24,47,.8);border:1px solid var(--bd);border-radius:14px;padding:10px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chip{padding:3px 12px;font-size:13px;margin:2px}.chip.off{opacity:.4}
+.sl{display:flex;gap:8px;align-items:center;flex:1;min-width:240px}.sl span{white-space:nowrap;color:var(--mut)}
+input[type=range]{flex:1;accent-color:var(--brass)}
+#side{width:380px;background:linear-gradient(180deg,#0b2447,#07182f);border-inline-start:1px solid var(--bd);padding:16px;overflow:auto}
+#side h2{margin:0;font-size:26px;color:var(--brass)}#en{color:var(--mut);display:block;margin-bottom:10px}
+.k{color:var(--brass);font-size:13px;margin-top:10px}
+p{margin:4px 0;line-height:1.8}
+textarea{width:100%;box-sizing:border-box;height:70px;resize:none;background:rgba(217,178,95,.12)}
+#list button{display:block;width:100%;text-align:start;margin:4px 0;border-radius:10px;font-size:13px}
+.box{background:rgba(255,255,255,.06);border-radius:12px;padding:10px 12px;margin:8px 0;line-height:1.8}
+.op{display:block;width:100%;text-align:start;margin:5px 0;border-radius:10px}
+.ok{background:#1f7a4d!important;border-color:#1f7a4d!important}.no{background:#9b2c3a!important;border-color:#9b2c3a!important}
+[data-p]{display:none}body[data-tab=A] [data-p=A],body[data-tab=S] [data-p=S],body[data-tab=C] [data-p=C],body[data-tab=Q] [data-p=Q]{display:block}
+body[data-tab=S] .sl[data-p=S]{display:flex}
+#gate{display:none;position:fixed;inset:0;z-index:9;align-items:center;justify-content:center;text-align:center;padding:28px;background:var(--ink);line-height:1.9}
+@media(max-width:1099px){html:not(.orbit-embedded) #gate{display:flex}}
+body.m #gate{display:none}body.m{overflow:auto}body.m main{flex-direction:column}body.m #view{min-height:62vh;flex:none}body.m #side{width:auto;overflow:visible}body.m header{flex-wrap:wrap;gap:8px}body.m #bar{position:static;margin:8px}body.m #cut{flex-wrap:wrap}
+</style><script>if (window.self !== window.top) document.documentElement.classList.add('orbit-embedded');</script>
+</head><body data-tab="A">
+<div id="gate"><div><b class="k" style="font-size:24px">هذا المختبر مخصص لشاشات الحاسوب</b>افتحه من حاسوب للحصول على أفضل عرض.<br><br><button onclick="document.body.classList.add('m');fit()">متابعة على الهاتف</button></div></div>
+<header>
+ <div><a class="b" href="https://claude.ai/artifact/YFAsYgZz9XDLhnX1ZBnezg" target="_blank" rel="noopener">العين</a> <button class="on">الرأس</button> <button disabled>الرقبة (قريباً)</button></div>
+ <nav id="tabs"><button data-t="A" class="on">التشريح</button><button data-t="S">المحاكاة</button><button data-t="C">المقارنة</button><button data-t="Q">الاختبارات</button></nav>
+ <input id="q" placeholder="ابحث عن عظم أو عضلة" size="26">
+</header>
+<main>
+ <section id="view">
+  <div id="cut"><label><input type="checkbox" id="cutOn" checked> مقطع سهمي</label><input type="range" id="cutV" min="-1.4" max="1.4" step="0.05" value="0" style="width:110px"><button id="rot">تدوير</button><button id="rst">إعادة</button></div>
+  <div id="bar">
+   <div data-p="A" id="chips"></div>
+   <div data-p="S" class="sl"><span>فتح الفك</span><input type="range" id="jw" min="0" max="40" value="0"></div>
+   <div data-p="S" class="sl"><span>قوة الإطباق</span><input type="range" id="fc" value="0"></div>
+   <button data-p="S" id="play">تشغيل المحاكاة</button>
+   <label data-p="C">العمر: <select id="ag"><option>بالغ</option><option>رضيع (حوالي 6 أشهر)</option></select></label>
+   <span data-p="Q" style="color:var(--mut)">أجب عن الأسئلة في اللوحة الجانبية.</span>
+  </div>
+ </section>
+ <aside id="side">
+  <div data-p="A"><h2 id="nm"></h2><span id="en"></span><div class="k">الوصف والوظيفة</div><p id="ds"></p><div class="k">الأهمية السريرية</div><p id="cl"></p><div class="k">ملاحظاتي (تُحفظ تلقائياً)</div><textarea id="note"></textarea><div class="k">بنى الرأس</div><div id="list"></div></div>
+  <div data-p="S"><h2>محاكاة المفصل الفكي الصدغي</h2><div class="box" id="ro"></div><p style="color:var(--mut)">القيم تقريبية للتعلم. يبدأ فتح الفم بدوران اللقمة ثم تنزلق إلى الأمام مع الاتساع الكبير.</p></div>
+  <div data-p="C"><h2 id="ct"></h2><div class="box" id="cx"></div></div>
+  <div data-p="Q"><h2>اختبر نفسك</h2><div id="qz"></div></div>
+ </aside>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const $=id=>document.getElementById(id),PI=Math.PI,D=PI/180;
+const S=[
+{id:'frontal',ar:'العظم الجبهي',en:'Frontal bone',d:'يشكل الجبهة وسقف الحجاجين وجزءاً من قاعدة الجمجمة الأمامية، وفيه الجيب الجبهي.',c:'كسره قد يمتد إلى الجيب الجبهي أو الحجاج.'},
+{id:'parietal',ar:'العظمان الجداريان',en:'Parietal bones',d:'يكوّنان معظم سقف الجمجمة وجانبيها، ويفصل بينهما الدرز السهمي.',c:'كسر الجداري قد يمزق الشريان السحائي الأوسط فيسبب ورماً دموياً فوق الجافية.'},
+{id:'temporal',ar:'العظمان الصدغيان',en:'Temporal bones',d:'يحويان الأذن الوسطى والداخلية والقناة السمعية، وفيهما النتوء الخشائي والنتوء الوجني، ويتمفصلان مع لقمة الفك السفلي.',c:'كسر الجزء الصخري قد يسبب نزفاً من الأذن وشللاً في العصب الوجهي.'},
+{id:'occipital',ar:'العظم القذالي',en:'Occipital bone',d:'يشكل مؤخرة الجمجمة وقاعدتها، وفيه الثقبة العظمى التي يمر منها النخاع الشوكي.',c:'يتمفصل مع الفقرة الأولى (الأطلس) في العمود الفقري العنقي.'},
+{id:'sphenoid',ar:'العظم الوتدي',en:'Sphenoid bone',d:'عظم معقد في قاعدة الجمجمة له جناحان كبيران وصغيران، وفيه السرج التركي الذي تستقر فيه الغدة النخامية.',c:'نقطة الصدغ (Pterion) ملتقى الجبهي والجداري والصدغي والوتدي، وهي أضعف نقطة جانبية.'},
+{id:'ethmoid',ar:'العظم الغربالي (غير ظاهر في المجسم)',en:'Ethmoid bone',d:'يقع بين الحجاجين خلف الأنف، وفيه الصفيحة الغربالية التي تمر منها ألياف العصب الشمي.',c:'كسر الصفيحة الغربالية قد يسرّب السائل الدماغي الشوكي من الأنف.'},
+{id:'zygomatic',ar:'العظمان الوجنيان',en:'Zygomatic bones',d:'عظما الوجنة؛ يشكلان جزءاً من حافة الحجاج، ومع النتوء الوجني للصدغي يكوّنان القوس الوجني.',c:'كسر الوجنة ثلاثي الدعامات شائع بعد الضربات.'},
+{id:'maxilla',ar:'الفك العلوي',en:'Maxilla',d:'يحمل الأسنان العلوية ويشكل الحنك الصلب وجزءاً من الحجاج والتجويف الأنفي، وفيه الجيب الفكي.',c:'التهاب الجيب الفكي سبب شائع للصداع الوجهي.'},
+{id:'nasal',ar:'العظمان الأنفيان',en:'Nasal bones',d:'يشكلان جسر الأنف.',c:'أكثر عظام الوجه تعرضاً للكسر.'},
+{id:'mandible',ar:'الفك السفلي',en:'Mandible',d:'العظم المتحرك الوحيد في الجمجمة؛ له جسم وفرعان ولقمة تتمفصل مع العظم الصدغي، ويحمل الأسنان السفلية.',c:'كسوره غالباً مزدوجة لأن الفك حلقة عظمية، وخلع المفصل الفكي الصدغي شائع.'},
+{id:'temporalis',ar:'العضلة الصدغية',en:'Temporalis',d:'عضلة مروحية تغطي الحفرة الصدغية؛ ترفع الفك السفلي وتسحبه للخلف، ويعصّبها الفرع الفكي السفلي من الثلاثي التوائم.',c:'ألم عضلات المضغ شائع مع صرير الأسنان.'},
+{id:'masseter',ar:'العضلة الماضغة',en:'Masseter',d:'عضلة قوية من القوس الوجني إلى زاوية الفك ترفع الفك السفلي وتغلق الفم.',c:'يظهر تضخمها عند من يصرّون على أسنانهم.'},
+{id:'brain',ar:'فصوص الدماغ',en:'Cerebral lobes',d:'الفص الجبهي للحركة والتخطيط، الجداري للحس، الصدغي للسمع والذاكرة، القذالي للإبصار، والمخيخ للتوازن والتناسق.',c:'إصابة الفص القذالي تسبب فقد جزء من مجال الرؤية.'},
+{id:'sutures',ar:'الدروز',en:'Cranial sutures',d:'مفاصل ليفية ثابتة بين عظام الجمجمة: الإكليلي (جبهي-جداري) والسهمي (بين الجداريين) واللامي (جداري-قذالي) والحرشفي (جداري-صدغي).',c:'الالتحام المبكر للدروز عند الأطفال يشوّه شكل الرأس.'},
+{id:'fontanelle',ar:'اليافوخان (يظهران عند الرضيع)',en:'Fontanelles',d:'مناطق غشائية بين العظام عند الرضيع، الأمامي معيني الشكل والخلفي مثلثي.',c:'الأمامي يلتحم بين 12 و18 شهراً تقريباً والخلفي بنحو 2 إلى 3 أشهر. المنخسف علامة جفاف، والمنتفخ قد يدل على ارتفاع الضغط داخل الجمجمة.'}];
+const Q=[
+['أي عظم فيه الثقبة العظمى؟',['الجبهي','القذالي','الوتدي','الصدغي'],1,'الثقبة العظمى في العظم القذالي ويمر منها النخاع الشوكي.'],
+['أي عظام تلتقي عند نقطة الصدغ (Pterion)؟',['الجبهي والجداري والصدغي والوتدي','الجداري والقذالي فقط','الجبهي والأنفي','الوجني والفك العلوي'],0,'وهي أضعف نقطة جانبية وتحتها الشريان السحائي الأوسط.'],
+['ما العظم المتحرك الوحيد في الجمجمة؟',['الفك العلوي','الفك السفلي','الوجني','الوتدي'],1,'الفك السفلي يتمفصل مع الصدغي في المفصل الفكي الصدغي.'],
+['أي درز يفصل العظمين الجداريين؟',['الإكليلي','السهمي','اللامي','الحرشفي'],1,'الدرز السهمي يمتد في الخط الوسطي بين الجداريين.'],
+['أي عضلة تتصل بالقوس الوجني وتغلق الفم؟',['الماضغة','الذقنية','البطن الأمامي للثنائية البطن','الترقوية الخشائية'],0,'الماضغة تصل القوس الوجني بزاوية الفك.'],
+['أين تستقر الغدة النخامية؟',['العظم الغربالي','العظم الوتدي','العظم القذالي','العظم الجبهي'],1,'في السرج التركي من العظم الوتدي.'],
+['متى يلتحم اليافوخ الأمامي تقريباً؟',['بعد أسبوعين','بين 12 و18 شهراً','عند 5 سنوات','عند البلوغ'],1,'الخلفي يلتحم أبكر، بنحو 2 إلى 3 أشهر.']];
+
+/* ---------- المشهد ---------- */
+const view=$('view'),rn=new THREE.WebGLRenderer({antialias:true,alpha:true});rn.localClippingEnabled=true;rn.setPixelRatio(Math.min(devicePixelRatio,2));view.insertBefore(rn.domElement,view.firstChild);
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,.1,60),ctl=new THREE.OrbitControls(cam,rn.domElement);ctl.enableDamping=true;ctl.target.set(0,-.2,.2);
+const HOME=[-6.5,1.5,6];cam.position.set(...HOME);
+sc.add(new THREE.HemisphereLight(0xcfe0ff,0x1a1020,.9));const dl=new THREE.DirectionalLight(0xfff0d8,1);dl.position.set(-5,6,6);sc.add(dl);
+const plane=new THREE.Plane(new THREE.Vector3(1,0,0),0),H=new THREE.Group();sc.add(H);
+const M={},all=[],V=THREE.Vector3,Pl=(x,y,z,c)=>new THREE.Plane(new V(x,y,z),c);
+const ell=(a,b,c)=>{const g=new THREE.SphereGeometry(1,48,32);g.scale(a,b,c);return g};
+const mat=(c,o,pl)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,side:THREE.DoubleSide,clippingPlanes:[plane].concat(pl||[])},o));
+function add(id,g,m,x,y,z,par,pv,pl){pv=pv||[0,0,0];const o=new THREE.Mesh(g,m);o.position.set(x-pv[0],y-pv[1],z-pv[2]);(par||H).add(o);o.userData={id,pl:pl||[]};if(id){(M[id]=M[id]||[]).push(o);all.push(o)}return o}
+function link(id,a,b,r,col,par,pv,pl){const A=new V(...a),B=new V(...b),d=B.clone().sub(A),L=d.length(),o=add(id,new THREE.CylinderGeometry(r,r,1,12),mat(col,{},pl),(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,par,pv,pl);o.quaternion.setFromUnitVectors(new V(0,1,0),d.normalize());o.scale.y=L;return o}
+const AA=1.35,BB=1.43,CC=1.68;
+/* عظام القحف: كل عظم قشرة إهليلجية تُقصّ بمستويات */
+const bone=(id,col,pl)=>add(id,ell(AA,BB,CC),mat(col,{},pl),0,0,0,H,null,pl);
+bone('frontal',0xe8c97a,[Pl(0,0,1,-.35),Pl(0,1,0,.35)]);
+[1,-1].forEach(s=>{
+ bone('parietal',0x8fb4c9,[Pl(0,0,-1,.35),Pl(0,0,1,.7),Pl(s,0,0,0),Pl(0,1,0,-.35)]);
+ bone('temporal',0xc98f8f,[Pl(s,0,0,0),Pl(0,0,-1,0),Pl(0,0,1,.7),Pl(0,-1,0,.35),Pl(0,1,0,.8)]);
+ bone('sphenoid',0xb9a0d1,[Pl(s,0,0,0),Pl(0,0,1,0),Pl(0,0,-1,.35),Pl(0,-1,0,.35),Pl(0,1,0,.8)]);
+ const tp=[Pl(s,0,0,0),Pl(0,1,0,.3),Pl(0,-1,0,.9),Pl(0,0,1,.5),Pl(0,0,-1,.35)];
+ add('temporalis',ell(AA*1.04,BB*1.04,CC*1.04),mat(0xb5483f,{},tp),0,0,0,H,null,tp)});
+bone('occipital',0x9fc79a,[Pl(0,0,-1,-.7),Pl(0,1,0,.8)]);
+/* الدماغ */
+const bg=ell(1.2,1.25,1.5);
+[['lf',0xe58b8b,[Pl(0,0,1,-.35),Pl(0,1,0,.3)]],['lp',0x8bb6e5,[Pl(0,0,-1,.35),Pl(0,0,1,.7),Pl(0,1,0,-.35)]],['lt',0xe5c88b,[Pl(0,0,-1,.35),Pl(0,0,1,.7),Pl(0,-1,0,.35),Pl(0,1,0,.75)]],['lo',0x9bd69b,[Pl(0,0,-1,-.7),Pl(0,1,0,.4)]]].forEach(l=>add('brain',bg,mat(l[1],{roughness:.8},l[2]),0,0,0,H,null,l[2]));
+add('brain',ell(.6,.4,.55),mat(0xb99be5,{roughness:.8}),0,-.8,-1);
+link('brain',[0,-.5,-.1],[0,-1.6,-.3],.17,0xd8c7a0,H);
+/* الوجه (مجموعة تتقلص عند الرضيع) والفك */
+const FP=[0,-1,.8],JP=[0,-.7,.15],F=new THREE.Group(),J=new THREE.Group();
+F.position.set(...FP);H.add(F);J.position.set(JP[0]-FP[0],JP[1]-FP[1],JP[2]-FP[2]);F.add(J);
+add('maxilla',ell(.85,.62,.62),mat(0xefe6cf),0,-.95,1.15,F,FP);
+add('nasal',new THREE.BoxGeometry(.22,.5,.16),mat(0xcfd8e6),0,-.3,1.66,F,FP);
+const tw=mat(0xffffff,{roughness:.3});
+for(let i=0;i<9;i++){const a=.25+i*(PI-.5)/8;add('maxilla',new THREE.BoxGeometry(.13,.2,.11),tw,.8*Math.cos(a),-1.45,.55+.75*Math.sin(a),F,FP)}
+[1,-1].forEach(s=>{
+ add('zygomatic',ell(.28,.2,.28),mat(0xe0a25a),s*.95,-.6,1.1,F,FP);
+ link('zygomatic',[s*.95,-.6,1.1],[s*1.3,-.55,.1],.09,0xe0a25a,F,FP);
+ const od=new THREE.Mesh(new THREE.CircleGeometry(.28,24),mat(0x14100c));od.position.set(s*.5-FP[0],-.05-FP[1],1.575-FP[2]);F.add(od);
+ link('masseter',[s*1.15,-.55,.45],[s*1.0,-1.55,.35],.2,0xb5483f,F,FP);
+ link('mandible',[s*.95,-1.65,.45],[s*1.1,-.7,.15],.14,0xf3e7c8,J,JP);
+ add('mandible',ell(.15,.15,.15),mat(0xf3e7c8),s*1.1,-.7,.15,J,JP)});
+const mg=new THREE.TorusGeometry(.95,.12,12,28,PI);mg.rotateX(PI/2);mg.scale(1,1,.9);add('mandible',mg,mat(0xf3e7c8),0,-1.65,.45,J,JP);
+for(let i=0;i<8;i++){const a=.3+i*(PI-.6)/7;add('mandible',new THREE.BoxGeometry(.14,.2,.12),tw,.86*Math.cos(a),-1.5,.45+.8*Math.sin(a),J,JP)}
+/* اليافوخان */
+const fm=mat(0xff6b81,{transparent:true,opacity:.75,emissive:0x501020});
+const fa=add('fontanelle',new THREE.CircleGeometry(.24,4),fm,0,1.41,.32);fa.rotation.x=-PI/2;
+const fp=add('fontanelle',new THREE.CircleGeometry(.15,3),fm,0,1.2,-.95);fp.rotation.x=-PI/2+.5;
+/* الدروز خطوط */
+function seam(f,n,ok){const p=[];for(let i=0;i<=n;i++){const q=f(i/n);if(ok(q))p.push(new V(q[0]*1.004,q[1]*1.004,q[2]*1.004))}const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(p),new THREE.LineBasicMaterial({color:0x2a1a10,clippingPlanes:[plane]}));l.userData={id:'sutures'};H.add(l);(M.sutures=M.sutures||[]).push(l)}
+const sz=(zc)=>Math.sqrt(1-zc*zc/(CC*CC)),sy=(yc)=>Math.sqrt(1-yc*yc/(BB*BB));
+seam(t=>{const a=t*2*PI,s=sz(.35);return[AA*s*Math.cos(a),BB*s*Math.sin(a),.35]},120,q=>q[1]>-.35);
+seam(t=>{const a=t*2*PI,s=sz(-.7);return[AA*s*Math.cos(a),BB*s*Math.sin(a),-.7]},120,q=>q[1]>-.8);
+seam(t=>{const z=-.7+t*1.05;return[0,BB*sz(z),z]},40,()=>true);
+[1,-1].forEach(sd=>seam(t=>{const a=t*2*PI,s=sy(.35);return[AA*s*Math.cos(a),.35,CC*s*Math.sin(a)]},120,q=>q[2]>-.7&&q[2]<.35&&(sd>0?q[0]>0:q[0]<0)));
+
+/* ---------- الواجهة ---------- */
+let sel='sphenoid',tab='A',cond=0,tj=0,tf=0,infant=false;
+const notes={};
+function nget(id){try{return localStorage.getItem('h:'+id)||''}catch(e){return notes[id]||''}}
+function nset(id,v){try{localStorage.setItem('h:'+id,v)}catch(e){notes[id]=v}}
+function hl(){all.forEach(m=>m.material.emissive.setHex(0));(M[sel]||[]).forEach(m=>{if(m.material.emissive)m.material.emissive.setHex(0x7a5a10)})}
+function pick(id){sel=id;const s=S.find(x=>x.id==id);$('nm').textContent=s.ar;$('en').textContent=s.en;$('ds').textContent=s.d;$('cl').textContent=s.c;$('note').value=nget(id);hl()}
+$('note').oninput=e=>nset(sel,e.target.value);
+function list(){const t=$('q').value.trim().toLowerCase();$('list').innerHTML='';S.filter(s=>!t||(s.ar+s.en).toLowerCase().includes(t)).forEach(s=>{const b=document.createElement('button');b.textContent=s.ar+' / '+s.en;b.onclick=()=>pick(s.id);$('list').appendChild(b)})}
+$('q').oninput=()=>{setTab('A');list()};
+S.filter(s=>M[s.id]&&s.id!='fontanelle').forEach(s=>{const b=document.createElement('button');b.className='chip on';b.textContent=s.ar.split(' (')[0];b.onclick=()=>{const v=!b.classList.contains('on');b.classList.toggle('on',v);b.classList.toggle('off',!v);M[s.id].forEach(m=>m.visible=v)};$('chips').appendChild(b)});
+const cutSet=()=>plane.constant=$('cutOn').checked?+$('cutV').value:10;
+$('cutOn').onchange=$('cutV').oninput=cutSet;cutSet();
+$('rot').onclick=()=>{ctl.autoRotate=!ctl.autoRotate;$('rot').classList.toggle('on',ctl.autoRotate)};
+$('rst').onclick=()=>{cam.position.set(...HOME);ctl.target.set(0,-.2,.2)};
+function setTab(t){tab=t;document.body.dataset.tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));if(t!='S')hl();setAge(t=='C'?infant:false)}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+/* محاكاة الفك */
+function sim(){const a=+$('jw').value,f=+$('fc').value/100;tj=a;tf=f;
+ $('ro').innerHTML='زاوية فتح الفك: <b>'+a+'°</b><br>اتساع الفم التقريبي بين القاطعتين: <b>'+(a*1.4).toFixed(0)+' ملم</b> (الطبيعي نحو 40 إلى 55 ملم)<br>قوة الإطباق التقريبية: <b>'+Math.round(700*f)+' نيوتن</b><br>العضلات: <b>'+(f>.5?'الماضغة والصدغية منقبضتان بقوة':f>0?'انقباض خفيف':'مرتخية')+'</b>'}
+$('jw').oninput=$('fc').oninput=sim;sim();
+let pl=null;$('play').onclick=()=>{if(pl){clearInterval(pl);pl=null;$('play').classList.remove('on');return}$('play').classList.add('on');let t=0;pl=setInterval(()=>{t+=.06;const o=(1+Math.sin(t))/2;$('jw').value=Math.round(40*o);$('fc').value=Math.round(100*(1-o));sim()},50)};
+/* المقارنة بالعمر */
+const CT=[['جمجمة البالغ','الدروز ثابتة وتتصلب تدريجياً مع العمر، واليافوخان مغلقان. نسبة القحف إلى الوجه نحو 2.5 إلى 1، ويظهر الوجه أكبر لنمو الجيوب والأسنان والفكين.'],['جمجمة الرضيع','الدروز غشائية مرنة تسمح بمرور الرأس أثناء الولادة ونمو الدماغ السريع، ويظهر اليافوخ الأمامي (معين) والخلفي (مثلث). القحف كبير جداً بالنسبة للوجه (نحو 8 إلى 1)، والفكان صغيران لعدم بزوغ الأسنان.']];
+function setAge(i){infant=i;F.scale.setScalar(i?.65:1);F.position.set(...(i?[0,-1.07,1]:FP));(M.fontanelle||[]).forEach(m=>m.visible=i);if(tab=='C'){$('ct').textContent=CT[+i][0];$('cx').textContent=CT[+i][1];$('ag').selectedIndex=+i}}
+$('ag').onchange=e=>setAge(e.target.selectedIndex==1);
+(M.fontanelle||[]).forEach(m=>m.visible=false);
+/* الاختبار */
+let qi=0,sc3=0;
+function quiz(){const z=$('qz');if(qi>=Q.length){z.innerHTML='<div class="box">نتيجتك: <b>'+sc3+' من '+Q.length+'</b></div><button id="again">إعادة الاختبار</button>';$('again').onclick=()=>{qi=0;sc3=0;quiz()};return}
+ const q=Q[qi];z.innerHTML='<p><b>'+(qi+1)+' / '+Q.length+'</b></p><p>'+q[0]+'</p>';
+ q[1].forEach((o,i)=>{const b=document.createElement('button');b.className='op';b.textContent=o;b.onclick=()=>{[...z.querySelectorAll('.op')].forEach((x,j)=>{x.disabled=true;if(j==q[2])x.classList.add('ok')});if(i==q[2])sc3++;else b.classList.add('no');const e=document.createElement('div');e.className='box';e.textContent=(i==q[2]?'إجابة صحيحة. ':'إجابة خاطئة. ')+q[3];z.appendChild(e);const n=document.createElement('button');n.textContent='التالي';n.onclick=()=>{qi++;quiz()};z.appendChild(n)};z.appendChild(b)})}
+/* النقر على الأجزاء */
+const rc=new THREE.Raycaster();let dn=null;
+rn.domElement.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);
+rn.domElement.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5)return;const r=rn.domElement.getBoundingClientRect();
+ rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1)),cam);
+ let vis=m=>{let o=m;while(o){if(!o.visible)return false;o=o.parent}return true};
+ const h=rc.intersectObjects(all.filter(vis),false).find(h=>plane.distanceToPoint(h.point)>=-.001&&h.object.userData.pl.every(p=>p.distanceToPoint(h.point)>=-.001));
+ if(h){pick(h.object.userData.id);if(tab!='A')setTab('A')}});
+function fit(){const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;rn.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(fit).observe(view);fit();
+const mus=[...(M.masseter||[]),...(M.temporalis||[])];
+(function loop(){requestAnimationFrame(loop);
+ J.rotation.x+=(tj*D-J.rotation.x)*.2;
+ if(tab=='S')mus.forEach(m=>m.material.emissive.setRGB(tf*.7,tf*.08,0));
+ ctl.update();rn.render(sc,cam)})();
+list();pick('sphenoid');quiz();setAge(false);
+</script></body></html>

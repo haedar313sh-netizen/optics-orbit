@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>مختبر تشريح العين</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Reem+Kufi:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#07182f;--deep:#0b2447;--brass:#d9b25f;--iv:#efe8d6;--mut:#9db0c6;--bd:rgba(217,178,95,.3);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;background:var(--ink)}
+body{display:flex;flex-direction:column;font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;color:var(--iv);font-size:14px;overflow:hidden}
+h2,button,.k{font-family:'Reem Kufi',Tahoma,sans-serif}
+header{display:flex;gap:18px;align-items:center;padding:10px 18px;border-bottom:1px solid var(--bd);background:var(--deep)}
+button{color:var(--iv);background:transparent;border:1px solid var(--brass);border-radius:999px;padding:5px 16px;cursor:pointer;font-size:14px}
+button:hover{background:rgba(217,178,95,.15)}button.on{background:var(--brass);color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+nav{display:flex;gap:6px;flex:1}
+input,select,textarea{font:inherit;color:var(--iv);background:rgba(255,255,255,.07);border:1px solid var(--bd);border-radius:10px;padding:6px 10px}
+main{flex:1;display:flex;min-height:0}
+#view{flex:1;position:relative;min-width:0}
+#view canvas{display:block;width:100%;height:100%}
+#cut{position:absolute;top:12px;inset-inline-start:12px;display:flex;gap:10px;align-items:center;background:rgba(7,24,47,.75);border:1px solid var(--bd);border-radius:12px;padding:6px 12px}
+#bar{position:absolute;bottom:12px;left:12px;right:12px;background:rgba(7,24,47,.8);border:1px solid var(--bd);border-radius:14px;padding:10px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chip{padding:3px 12px;font-size:13px}.chip.off{opacity:.4}
+.sl{display:flex;gap:8px;align-items:center;flex:1;min-width:240px}.sl span{white-space:nowrap;color:var(--mut)}
+input[type=range]{flex:1;accent-color:var(--brass)}
+#side{width:380px;background:linear-gradient(180deg,#0b2447,#07182f);border-inline-start:1px solid var(--bd);padding:16px;overflow:auto}
+#side h2{margin:0;font-size:28px;color:var(--brass)}#en{color:var(--mut);display:block;margin-bottom:10px}
+.k{color:var(--brass);font-size:13px;margin-top:10px}
+p{margin:4px 0;line-height:1.8}
+textarea{width:100%;box-sizing:border-box;height:70px;resize:none;background:rgba(217,178,95,.12)}
+#list button{display:block;width:100%;text-align:start;margin:4px 0;border-radius:10px;font-size:13px}
+.box{background:rgba(255,255,255,.06);border-radius:12px;padding:10px 12px;margin:8px 0}
+.op{display:block;width:100%;text-align:start;margin:5px 0;border-radius:10px}
+.ok{background:#1f7a4d!important;border-color:#1f7a4d!important}.no{background:#9b2c3a!important;border-color:#9b2c3a!important}
+[data-p]{display:none}body[data-tab=A] [data-p=A],body[data-tab=S] [data-p=S],body[data-tab=C] [data-p=C],body[data-tab=Q] [data-p=Q],body[data-tab=N] [data-p=N],body[data-tab=V] [data-p=V]{display:block}
+#gate{display:none;position:fixed;inset:0;z-index:9;align-items:center;justify-content:center;text-align:center;padding:28px;background:var(--ink);line-height:1.9}
+@media(max-width:1099px){html:not(.orbit-embedded) #gate{display:flex}}
+body.m #gate{display:none}body.m{overflow:auto}body.m main{flex-direction:column}body.m #view{min-height:62vh;flex:none}body.m #side{width:auto;overflow:visible}body.m header{flex-wrap:wrap;gap:8px}body.m #bar{position:static;margin:8px}body.m #cut{flex-wrap:wrap}
+</style><script>if (window.self !== window.top) document.documentElement.classList.add('orbit-embedded');</script>
+</head><body data-tab="A">
+<div id="gate"><div><b class="k" style="font-size:24px">هذا المختبر مخصص لشاشات الحاسوب</b>افتحه من حاسوب للحصول على أفضل عرض.<br><br><button onclick="document.body.classList.add('m');fit()">متابعة على الهاتف</button></div></div>
+<header>
+ <div><button class="on">العين</button> <button disabled>الرأس والرقبة (قريباً)</button></div>
+ <nav id="tabs"><button data-t="A" class="on">التشريح</button><button data-t='N'>الأعصاب</button><button data-t='V'>المسار البصري</button><button data-t="S">المحاكاة</button><button data-t="C">المقارنة</button><button data-t="Q">الاختبارات</button></nav>
+ <input id="q" placeholder="ابحث عن بنية في العين" size="26">
+</header>
+<main>
+ <section id="view">
+  <div id="cut"><label><input type="checkbox" id="cutOn" checked> مقطع</label><input type="range" id="cutV" min="-1.5" max="1.5" step="0.05" value="0" style="width:110px"><button id="rot">تدوير</button><button id="rst">إعادة</button></div>
+  <div id="bar">
+   <div data-p="A" id="chips"></div>
+   <div data-p="S" class="sl"><span>شدة الضوء</span><input type="range" id="lt" value="40"></div>
+   <div data-p="S" class="sl"><span>قرب الجسم</span><input type="range" id="nr" value="0"></div>
+   <button data-p="S" id="play">تشغيل المحاكاة</button>
+   <label data-p="C">الحالة: <select id="cd"><option>سليم</option><option>قصر النظر</option><option>بعد النظر</option><option>الساد (المياه البيضاء)</option></select></label>
+   <label data-p='N'>اتجاه النظر: <select id='gz'><option>للأمام</option><option>للخارج (تبعيد)</option><option>للداخل (تقريب)</option><option>للأعلى والخارج</option><option>للأعلى والداخل</option><option>للأسفل والخارج</option><option>للأسفل والداخل</option></select></label><label data-p='N'>آفة عصبية: <select id='ls'><option value=''>لا توجد</option><option value='3'>شلل العصب الثالث</option><option value='4'>شلل العصب الرابع</option><option value='6'>شلل العصب السادس</option></select></label><label data-p='V'>موضع الآفة: <select id='lv'><option>العصب البصري الأيمن</option><option>التصالب البصري</option><option>السبيل البصري الأيمن</option><option>الإشعاعات الصدغية اليمنى</option><option>القشرة القذالية اليمنى</option></select></label><span data-p="Q" style="color:var(--mut)">أجب عن الأسئلة في اللوحة الجانبية.</span>
+  </div>
+ </section>
+ <aside id="side">
+  <div data-p="A"><h2 id="nm"></h2><span id="en"></span><div class="k">الوظيفة</div><p id="ds"></p><div class="k">الأهمية السريرية</div><p id="cl"></p><div class="k">ملاحظاتي (تُحفظ تلقائياً)</div><textarea id="note"></textarea><div class="k">بنى العين</div><div id="list"></div></div>
+  <div data-p="S"><h2>محاكاة المنعكس الضوئي والمطابقة</h2><div class="box" id="ro"></div><p style="color:var(--mut)">زد شدة الضوء فتضيق الحدقة، وقرّب الجسم فتزداد سماكة العدسة وتزداد المطابقة المطلوبة.</p></div>
+  <div data-p="C"><h2 id="ct"></h2><div class="box" id="cx"></div><p style="color:var(--mut)">الخطوط الصفراء هي الأشعة الداخلة إلى العين، ونقطة التقائها تبيّن أين يتركز الضوء بالنسبة للشبكية.</p></div>
+  <div data-p='N'><h2>أعصاب العين وحركاتها</h2><div class='box' id='nr2'></div><div class='k'>الأعصاب (اضغط على اسم العصب)</div><div id='lg'></div><div class='box' id='ni'>اضغط على عصب في المجسم أو في القائمة لعرض مساره ووظيفته وآفاته.</div></div><div data-p='V'><h2>المسار البصري والحقل البصري</h2><div class='box'>الشبكية ← العصب البصري ← التصالب البصري ← السبيل البصري ← الجسم الركبي الوحشي ← الإشعاعات البصرية ← القشرة القذالية</div><canvas id='vf' width='340' height='156' style='width:100%'></canvas><div class='box' id='vx'></div></div><div data-p="Q"><h2>اختبر نفسك</h2><div id="qz"></div></div>
+ </aside>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const $=id=>document.getElementById(id),R=1.5,PI=Math.PI;
+const S=[
+{id:'sclera',ar:'الصلبة',en:'Sclera',d:'الطبقة الليفية البيضاء الخارجية؛ تحمي العين وتحفظ شكلها وتثبّت عليها العضلات.',c:'التهاب الصلبة يسبب احمراراً وألماً عميقاً.'},
+{id:'cornea',ar:'القرنية',en:'Cornea',d:'غشاء شفاف أمامي بلا أوعية دموية، يوفر نحو ثلثي القدرة الكاسرة للعين (حوالي 43 ديوبتر).',c:'اللابؤرية سببها اختلاف انحناء القرنية، والقرنية المخروطية ترقّق وتبرز.'},
+{id:'iris',ar:'القزحية',en:'Iris',d:'قرص ملوّن فيه عضلتان: المعصرة تضيّق الحدقة والموسعة توسّعها، فتنظم كمية الضوء.',c:'التهاب القزحية يسبب ألماً وحساسية للضوء.'},
+{id:'pupil',ar:'الحدقة',en:'Pupil',d:'فتحة في مركز القزحية يدخل منها الضوء، ويتراوح قطرها تقريباً بين 2 و8 ملم.',c:'المنعكس الضوئي: العصب الثاني يحمل الإشارة والثالث يضيّق الحدقة.'},
+{id:'lens',ar:'العدسة',en:'Lens',d:'عدسة محدبة شفافة خلف القزحية، تتغير سماكتها لتركيز الأجسام القريبة والبعيدة.',c:'عتمتها هي الساد، وفقد مرونتها مع العمر يسبب الإبصار الشيخوخي.'},
+{id:'ciliary',ar:'الجسم الهدبي',en:'Ciliary body',d:'يحوي العضلة الهدبية التي تتحكم بانحناء العدسة، ويفرز الخلط المائي.',c:'اضطراب تصريف الخلط المائي يرفع ضغط العين (الزرق).'},
+{id:'vitreous',ar:'الجسم الزجاجي',en:'Vitreous body',d:'هلام شفاف يملأ معظم حجم العين، يحفظ شكلها ويسند الشبكية.',c:'انفصاله يسبب العوّامات وومضات الضوء، وقد يجرّ الشبكية.'},
+{id:'choroid',ar:'المشيمية',en:'Choroid',d:'طبقة وعائية مصطبغة بين الصلبة والشبكية، تغذي الطبقات الخارجية للشبكية.',c:'التهابها يؤثر في الشبكية المجاورة.'},
+{id:'retina',ar:'الشبكية',en:'Retina',d:'الطبقة العصبية الحساسة للضوء، فيها المخاريط للألوان والعصي للإبصار الخافت.',c:'انفصال الشبكية حالة طارئة تحتاج علاجاً عاجلاً.'},
+{id:'macula',ar:'البقعة والنقرة',en:'Macula and fovea',d:'منطقة الإبصار المركزي الحاد، وفي مركزها النقرة الغنية بالمخاريط.',c:'التنكس البقعي المرتبط بالعمر يفقد الرؤية المركزية.'},
+{id:'nerve',ar:'العصب البصري',en:'Optic nerve (CN II)',d:'ينقل الإشارات من الشبكية إلى الدماغ، ومكان خروجه القرص البصري وهو البقعة العمياء.',c:'الضغط المزمن العالي في العين (الزرق) يتلف أليافه.'},
+{id:'muscles',ar:'العضلات المحركة للعين',en:'Extraocular muscles',d:'ست عضلات: أربع مستقيمة (علوية، سفلية، إنسية، وحشية) وعضلتان مائلتان، تحرك العين في كل الاتجاهات.',c:'العصب السادس يعصّب المستقيمة الوحشية، والرابع المائلة العلوية، والثالث الباقي.'}];
+const Q=[
+['أي عصب قحفي يعصّب العضلة المستقيمة الوحشية؟',['الثالث','الرابع','السادس','السابع'],2,'العصب السادس (المبعد) يعصّب المستقيمة الوحشية.'],
+['أي بنية توفر نحو ثلثي القدرة الكاسرة للعين؟',['القرنية','العدسة','الجسم الزجاجي','الصلبة'],0,'القرنية حوالي 43 ديوبتر من نحو 60.'],
+['أي عضلة تضيّق الحدقة؟',['الموسعة','المعصرة','الهدبية','المستقيمة العلوية'],1,'المعصرة تعمل بالعصب الثالث (جار الودي).'],
+['أين تكون أعلى كثافة للمخاريط؟',['القرص البصري','النقرة','المشيمية','القرنية'],1,'النقرة مركز الإبصار الحاد.'],
+['في قصر النظر يتركز الضوء:',['أمام الشبكية','خلف الشبكية','على النقرة تماماً','داخل العدسة'],0,'يلتقي الضوء أمام الشبكية فتتشوش الصورة، ويصحَّح بعدسة مفرّقة.'],
+['عند النظر القريب تنقبض العضلة الهدبية، فتصبح العدسة:',['أكثر تسطحاً','أكثر تحدباً','معتمة','أبعد للخلف'],1,'ينقبض الهدبي فترتخي الأرباط وتزداد تحدب العدسة.']];
+
+/* ---------- المشهد ---------- */
+const view=$('view'),rn=new THREE.WebGLRenderer({antialias:true,alpha:true});rn.localClippingEnabled=true;rn.setPixelRatio(Math.min(devicePixelRatio,2));view.insertBefore(rn.domElement,view.firstChild);
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,.1,60),ctl=new THREE.OrbitControls(cam,rn.domElement);ctl.enableDamping=true;ctl.target.set(0,0,-.3);
+const HOME=[-6.5,2.2,4.6];cam.position.set(...HOME);
+sc.add(new THREE.HemisphereLight(0xcfe0ff,0x1a1020,.9));const dl=new THREE.DirectionalLight(0xfff0d8,1);dl.position.set(-5,6,6);sc.add(dl);
+const plane=new THREE.Plane(new THREE.Vector3(1,0,0),0),eye=new THREE.Group();sc.add(eye);
+const M={},all=[];
+function mat(c,o){return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.5,side:THREE.DoubleSide,clippingPlanes:[plane]},o))}
+function add(id,g,m,x=0,y=0,z=0){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.userData.id=id;(M[id]=M[id]||[]).push(o);all.push(o);eye.add(o);return o}
+const sp=(r,a,b)=>{const g=new THREE.SphereGeometry(r,48,32,0,PI*2,a,b-a);g.rotateX(PI/2);return g};
+add('sclera',sp(R,.55,PI),mat(0xefe9df,{roughness:.7}));
+const cg=sp(.72*R,0,.8);cg.translate(0,0,.35*R);add('cornea',cg,mat(0xbfe6ff,{transparent:true,opacity:.35,depthWrite:false}));
+add('choroid',sp(.985*R,.56,PI),mat(0x4a2a22));
+add('retina',sp(.96*R,.7,PI),mat(0xe0775a));
+add('vitreous',sp(.93*R,0,PI),mat(0x9fd4e6,{transparent:true,opacity:.2,depthWrite:false}));
+add('iris',new THREE.CircleGeometry(.55*R,48),mat(0x5b86a8),0,0,.6*R);
+const pupil=add('pupil',new THREE.CircleGeometry(.26*R,32),mat(0x050505),0,0,.605*R);
+const lens=add('lens',new THREE.SphereGeometry(.34*R,40,24),mat(0xf3e9b0,{transparent:true,opacity:.8}),0,0,.3*R);lens.scale.set(1,1,.55);
+add('ciliary',new THREE.TorusGeometry(.62*R,.09*R,12,40),mat(0xc58f5a),0,0,.35*R);
+add('macula',new THREE.CircleGeometry(.13*R,24),mat(0xf2c14e),0,0,-.95*R);
+const ng=new THREE.CylinderGeometry(.11*R,.11*R,1.6*R,16);ng.rotateX(PI/2);add('nerve',ng,mat(0xe8d8a0),-.28*R,0,-1.7*R);
+function link(a,b,r){const A=new THREE.Vector3(...a).multiplyScalar(R),B=new THREE.Vector3(...b).multiplyScalar(R),d=B.clone().sub(A),o=add('muscles',new THREE.CylinderGeometry(r*R,r*R,1,12),mat(0xb5483f));o.position.copy(A).add(B).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());o.scale.y=d.length()}
+[0,1,2,3].forEach(i=>{const a=i*PI/2,c=Math.cos(a),s=Math.sin(a);link([.96*c,.96*s,.3],[.3*c,.3*s,-2],.1)});
+link([.5,.85,-.4],[0,.9,.9],.07);link([.5,-.85,-.45],[0,-.95,.9],.07);
+const rays=new THREE.Group();sc.add(rays);
+
+/* ---------- الحالة والواجهة ---------- */
+let sel='lens',tab='A',cond=0,autoRot=false,tp=1,tl=1;
+const notes={};
+function nget(id){try{return localStorage.getItem('n:'+id)||''}catch(e){return notes[id]||''}}
+function nset(id,v){try{localStorage.setItem('n:'+id,v)}catch(e){notes[id]=v}}
+function pick(id){sel=id;const s=S.find(x=>x.id==id);$('nm').textContent=s.ar;$('en').textContent=s.en;$('ds').textContent=s.d;$('cl').textContent=s.c;$('note').value=nget(id);$('ni').innerHTML='<b>'+s.ar+'</b> / '+s.en+'<br>'+s.d+'<br><br><b>سريرياً:</b> '+s.c;
+ all.forEach(m=>m.material.emissive.setHex(m.userData.id==id?0x7a5a10:0))}
+$('note').oninput=e=>nset(sel,e.target.value);
+function list(){const t=$('q').value.trim().toLowerCase();$('list').innerHTML='';S.filter(s=>!t||(s.ar+s.en).toLowerCase().includes(t)).forEach(s=>{const b=document.createElement('button');b.textContent=s.ar+' / '+s.en;b.onclick=()=>pick(s.id);$('list').appendChild(b)})}
+$('q').oninput=()=>{setTab('A');list()};
+S.forEach(s=>{const b=document.createElement('button');b.className='chip on';b.textContent=s.ar;b.onclick=()=>{const v=!b.classList.contains('on');b.classList.toggle('on',v);b.classList.toggle('off',!v);M[s.id].forEach(m=>m.visible=v)};$('chips').appendChild(b)});
+function cutSet(){plane.constant=$('cutOn').checked?+$('cutV').value:10}
+$('cutOn').onchange=$('cutV').oninput=cutSet;cutSet();
+$('rot').onclick=()=>{autoRot=!autoRot;$('rot').classList.toggle('on',autoRot)};
+$('rst').onclick=()=>{cam.position.set(...HOME);ctl.target.set(0,0,-.3)};
+function setTab(t){tab=t;document.body.dataset.tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));rays.visible=t=='C';if(t!='C'){lens.material.color.setHex(0xf3e9b0)}if(t=='C')setCond(cond);onTab(t)}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+
+/* المحاكاة */
+function sim(){const L=+$('lt').value,N=+$('nr').value,mm=8-5.5*L/100,dist=6*Math.pow(.1/6,N/100),D=1/dist;
+ tp=.26*0+mm/8;tl=.55+.25*N/100;
+ $('ro').innerHTML='قطر الحدقة التقريبي: <b>'+mm.toFixed(1)+' ملم</b><br>مسافة الجسم: <b>'+dist.toFixed(2)+' م</b><br>المطابقة المطلوبة: <b>'+D.toFixed(1)+' ديوبتر</b><br>العدسة: <b>'+(N>50?'أكثر تحدباً (العضلة الهدبية منقبضة)':N>15?'تتحدب تدريجياً':'مسطحة (العضلة الهدبية مرتخية)')+'</b>'}
+$('lt').oninput=$('nr').oninput=sim;sim();
+let pl=null;$('play').onclick=()=>{if(pl){clearInterval(pl);pl=null;$('play').classList.remove('on');return}$('play').classList.add('on');let t=0;pl=setInterval(()=>{t+=.04;$('lt').value=50+50*Math.sin(t);$('nr').value=50+50*Math.sin(t*.7);sim()},50)};
+
+/* المقارنة */
+const CD=[
+['عين سليمة','يتركز الضوء على الشبكية فتكون الصورة واضحة.',-.96],
+['قصر النظر (Myopia)','سببه غالباً طول محور العين أو شدة انحناء القرنية. يتركز الضوء أمام الشبكية فيضعف البعيد. يصحَّح بعدسة مفرّقة (سالبة).',-.45],
+['بعد النظر (Hyperopia)','عين قصيرة أو قدرة كاسرة ضعيفة. يتركز الضوء خلف الشبكية فيتعب القريب. يصحَّح بعدسة مجمّعة (موجبة).',-1.5],
+['الساد (Cataract)','عتمة العدسة تشتت الضوء فتضعف الرؤية وتزداد الغشاوة والإبهار. العلاج جراحي بإزالة العدسة وزرع عدسة صناعية.',-.96]];
+function setCond(i){cond=i;$('cd').selectedIndex=i;$('ct').textContent=CD[i][0];$('cx').textContent=CD[i][1];
+ lens.material.color.setHex(i==3?0xffffff:0xf3e9b0);lens.material.opacity=i==3?.98:.8;
+ while(rays.children.length)rays.remove(rays.children[0]);
+ [-.32,-.16,.16,.32].forEach((h,k)=>{const sc2=i==3?[-.45,.3,-.2,.4][k]:0,pts=[[.03,h,1.4],[.03,h*.7,.45],[.03,sc2,CD[i][2]]].map(p=>new THREE.Vector3(p[0],p[1]*R,p[2]*R));
+  rays.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xffd166})))})}
+$('cd').onchange=e=>setCond(e.target.selectedIndex);
+
+/* الاختبار */
+let qi=0,sc3=0;
+function quiz(){const z=$('qz');if(qi>=Q.length){z.innerHTML='<div class="box">نتيجتك: <b>'+sc3+' من '+Q.length+'</b></div><button id="again">إعادة الاختبار</button>';$('again').onclick=()=>{qi=0;sc3=0;quiz()};return}
+ const q=Q[qi];z.innerHTML='<p><b>'+(qi+1)+' / '+Q.length+'</b></p><p>'+q[0]+'</p>';
+ q[1].forEach((o,i)=>{const b=document.createElement('button');b.className='op';b.textContent=o;b.onclick=()=>{[...z.querySelectorAll('.op')].forEach((x,j)=>{x.disabled=true;if(j==q[2])x.classList.add('ok')});if(i==q[2])sc3++;else b.classList.add('no');const e=document.createElement('div');e.className='box';e.textContent=(i==q[2]?'إجابة صحيحة. ':'إجابة خاطئة. ')+q[3];z.appendChild(e);const n=document.createElement('button');n.textContent='التالي';n.onclick=()=>{qi++;quiz()};z.appendChild(n)};z.appendChild(b)})}
+
+/* النقر على الأجزاء */
+const rc=new THREE.Raycaster();let dn=null;
+rn.domElement.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);
+rn.domElement.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5)return;const r=rn.domElement.getBoundingClientRect();
+ rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1)),cam);
+ const h=rc.intersectObjects(all.filter(m=>m.visible&&m.position.x*0+1&&(plane.constant>5||m.getWorldPosition(new THREE.Vector3()).x>=-plane.constant-1.6)),false)[0];
+ if(h){pick(h.object.userData.id);if(tab!='N'&&tab!='V')setTab('A')}});
+function fit(){const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;rn.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(fit).observe(view);fit();
+(function loop(){requestAnimationFrame(loop);
+ pupil.scale.setScalar(pupil.scale.x+(tp-pupil.scale.x)*.12);const k=lens.scale.z+(tl-lens.scale.z)*.12;lens.scale.set(1/Math.sqrt(k/.55),1/Math.sqrt(k/.55),k);
+ if(autoRot)eye.rotation.y+=.006;ctl.update();rn.render(sc,cam)})();
+/* ---------- أعصاب العين والمسار البصري ---------- */
+S.push(
+{id:'n3',ar:'العصب المحرك للعين (III)',en:'Oculomotor nerve',d:'ينشأ من الدماغ المتوسط ويدخل الحجاج عبر الشق الحجاجي العلوي. يعصّب المستقيمات العلوية والسفلية والإنسية والمائلة السفلية والرافعة للجفن العلوي، وينقل الألياف الجارة الودية إلى معصرة الحدقة والعضلة الهدبية عبر العقدة الهدبية.',c:'شلله: انحراف العين للأسفل والخارج، وتدلي الجفن، وحدقة متوسعة. التوسع المفاجئ للحدقة مع صداع قد يدل على ضغط على العصب (مثل تمدد وعائي) ويحتاج تقييماً عاجلاً.'},
+{id:'n4',ar:'العصب البكري (IV)',en:'Trochlear nerve',d:'أنحف الأعصاب القحفية وأطولها مساراً داخل القحف، وهو الوحيد الذي يخرج من السطح الظهري للدماغ ويتقاطع. يدخل الحجاج عبر الشق الحجاجي العلوي ويعصّب المائلة العلوية.',c:'شلله يسبب ازدواجاً عمودياً يزداد عند النظر للأسفل والداخل، ويميل المريض رأسه نحو الجهة السليمة.'},
+{id:'n6',ar:'العصب المبعد (VI)',en:'Abducens nerve',d:'ينشأ من الجسر ويدخل الحجاج عبر الشق الحجاجي العلوي ويعصّب المستقيمة الوحشية. مساره داخل القحف طويل فيتأثر بارتفاع الضغط داخل الجمجمة.',c:'شلله يسبب انحراف العين للداخل وازدواجاً أفقياً يزداد عند النظر نحو الجهة المصابة، وقد يكون علامة غير موضعية على ارتفاع الضغط داخل القحف.'},
+{id:'n5',ar:'الفرع العيني من الثلاثي التوائم (V1)',en:'Ophthalmic nerve',d:'حسي فقط، يدخل الحجاج عبر الشق الحجاجي العلوي ويتفرع إلى الجبهي والدمعي والأنفي الهدبي. يعطي الإحساس للقرنية والجفن العلوي والجبهة وسقف الأنف.',c:'ضعفه يفقد منعكس القرنية. الهربس النطاقي العيني خطر على القرنية، وإصابة طرف الأنف بالحويصلات تنذر بإصابة العين.'},
+{id:'sym',ar:'الألياف الودية للعين',en:'Sympathetic fibres',d:'تنشأ من العقدة العنقية العلوية وتصل مع الشريان السباتي إلى الحجاج، وتعصّب العضلة الموسعة للحدقة وعضلة مولر في الجفن العلوي.',c:'تلفها يسبب متلازمة هورنر: تضيّق الحدقة وتدلٍّ خفيف في الجفن وقلة التعرق في نفس الجهة.'},
+{id:'para',ar:'العقدة الهدبية والألياف الجارة الودية',en:'Ciliary ganglion',d:'تقع خلف العين بجانب العصب البصري. تصلها ألياف من نواة إدنغر ويستفال عبر العصب الثالث، وتخرج منها الأعصاب الهدبية القصيرة إلى معصرة الحدقة والعضلة الهدبية.',c:'تلفها يسبب حدقة متوسعة بطيئة التفاعل (حدقة أدي).'});
+Q.push(
+['أي عصب يعصّب العضلة المائلة العلوية؟',['الثالث','الرابع','السادس','الفرع العيني من الخامس'],1,'العصب البكري (IV) يعصّب المائلة العلوية.'],
+['شلل العصب الثالث يسبب غالباً:',['انحراف العين للداخل فقط','انحراف للأسفل والخارج مع تدلي الجفن وحدقة متوسعة','ازدواجاً عمودياً فقط','فقد حس القرنية فقط'],1,'تفقد العين أغلب العضلات وتبقى المستقيمة الوحشية والمائلة العلوية تشدانها للأسفل والخارج.'],
+['أي عصب يحمل الإحساس من القرنية؟',['البصري','المحرك للعين','الفرع العيني من الثلاثي التوائم','الوجهي'],2,'الفرع العيني (V1) عبر العصب الأنفي الهدبي.'],
+['آفة في التصالب البصري مثل ورم الغدة النخامية تسبب:',['عمى نصفي صدغي في الجهتين','عمى نصفي متشابه','عمى عين واحدة','عمى ربعي علوي'],0,'تتلف الألياف الأنفية المتصالبة فيفقد الحقلان الصدغيان.'],
+['متلازمة هورنر سببها تلف الألياف:',['الودية','الجارة الودية','الحسية للقرنية','الحركية للمستقيمة الوحشية'],0,'تضيّق الحدقة وتدلٍّ خفيف في الجفن بسبب فقد التعصيب الودي.']);
+const gl=new THREE.Group();eye.add(gl);all.slice().forEach(o=>{if(o.userData.id!='muscles'&&o.userData.id!='nerve')gl.add(o)});
+const D=PI/180,nvs=[];let gy=0,gx=0,wasN=false;
+const nm=c=>new THREE.MeshStandardMaterial({color:c,roughness:.4,emissive:c,emissiveIntensity:.3});
+function reg(o,id){o.userData={id,pl:[]};o.visible=false;eye.add(o);(M[id]=M[id]||[]).push(o);all.push(o);nvs.push(o);return o}
+function tube(id,pts,r,c){return reg(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),48,r,8,false),nm(c)),id)}
+function blob(id,x,y,z,r,c,sg){const o=reg(new THREE.Mesh(new THREE.SphereGeometry(r,20,14),nm(c)),id);o.position.set(x,y,z);if(sg)o.scale.set(...sg);return o}
+const mp=(i,t)=>{const a=i*PI/2,c=Math.cos(a),s=Math.sin(a),p1=[.96*c,.96*s,.3],p2=[.3*c,.3*s,-2];return p1.map((v,k)=>(v+(p2[k]-v)*t)*R)};
+const bs=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),new THREE.MeshStandardMaterial({color:0xc9a0a0,roughness:.7}));bs.position.set(-3.2,0,-9.2);bs.scale.set(1.8,1.2,.9);bs.visible=false;eye.add(bs);nvs.push(bs);
+const T3=[[-3.2,.3,-8.6],[-1.8,.3,-6],[0,.25,-4.2]];
+tube('n3',T3.concat([mp(1,.75)]),.06,0xffd23f);tube('n3',T3.concat([[-.2,.1,-3.6],mp(2,.7)]),.06,0xffd23f);tube('n3',T3.concat([[0,-.1,-3.7],mp(3,.7)]),.06,0xffd23f);tube('n3',T3.concat([[.2,-.7,-2.6],[.375,-1.3,.3]]),.06,0xffd23f);
+tube('n4',[[-3.2,.9,-8.4],[-1.8,1.5,-5.8],[.2,1.55,-3],[.4,1.55,-.6],[.38,1.32,.35]],.045,0x4ade80);
+tube('n6',[[-3.2,-.5,-8.6],[-1.5,-.4,-5.6],[.4,-.1,-3.4],mp(0,.65)],.06,0x60a5fa);
+tube('n5',[[-3,.2,-8.6],[-1.5,.8,-5.5],[.3,1.2,-3.3],[.2,1.9,0],[0,2.4,1.4]],.06,0xfb923c);tube('n5',[[.3,1.2,-3.3],[-.2,.7,-2.6],[-.42,.3,-1.5]],.04,0xfb923c);
+tube('para',T3.concat([[.4,-.1,-3.4],[.8,0,-2.5]]),.04,0xb48cff);blob('para',.8,0,-2.5,.14,0xb48cff);
+[[.5,0,-1.41],[.35,.3,-1.43],[.35,-.3,-1.43]].forEach(p=>tube('para',[[.8,0,-2.5],p],.03,0xb48cff));
+tube('sym',[[1,1.8,-6.2],[1.1,1,-4.2],[.9,.2,-2.9],[.8,0,-2.5]],.04,0xff5a5a);tube('sym',[[.8,0,-2.5],[.45,-.05,-1.43]],.03,0xff5a5a);
+tube('nerve',[[-.42,0,-3.75],[-1.5,0,-5.2],[-3,0,-6.6]],.17,0xf2f2f2);blob('nerve',-3.2,0,-6.8,.3,0xf2f2f2,[1.6,.5,.5]);
+tube('nerve',[[-3.2,0,-6.8],[-2.4,0,-7.6],[-1.6,0,-8.2]],.15,0xf2f2f2);tube('nerve',[[-3.2,0,-6.8],[-4,0,-7.6],[-4.8,0,-8.2]],.15,0xf2f2f2);tube('nerve',[[-3.2,0,-6.8],[-4.6,0,-5.4],[-6,0,-4]],.15,0xbdbdbd);
+[['nerve','العصب البصري (II)','#f2f2f2'],['n3','العصب الثالث','#ffd23f'],['n4','العصب الرابع','#4ade80'],['n6','العصب السادس','#60a5fa'],['n5','الفرع العيني V1','#fb923c'],['para','العقدة الهدبية والجارة الودية','#b48cff'],['sym','الودية','#ff5a5a']].forEach(l=>{const b=document.createElement('button');b.className='chip';b.style.borderColor=l[2];b.textContent=l[1];b.onclick=()=>pick(l[0]);$('lg').appendChild(b)});
+const G=[[0,0,-1],[30,0,0],[-30,0,2],[25,-25,1],[-25,-25,5],[25,25,3],[-25,25,4]],MN=[6,3,3,3,4,3],MA=['المستقيمة الوحشية','المستقيمة العلوية','المستقيمة الإنسية','المستقيمة السفلية','المائلة العلوية','المائلة السفلية'],NM={3:'الثالث',4:'الرابع',6:'السادس'},RS={3:[22,18],4:[0,-5],6:[-22,0]},LD={3:'ويظهر أيضاً تدلي الجفن العلوي وحدقة متوسعة غير متفاعلة.',4:'ويشكو المريض ازدواجاً عمودياً ويميل رأسه نحو الجهة السليمة.',6:'وينحرف العين للداخل مع ازدواج أفقي يزداد عند النظر للخارج.'};
+function nUpd(){const g=G[$('gz').selectedIndex],l=+$('ls').value||0,ms=M.muscles,mi=g[2],need=mi>=0?MN[mi]:0,fail=!!l&&(mi<0||need==l);ms.forEach(m=>m.material.emissive.setHex(0));
+ let y=g[0],p=g[1];if(fail){y=RS[l][0];p=RS[l][1]}if(mi>=0)ms[mi].material.emissive.setHex(fail&&need==l?0x802020:0x805500);
+ gy=y;gx=p;sim();if(l==3)tp=1;
+ $('nr2').innerHTML=(mi>=0?'العضلة العاملة: <b>'+MA[mi]+'</b> (العصب '+NM[need]+')':'وضع النظر الأمامي')+(l?'<br>الآفة: <b>شلل العصب '+NM[l]+'</b><br>'+(fail?'العضلة لا تعمل فتبقى العين في وضع الراحة المنحرف. ':'العضلة سليمة وتؤدي الحركة. ')+LD[l]:'<br>الحالة سليمة: تتحرك العين بسلاسة.')}
+$('gz').onchange=$('ls').onchange=nUpd;
+function onTab(t){nvs.forEach(m=>m.visible=t=='N');
+ if(t=='N'){$('cutOn').checked=false;cutSet();cam.position.set(-12,4,3);ctl.target.set(-1.5,0,-3.5);nUpd()}
+ else{if(wasN){cam.position.set(...HOME);ctl.target.set(0,0,-.3)}gy=0;gx=0;M.muscles.forEach(m=>m.material.emissive.setHex(0));sim()}
+ if(t=='V')vf();wasN=t=='N'}
+const VX=[['العصب البصري الأيمن','عمى كامل في العين اليمنى مع عيب حدقي وارد نسبي.','الآفة قبل التصالب فتصيب عيناً واحدة فقط.'],['التصالب البصري','عمى نصفي صدغي في الجهتين.','تتلف الألياف الأنفية المتصالبة، وأشهر أسبابه أورام الغدة النخامية.'],['السبيل البصري الأيمن','عمى نصفي متشابه أيسر.','السبيل الأيمن يحمل الحقل البصري الأيسر من العينين معاً.'],['الإشعاعات الصدغية اليمنى (حلقة ماير)','عمى ربعي علوي أيسر متشابه.','ألياف الحلقة الأمامية تمر في الفص الصدغي وتحمل الحقل العلوي المقابل.'],['القشرة القذالية اليمنى','عمى نصفي متشابه أيسر مع بقاء الرؤية المركزية غالباً.','التروية المزدوجة للقشرة البقعية تحميها غالباً عند انسداد شريان واحد.']];
+function vf(){const c=$('vf').getContext('2d'),i=$('lv').selectedIndex;c.clearRect(0,0,340,156);
+ [[90,'العين اليسرى'],[250,'العين اليمنى']].forEach((q,e)=>{const cx=q[0];c.save();c.beginPath();c.arc(cx,72,60,0,7);c.clip();c.fillStyle='#efe8d6';c.fillRect(cx-60,12,120,120);c.fillStyle='#14100c';
+  if(i==0&&e==1)c.fillRect(cx-60,12,120,120);if(i==1){if(e==0)c.fillRect(cx-60,12,60,120);else c.fillRect(cx,12,60,120)}
+  if(i==2||i==4)c.fillRect(cx-60,12,60,120);if(i==3)c.fillRect(cx-60,12,60,60);
+  if(i==4){c.fillStyle='#efe8d6';c.beginPath();c.arc(cx,72,13,0,7);c.fill()}
+  c.restore();c.strokeStyle='#d9b25f';c.lineWidth=1.5;c.beginPath();c.arc(cx,72,60,0,7);c.moveTo(cx-60,72);c.lineTo(cx+60,72);c.moveTo(cx,12);c.lineTo(cx,132);c.stroke();c.fillStyle='#9db0c6';c.font='13px sans-serif';c.textAlign='center';c.fillText(q[1],cx,150)});
+ const v=VX[i];$('vx').innerHTML='<b>'+v[0]+'</b><br>النتيجة: '+v[1]+'<br>السبب: '+v[2]}
+$('lv').onchange=vf;
+(function t2(){requestAnimationFrame(t2);gl.rotation.y+=(gy*D-gl.rotation.y)*.12;gl.rotation.x+=(gx*D-gl.rotation.x)*.12})();
+list();pick('lens');quiz();setCond(0);rays.visible=false;
+</script></body></html>
