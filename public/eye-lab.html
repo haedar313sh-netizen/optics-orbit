@@ -33,9 +33,10 @@ textarea{width:100%;box-sizing:border-box;height:70px;resize:none;background:rgb
 .ok{background:#1f7a4d!important;border-color:#1f7a4d!important}.no{background:#9b2c3a!important;border-color:#9b2c3a!important}
 [data-p]{display:none}body[data-tab=A] [data-p=A],body[data-tab=S] [data-p=S],body[data-tab=C] [data-p=C],body[data-tab=Q] [data-p=Q],body[data-tab=N] [data-p=N],body[data-tab=V] [data-p=V],body[data-tab=D] [data-p=D]{display:block}
 #gate{display:none;position:fixed;inset:0;z-index:9;align-items:center;justify-content:center;text-align:center;padding:28px;background:var(--ink);line-height:1.9}
-@media(max-width:1099px){#gate{display:flex}}
+@media(max-width:1099px){html:not(.orbit-embedded) #gate{display:flex}}
 body.m #gate{display:none}body.m{overflow:auto}body.m main{flex-direction:column}body.m #view{min-height:62vh;flex:none}body.m #side{width:auto;overflow:visible}body.m header{flex-wrap:wrap;gap:8px}body.m #bar{position:static;margin:8px}body.m #cut{flex-wrap:wrap}
-</style></head><body data-tab="A">
+</style><script>if (window.self !== window.top) document.documentElement.classList.add("orbit-embedded");</script>
+</head><body data-tab="A">
 <div id="gate"><div><b class="k" style="font-size:24px">هذا المختبر مخصص لشاشات الحاسوب</b>افتحه من حاسوب للحصول على أفضل عرض.<br><br><button onclick="document.body.classList.add('m');fit()">متابعة على الهاتف</button></div></div>
 <header>
  <div><button class="on">العين</button> <button disabled>الرأس والرقبة (قريباً)</button></div>
