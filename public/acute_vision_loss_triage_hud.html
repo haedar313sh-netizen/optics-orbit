@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محاكاة الفرز السريري لفقدان البصر الحاد — Acute Vision Loss HUD</title>
+<style>
+  :root {
+    --bg: #070d18;
+    --panel: #0e1a2d;
+    --panel-2: #13223b;
+    --border: rgba(56, 189, 248, 0.24);
+    --text: #e6f1ff;
+    --muted: #8ea7c7;
+    --cyan: #22d3ee;
+    --blue: #38bdf8;
+    --red: #ff3b5c;
+    --amber: #f59e0b;
+    --green: #10b981;
+    --purple: #a78bfa;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    background:
+      radial-gradient(circle at 15% 15%, rgba(34, 211, 238, 0.08), transparent 40%),
+      radial-gradient(circle at 85% 20%, rgba(255, 59, 92, 0.08), transparent 40%),
+      linear-gradient(180deg, #060b14 0%, #0b1424 100%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 18px;
+    line-height: 1.65;
+  }
+
+  .hud-shell {
+    max-width: 1220px;
+    margin: 0 auto;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: rgba(10, 19, 34, 0.92);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255,255,255,0.03);
+    overflow: hidden;
+  }
+
+  .hud-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 24px;
+    background: linear-gradient(90deg, rgba(19, 34, 59, 0.95), rgba(12, 23, 41, 0.95));
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hud-title-group h1 {
+    font-size: 1.35rem;
+    color: var(--cyan);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .hud-title-group p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 3px;
+  }
+
+  .alert-badge {
+    background: rgba(255, 59, 92, 0.15);
+    border: 1px solid rgba(255, 59, 92, 0.55);
+    color: #ff7a90;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    animation: pulseAlert 2.2s infinite;
+  }
+
+  .pulse-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 12px var(--red);
+  }
+
+  @keyframes pulseAlert {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 59, 92, 0.35); }
+    50% { box-shadow: 0 0 0 8px rgba(255, 59, 92, 0); }
+  }
+
+  .nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 24px;
+    background: #09111f;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-btn {
+    background: var(--panel);
+    color: var(--muted);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    padding: 9px 15px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+
+  .nav-btn:hover {
+    color: var(--text);
+    border-color: var(--cyan);
+  }
+
+  .nav-btn.active {
+    background: rgba(34, 211, 238, 0.16);
+    color: var(--cyan);
+    border-color: var(--cyan);
+    box-shadow: 0 0 18px rgba(34, 211, 238, 0.15);
+  }
+
+  .hud-body {
+    padding: 22px 24px 28px;
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.25s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+    gap: 18px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    position: relative;
+  }
+
+  .card h2, .card h3 {
+    color: var(--blue);
+    margin-bottom: 10px;
+    font-size: 1.08rem;
+  }
+
+  .metric-row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .metric-box {
+    background: var(--panel-2);
+    border-right: 4px solid var(--cyan);
+    padding: 10px 14px;
+    border-radius: 8px;
+  }
+
+  .metric-label {
+    font-size: 0.82rem;
+    color: var(--cyan);
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  .metric-val {
+    font-size: 0.94rem;
+    color: var(--text);
+    margin-top: 2px;
+  }
+
+  .crisis-box {
+    border: 1px solid rgba(255, 59, 92, 0.45);
+    background: rgba(255, 59, 92, 0.07);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+
+  .crisis-title {
+    color: #ff6b84;
+    font-weight: 700;
+    margin-bottom: 8px;
+    font-size: 0.98rem;
+  }
+
+  .protocol-item {
+    background: rgba(7, 13, 24, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 11px 13px;
+    margin-top: 10px;
+  }
+
+  .protocol-item strong {
+    color: #fbbf24;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .triage-selector {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 12px 0 16px;
+  }
+
+  .pill-btn {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: 0.2s;
+  }
+
+  .pill-btn.active {
+    background: var(--cyan);
+    color: #04101c;
+    border-color: var(--cyan);
+  }
+
+  .triage-result {
+    background: var(--panel-2);
+    border: 1px solid rgba(34, 211, 238, 0.35);
+    border-radius: 12px;
+    padding: 14px;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin: 2px 4px 2px 0;
+  }
+
+  .tag-red { background: rgba(255,59,92,0.18); color: #ff7a90; border: 1px solid rgba(255,59,92,0.4); }
+  .tag-amber { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
+  .tag-cyan { background: rgba(34,211,238,0.18); color: #67e8f9; border: 1px solid rgba(34,211,238,0.4); }
+  .tag-purple { background: rgba(167,139,250,0.18); color: #c4b5fd; border: 1px solid rgba(167,139,250,0.4); }
+
+  /* 7-Step Protocol */
+  .steps-layout {
+    display: grid;
+    grid-template-columns: 310px 1fr;
+    gap: 18px;
+  }
+
+  @media (max-width: 860px) {
+    .steps-layout { grid-template-columns: 1fr; }
+  }
+
+  .step-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .step-btn {
+    text-align: right;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 11px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+    transition: 0.2s;
+  }
+
+  .step-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(56, 189, 248, 0.16);
+    color: var(--cyan);
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 0.82rem;
+    flex-shrink: 0;
+  }
+
+  .step-btn.active {
+    background: rgba(34, 211, 238, 0.15);
+    border-color: var(--cyan);
+  }
+
+  .step-btn.active .step-num {
+    background: var(--cyan);
+    color: #05111d;
+  }
+
+  /* RAPD Simulator */
+  .rapd-stage {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    align-items: center;
+    gap: 20px;
+    background: #060c17;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-top: 12px;
+  }
+
+  .eye-unit {
+    text-align: center;
+  }
+
+  .eye-label {
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--cyan);
+  }
+
+  .pupil-ring {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #38bdf8 10%, #1d4ed8 65%, #0f172a 100%);
+    border: 3px solid #cbd5e1;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 8px;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.25);
+  }
+
+  .pupil-black {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #020617;
+    transition: width 0.35s ease, height 0.35s ease, box-shadow 0.35s ease;
+    box-shadow: inset 0 0 8px rgba(255,255,255,0.12);
+  }
+
+  .pupil-black.constricted {
+    width: 18px;
+    height: 18px;
+  }
+
+  .pupil-black.dilated {
+    width: 58px;
+    height: 58px;
+  }
+
+  .torch-glow {
+    box-shadow: 0 0 28px rgba(254, 240, 138, 0.85), 0 0 12px rgba(250, 204, 21, 0.9) !important;
+    border-color: #fde047 !important;
+  }
+
+  /* Flow Table */
+  .flow-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  .flow-table th, .flow-table td {
+    padding: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    text-align: right;
+    vertical-align: top;
+  }
+
+  .flow-table th {
+    background: var(--panel-2);
+    color: var(--cyan);
+  }
+
+  .flow-table tr:nth-child(even) td {
+    background: rgba(19, 34, 59, 0.45);
+  }
+
+  .disclaimer {
+    margin-top: 20px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    color: #fde68a;
+    font-size: 0.85rem;
+  }
+
+  .btn-action {
+    background: linear-gradient(135deg, #06b6d4, #2563eb);
+    color: white;
+    border: none;
+    padding: 9px 15px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.88rem;
+  }
+
+  .btn-action:hover { filter: brightness(1.1); }
+</style>
+</head>
+<body>
+<div class="hud-shell">
+  <header class="hud-header">
+    <div class="hud-title-group">
+      <h1>⚡ محاكاة الفرز السريري لفقدان البصر الحاد — Acute Vision Loss Clinical Triage HUD</h1>
+      <p>إطار تشخيصي من 7 خطوات للتقييم السريع وتحديد الموضع التشريحي — Rapid Assessment &amp; Localization Framework</p>
+    </div>
+    <div class="alert-badge">
+      <span class="pulse-dot"></span>
+      <span>ALERT LEVEL: MEDICAL EMERGENCY — استشارة عينية فورية لمنع العمى الدائم</span>
+    </div>
+  </header>
+
+  <nav class="nav-tabs" aria-label="أقسام المحاكاة">
+    <button class="nav-btn active" data-tab="triage">1. الإنذار والفرز الأولي (Triage)</button>
+    <button class="nav-btn" data-tab="protocol">2. البروتوكول السباعي واختبار RAPD</button>
+    <button class="nav-btn" data-tab="radar">3. رادار الأمراض وقاع العين (Fundus)</button>
+    <button class="nav-btn" data-tab="cases">4. مختبر الحالات السريرية (5 حالات)</button>
+  </nav>
+
+  <main class="hud-body">
+    <!-- TAB 1: TRIAGE -->
+    <section id="tab-triage" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>مؤشرات الفرز الزمنية والمجالية (Triage Metrics)</h2>
+          <div class="metric-row">
+            <div class="metric-box">
+              <div class="metric-label">ALERT LEVEL — مستوى الإنذار</div>
+              <div class="metric-val">حالة إسعافية طبية (Medical Emergency): تتطلب استشارة طبيب عيون فورية (Immediate Ophthalmological Consultation) لتجنب فقدان البصر الدائم.</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">TIMING VECTOR — المتجه الزمني للحدوث</div>
+              <div class="metric-val">يمكن أن يحدث خلال ثوانٍ (Seconds)، أو دقائق (Minutes)، أو على مدى بضعة أيام (Over a Few Days).</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">DURATION METRICS — مقاييس الاستمرارية</div>
+              <div class="metric-val">عابر (Transient &lt; 24 hours) مقابل مستمر (Persistent &gt; 24 hours).</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">FIELD IMPACT — تأثير الساحة البصرية</div>
+              <div class="metric-val">فقدان كامل (Complete Loss) مقابل عيب جزئي في الساحة البصرية (Partial Visual Field Defect مثل فقدان الرؤية المركزية Central Vision Loss).</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>تجاوز الطوارئ واستبعاد التهديدات البنيوية والكيميائية (CRISIS OVERRIDE)</h2>
+          <div class="crisis-box">
+            <div class="crisis-title">⚠️ أولوية قصوى: استبعاد الإصابات الكيميائية والرضية قبل أي تأخير</div>
+            <div class="protocol-item">
+              <strong>إصابة العين الكيميائية — Chemical Injury Protocol</strong>
+              <div>• <b>المحفز (Trigger):</b> قصة تعرض لمادة كيميائية.</div>
+              <div>• <b>البروتوكول:</b> إرواء فوري وغزير بالماء/المحلول (Immediate, Copious Irrigation).</div>
+              <div>• <b>المعيار النهائي (Endpoint/Metric):</b> الاستمرار حتى تعادل درجة الحموضة (Until pH is Neutralized).</div>
+            </div>
+            <div class="protocol-item">
+              <strong>إصابة العين الرضية — Traumatic Eye Injury Protocol</strong>
+              <div>• <b>المحفز (Trigger):</b> صدمة فيزيائية أو رضح (Physical Impact/Trauma).</div>
+              <div>• <b>البروتوكول:</b> تقييم عيني إسعافي عاجل (Urgent Ophthalmology Assessment).</div>
+              <div>• <b>توجيه التصوير (Imaging Directive):</b> تصوير مقطعي محوسب للحجاج مع أو بدون الدماغ (CT of the Orbits +/- Head).</div>
+              <div>• <b>الاستبعادات الحرجة (Critical Rule-Outs):</b> إصابة العظام (Bony Involvement)، الإصابات البنيوية المرافقة، والورم الدموي خلف المقلة (Retrobulbar Hematoma).</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
+        <h2>المسار التشخيصي حسب وجود الألم والموضع (Pain vs. Painless &amp; Localization)</h2>
+        <p style="color:var(--muted); font-size:0.92rem;">
+          <b>مفتاح سريري (Key Insight):</b> هل يوجد ألم؟ وجود الألم يوجّه فوراً نحو العصب البصري (Optic Nerve) أو ضغط الحجرة الأمامية (Anterior Chamber Pressure)، بينما غالباً ما تظهر طوارئ الشبكية بدون ألم.
+        </p>
+        <div class="triage-selector">
+          <button class="pill-btn active" data-triage="painful">مؤلم — Painful</button>
+          <button class="pill-btn" data-triage="painless">غير مؤلم — Painless</button>
+          <button class="pill-btn" data-triage="neuro">جهازي / عصبي — Systemic / Neurological</button>
+        </div>
+        <div id="triage-box" class="triage-result"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 7-STEP PROTOCOL & RAPD -->
+    <section id="tab-protocol" class="tab-panel">
+      <div class="steps-layout">
+        <div class="step-list" id="step-buttons"></div>
+        <div class="card" id="step-detail-card"></div>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
+        <h2>محاكي فحص التأرجح الضوئي (RAPD — Relative Afferent Pupil Defect Simulator)</h2>
+        <p style="color:var(--muted); font-size:0.9rem;">
+          يمثل <b>RAPD الإيجابي</b> العلامة السريرية المميزة لاعتلال العصب البصري (Optic Nerve Disease)، حيث تكون الإشارة الواردة (Afferent Signal) أضعف من الاستجابة التوافقية من العين السليمة.
+        </p>
+        <div class="triage-selector" style="margin-bottom:4px;">
+          <button class="btn-action" id="btn-shine-left">1. تسليط الضوء على العين اليسرى (السليمة)</button>
+          <button class="btn-action" id="btn-swing-right">2. أرجحة الضوء إلى العين اليمنى (المصابة بـ RAPD)</button>
+          <button class="pill-btn" id="btn-reset-rapd">إطفاء الضوء (Baseline)</button>
+        </div>
+        <div class="rapd-stage">
+          <div class="eye-unit">
+            <div class="eye-label">العين اليمنى (Right Eye — RAPD)</div>
+            <div class="pupil-ring" id="ring-right">
+              <div class="pupil-black" id="pupil-right"></div>
+            </div>
+            <div id="status-right" style="font-size:0.86rem; color:var(--muted);">حالة الراحة (Baseline)</div>
+          </div>
+          <div class="eye-unit">
+            <div class="eye-label">العين اليسرى (Left Eye — Healthy)</div>
+            <div class="pupil-ring" id="ring-left">
+              <div class="pupil-black" id="pupil-left"></div>
+            </div>
+            <div id="status-left" style="font-size:0.86rem; color:var(--muted);">حالة الراحة (Baseline)</div>
+          </div>
+        </div>
+        <div id="rapd-explanation" class="triage-result" style="margin-top:14px;">
+          <b>حالة الأساس (Baseline):</b> لا يوجد ضوء مسلط؛ الحدقتان في وضع الراحة.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PATHOLOGY RADAR & SYNTHESIS -->
+    <section id="tab-radar" class="tab-panel">
+      <div class="grid-3">
+        <div class="card">
+          <span class="tag tag-red">مؤلم + عين حمراء + حدقة ثابتة</span>
+          <h3>زرق الزاوية المغلقة الحاد — Acute Angle-Closure Glaucoma</h3>
+          <p style="font-size:0.9rem;">• <b>الصلبة (Sclera):</b> احمرار عيني واحتقان ملتحمي شديد (Severe Conjunctival Injection).</p>
+          <p style="font-size:0.9rem;">• <b>القرنية (Cornea):</b> وذمة قرنية (Corneal Edema) بمظهر غائم/ضبابي يقلل حدة البصر.</p>
+          <p style="font-size:0.9rem;">• <b>الحدقة (Pupil):</b> متوسعة متوسطة وغير مستجيبة (Mid-Dilated Fixed Pupil) بسبب نقص تروية القزحية وارتفاع الضغط. يتطلب خفضاً فورياً لضغط العين (IOP).</p>
+        </div>
+
+        <div class="card">
+          <span class="tag tag-cyan">غير مؤلم + انسداد شرياني</span>
+          <h3>انسداد الشريان الشبكي المركزي — CRAO</h3>
+          <p style="font-size:0.9rem;">• <b>البصمة البصرية (Visual Fingerprint):</b> ابيضاض شبكي عام (Generalized Retinal Whitening) نتيجة نقص التروية (Ischemia).</p>
+          <p style="font-size:0.9rem;">• <b>العلامة المفتاحية (Key Marker):</b> بقعة الكرز الحمراء في البقعة الصفراء (Cherry-Red Spot in the Macula) لأن تروية المشيمية تظهر عبر الشبكية الرقيقة ناقصة التروية.</p>
+        </div>
+
+        <div class="card">
+          <span class="tag tag-amber">غير مؤلم + انسداد وريدي</span>
+          <h3>انسداد الوريد الشبكي المركزي — CRVO</h3>
+          <p style="font-size:0.9rem;">• <b>البصمة البصرية:</b> احتقان وتعرج الأوردة الشبكية (Engorgement &amp; Tortuosity of Retinal Veins).</p>
+          <p style="font-size:0.9rem;">• <b>العلامة المفتاحية:</b> مظهر الدم والرعد (Blood and Thunder Appearance) مع نزوف شبكية متعددة ومنتشرة.</p>
+        </div>
+
+        <div class="card">
+          <span class="tag tag-purple">تشوه بنيوي للشبكية</span>
+          <h3>انفصال الشبكية — Retinal Detachment</h3>
+          <p style="font-size:0.9rem;">يسبب فقداناً بصرياً عميقاً يشبه الستارة (Curtain-Like Visual Loss)، ويُعد بالغ الخطورة إذا شمل البقعة الصفراء (Macula Involved).</p>
+        </div>
+
+        <div class="card" style="grid-column: span 2;">
+          <span class="tag tag-cyan">تشوه عصبي — Nerve Distortion</span>
+          <h3>اعتلال العصب البصري — Optic Neuropathy</h3>
+          <p style="font-size:0.9rem;">تقييم رأس العصب البصري (Optic Nerve Head) للتحقق من وجود تورم (Swelling)، أو شحوب (Pallor)، أو مظهر طبيعي، والتمييز بين التهاب العصب البصري المزيل للميالين (Demyelinating Optic Neuritis - Idiopathic)، أو الاعتلال الإقفاري (Ischemic Optic Neuropathy)، أو العمليات الالتهابية/الورمية.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
+        <h2>مخطط الربط النهائي: العرض ← الموجودات ← التشخيص (Synthesis Mapping)</h2>
+        <div style="overflow-x:auto; margin-top:10px;">
+          <table class="flow-table">
+            <thead>
+              <tr>
+                <th>العرض والموجودات السريرية (Symptom / Finding)</th>
+                <th>التشخيص المرجح والإجراء الفوري (Diagnosis &amp; Action)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>عين حمراء + ألم شديد + حدقة ثابتة (Red Eye + Severe Pain + Fixed Pupil)</td>
+                <td><b>Acute Angle-Closure Glaucoma</b> — خفض فوري لضغط العين (Immediate IOP Reduction)</td>
+              </tr>
+              <tr>
+                <td>غير مؤلم + RAPD إيجابي + فقدان رؤية الألوان (Painless + Positive RAPD + Color Vision Loss)</td>
+                <td><b>Optic Neuropathy / Neuritis</b> — تقييم القرص البصري للتورم أو الشحوب (Assess Disc for Swelling/Pallor)</td>
+              </tr>
+              <tr>
+                <td>غير مؤلم + بقعة الكرز الحمراء + ابيضاض شبكي (Painless + Cherry-Red Spot + Whitening)</td>
+                <td><b>Central Retinal Artery Occlusion (CRAO)</b></td>
+              </tr>
+              <tr>
+                <td>غير مؤلم + نزوف منتشرة (Painless + Widespread Hemorrhages)</td>
+                <td><b>Central Retinal Vein Occlusion (CRVO)</b></td>
+              </tr>
+              <tr>
+                <td>غير مؤلم + ارتفاع غير طبيعي في الشبكية (Painless + Abnormal Retinal Elevation)</td>
+                <td><b>Retinal Detachment</b> — تقييم شمول البقعة الصفراء (Assess Macular Involvement)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CLINICAL CASES -->
+    <section id="tab-cases" class="tab-panel">
+      <div class="card">
+        <h2>مختبر الحالات السريرية التفاعلي (Clinical Case Lab)</h2>
+        <p style="color:var(--muted); font-size:0.9rem;">اختر حالة لاختبار الربط السريع بين الأعراض والفحص والتشخيص:</p>
+        <div class="triage-selector" id="case-buttons"></div>
+        <div id="case-display" class="triage-result"></div>
+      </div>
+    </section>
+
+    <div class="disclaimer">
+      <b>تنويه تعليمي:</b> هذه المحاكاة مبنية على ملخص <i>Acute Vision Loss: The Clinical Triage HUD</i> لأغراض الدراسة والمراجعة التعليمية فقط، ولا تغني عن التقييم السريري المباشر أو استشارة طبيب العيون المختص.
+    </div>
+  </main>
+</div>
+
+<script>
+  // Tab switching
+  const navBtns = document.querySelectorAll('.nav-btn');
+  const panels = document.querySelectorAll('.tab-panel');
+  navBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      navBtns.forEach(b => b.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Triage Pain/Painless/Neuro
+  const triageData = {
+    painful: {
+      title: 'المسار المؤلم (Painful Acute Vision Loss)',
+      items: [
+        '<b>Optic Neuritis:</b> التهاب العصب البصري (غالباً يترافق مع ألم يزداد بحركة العين وخلل في رؤية الألوان و RAPD).',
+        '<b>Acute Angle-Closure Glaucoma:</b> زرق الزاوية المغلقة الحاد (ألم شديد متصاعد، احمرار عيني، وذمة قرنية، وحدقة متوسعة ثابتة مع ارتفاع IOP).'
+      ]
+    },
+    painless: {
+      title: 'المسار غير المؤلم (Painless Acute Vision Loss)',
+      items: [
+        '<b>Media Opacities:</b> عتامات الأوساط البصرية مثل الساد (Cataract)، النزف الزجاجي (Vitreous Hemorrhage)، أو وذمة القرنية (Corneal Edema).',
+        '<b>Retinal Causes:</b> أسباب شبكية مثل الانسداد الوعائي (Vascular Occlusion: CRAO / CRVO) أو انفصال الشبكية (Retinal Detachment).',
+        '<b>Optic Nerve:</b> الاعتلال العصبي البصري الإقفاري (Ischemic Optic Neuropathy).'
+      ]
+    },
+    neuro: {
+      title: 'المسار الجهازي / العصبي (Systemic / Neurological)',
+      items: [
+        '<b>Stroke:</b> السكتة الدماغية وتقييم المسارات البصرية المركزية والخطر الوعائي.',
+        '<b>Functional Visual Loss:</b> فقدان البصر الوظيفي بعد استبعاد الأسباب العضوية والبنيوية والعصبية الطارئة.'
+      ]
+    }
+  };
+
+  const triageBox = document.getElementById('triage-box');
+  function renderTriage(key) {
+    const d = triageData[key];
+    triageBox.innerHTML = `<h3 style="color:var(--cyan); margin-bottom:8px;">${d.title}</h3>` +
+      d.items.map(i => `<p style="margin-bottom:6px; font-size:0.92rem;">• ${i}</p>`).join('');
+  }
+  renderTriage('painful');
+
+  document.querySelectorAll('[data-triage]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-triage]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderTriage(btn.dataset.triage);
+    });
+  });
+
+  // 7-Step Protocol
+  const steps = [
+    { n: 1, title: 'Detailed History — القصة المرضية التفصيلية', body: 'تقييم العمر وعوامل الخطر الوعائية (Diabetes, Hypertension)، السرطان، واضطرابات المناعة الذاتية (Autoimmune Disorders). تحديد التوقيت والمدة (Timing/Duration) وهل الإصابة أحادية الجانب (Monocular) أم ثنائية الجانب (Binocular).' },
+    { n: 2, title: 'Visual Acuity (VA) — حدة البصر', body: 'تحديد المقياس البصري الأساسي (Establish the Baseline Visual Metric) لكل عين على حدة.' },
+    { n: 3, title: 'Pupils — فحص الحدقات و RAPD', body: 'تقييم حاسم لتحري عيب الحدقة الوارد النسبي (Relative Afferent Pupil Defect - RAPD) عبر اختبار التأرجح الضوئي.' },
+    { n: 4, title: 'Color Vision Testing — فحص رؤية الألوان', body: 'مؤشر أساسي لتقييم وظيفة العصب البصري (Primary Indicator for Assessing Optic Nerve Function).' },
+    { n: 5, title: 'Confrontational Visual Fields — الساحة البصرية بالمواجهة', body: 'تحري أنماط فقدان الساحة البصرية التي تشير إلى التموضع التشريحي المحدد (Specific Anatomical Localization).' },
+    { n: 6, title: 'Intraocular Pressure (IOP) — ضغط العين', body: 'قياس جوهري لاستبعاد زرق الزاوية المغلقة الحاد (Essential Metric for Ruling Out Acute Angle-Closure Glaucoma).' },
+    { n: 7, title: 'Neurologic & Slit Lamp Exam — الفحص العصبي والمصباح الشقي', body: 'تحري شلل الأعصاب القحفية أو ضعف العضلات (Cranial Nerve Palsy/Muscle Weakness)، وتوسيع الحدقات لتقييم الشبكية، عتامات الأوساط، وتورم أو شحوب القرص البصري.' }
+  ];
+
+  const stepButtonsEl = document.getElementById('step-buttons');
+  const stepDetailEl = document.getElementById('step-detail-card');
+
+  function renderStep(idx) {
+    document.querySelectorAll('.step-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+    const s = steps[idx];
+    stepDetailEl.innerHTML = `
+      <span class="tag tag-cyan">الخطوة ${s.n} من 7</span>
+      <h2 style="margin-top:8px;">${s.title}</h2>
+      <p style="font-size:0.96rem; margin-top:8px;">${s.body}</p>
+    `;
+  }
+
+  steps.forEach((s, idx) => {
+    const b = document.createElement('button');
+    b.className = 'step-btn' + (idx === 0 ? ' active' : '');
+    b.innerHTML = `<span class="step-num">${s.n}</span><span>${s.title}</span>`;
+    b.addEventListener('click', () => renderStep(idx));
+    stepButtonsEl.appendChild(b);
+  });
+  renderStep(0);
+
+  // RAPD Simulator
+  const pRight = document.getElementById('pupil-right');
+  const pLeft = document.getElementById('pupil-left');
+  const rRight = document.getElementById('ring-right');
+  const rLeft = document.getElementById('ring-left');
+  const sRight = document.getElementById('status-right');
+  const sLeft = document.getElementById('status-left');
+  const rapdExp = document.getElementById('rapd-explanation');
+
+  function clearRapd() {
+    [pRight, pLeft].forEach(p => p.classList.remove('constricted', 'dilated'));
+    [rRight, rLeft].forEach(r => r.classList.remove('torch-glow'));
+  }
+
+  document.getElementById('btn-reset-rapd').addEventListener('click', () => {
+    clearRapd();
+    sRight.textContent = 'حالة الراحة (Baseline)';
+    sLeft.textContent = 'حالة الراحة (Baseline)';
+    rapdExp.innerHTML = '<b>Baseline (No Light):</b> الحدقتان في وضع الراحة.';
+  });
+
+  document.getElementById('btn-shine-left').addEventListener('click', () => {
+    clearRapd();
+    rLeft.classList.add('torch-glow');
+    pLeft.classList.add('constricted');
+    pRight.classList.add('constricted');
+    sLeft.textContent = 'تقبض مباشر (Direct Constriction)';
+    sRight.textContent = 'تقبض توافقي (Consensual Constriction)';
+    rapdExp.innerHTML = '<b>Healthy Response:</b> عند تسليط الضوء على العين اليسرى السليمة تتقبض الحدقتان معاً بشكل متساوٍ.';
+  });
+
+  document.getElementById('btn-swing-right').addEventListener('click', () => {
+    clearRapd();
+    rRight.classList.add('torch-glow');
+    pRight.classList.add('dilated');
+    pLeft.classList.add('dilated');
+    sRight.textContent = 'توسع مرضي عند أرجحة الضوء (Paradoxical Dilation)';
+    sLeft.textContent = 'توسع استجابةً لضعف الإشارة الواردة';
+    rapdExp.innerHTML = '<b>Pathological Response (RAPD of Right Eye):</b> عند أرجحة الضوء إلى العين اليمنى المصابة تتوسع الحدقتان بدلاً من التقبض؛ لأن الإشارة الواردة (Afferent) من العين المصابة أضعف من استجابة العين السليمة السابقة.';
+  });
+
+  // Cases
+  const cases = [
+    {
+      label: 'حالة 1: عين حمراء + ألم شديد',
+      scenario: 'مريضة تشكو من ألم عيني حاد متصاعد، احمرار ملتحمي شديد، ضبابية في القرنية، وحدقة متوسعة متوسطة لا تستجيب للضوء.',
+      diagnosis: 'Acute Angle-Closure Glaucoma — قياس ضغط العين (IOP) فوراً وخفضه إسعافياً مع استشارة عينية عاجلة.'
+    },
+    {
+      label: 'حالة 2: فقدان بصر غير مؤلم + Cherry-Red Spot',
+      scenario: 'فقدان بصر مفاجئ وغير مؤلم في عين واحدة مع ابيضاض شبكي عام وبقعة حمراء كرزية في البقعة الصفراء.',
+      diagnosis: 'Central Retinal Artery Occlusion (CRAO) — حالة إسعافية تتطلب تقييماً عينياً فورياً واستقصاءً وعائياً.'
+    },
+    {
+      label: 'حالة 3: Blood and Thunder',
+      scenario: 'فقدان بصر غير مؤلم مع احتقان وتعرج الأوردة الشبكية ونزوف متعددة ومنتشرة في قاع العين.',
+      diagnosis: 'Central Retinal Vein Occlusion (CRVO) — متابعة عينية عاجلة وتقييم عوامل الخطورة الوعائية.'
+    },
+    {
+      label: 'حالة 4: فقدان بصر يشبه الستارة',
+      scenario: 'مريض يلاحظ ظلاً أو ستارة تغطي جزءاً من الساحة البصرية مع ارتفاع غير طبيعي في الشبكية يهدد البقعة الصفراء.',
+      diagnosis: 'Retinal Detachment — تقييم شمول البقعة الصفراء (Macular Involvement) وتدخل عيني عاجل.'
+    },
+    {
+      label: 'حالة 5: RAPD إيجابي + خلل ألوان',
+      scenario: 'فقدان بصر مع اضطراب واضح في رؤية الألوان ووجود RAPD إيجابي وتقييم للقرص البصري لتحديد التورم أو الشحوب.',
+      diagnosis: 'Optic Neuropathy / Neuritis — فحص العصب البصري والقرص البصري وتحديد السبب (التهابي مزيل للميالين، إقفاري، أو ورمي).'
+    }
+  ];
+
+  const caseBtnsEl = document.getElementById('case-buttons');
+  const caseDispEl = document.getElementById('case-display');
+
+  function renderCase(i) {
+    document.querySelectorAll('[data-case]').forEach((b, idx) => b.classList.toggle('active', idx === i));
+    const c = cases[i];
+    caseDispEl.innerHTML = `
+      <h3 style="color:var(--cyan); margin-bottom:6px;">${c.label}</h3>
+      <p style="margin-bottom:8px;"><b>المعطيات:</b> ${c.scenario}</p>
+      <p style="color:#6ee7b7;"><b>الاستنتاج التشخيصي:</b> ${c.diagnosis}</p>
+    `;
+  }
+
+  cases.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.className = 'pill-btn' + (i === 0 ? ' active' : '');
+    b.dataset.case = i;
+    b.textContent = c.label;
+    b.addEventListener('click', () => renderCase(i));
+    caseBtnsEl.appendChild(b);
+  });
+  renderCase(0);
+</script>
+</body>
+</html>
