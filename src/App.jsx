@@ -338,6 +338,10 @@ function renderCourseActivity(subject, activity, grid) {
     >
       مجموعة العدسات التجريبية المصوّرة (PDF)
     </a>
+  ) : activity === 'المحاكاة العملية' && subject === 'الصحة العينية 2' ? (
+    <LearningFrame title="محاكاة فقدان البصر التدريجي" file="gradual_visual_loss_simulation.html" />
+  ) : activity === 'المحاكاة العملية' && subject === 'تشريح العين' ? (
+    <LearningFrame title="استوديو تشريح العين ثلاثي الأبعاد" file="eye_anatomy_3d_studio.html" />
   ) : activity === 'المحاكاة العملية' && subject === 'البدائل العينية 1' ? (
     <LearningFrame title="مختبر باغوليني البصري 3D" file="Bagolini_Stage4_Optical_3D_Lab.html" />
   ) : activity === 'المحاكاة العملية' && /^الأجهزة البصرية(?:\s+\d+)?$/.test(subject) ? (
