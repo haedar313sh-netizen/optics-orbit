@@ -1,6 +1,110 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { DesktopNotice } from './OrbitLanding.jsx'
 import { OrbitV2Home, OrbitV2Shell } from './OrbitV2.jsx'
+
+const englishLabels = new Map([
+  ["تشريح الرأس والرقبة","Head and Neck Anatomy"],
+  ["مبادئ الكيمياء","Principles of Chemistry"],
+  ["الفيزياء الطبية والبصرية","Medical and Optical Physics"],
+  ["الأحياء","Biology"],
+  ["مبادئ الحاسوب","Computer Fundamentals"],
+  ["حقوق الإنسان والديمقراطية","Human Rights and Democracy"],
+  ["اللغة الإنجليزية","English Language"],
+  ["تشريح العين","Eye Anatomy"],
+  ["الكيمياء الحياتية","Biochemistry"],
+  ["اللغة العربية","Arabic Language"],
+  ["فسلجة العين والرؤيا","Physiology of the Eye and Vision"],
+  ["الأجهزة البصرية","Optical Instruments"],
+  ["الصحة العينية","Ocular Health"],
+  ["أخطاء الانكسار","Refractive Errors"],
+  ["التطبيقات الإحصائية","Applied Statistics"],
+  ["المصطلحات الطبية","Medical Terminology"],
+  ["جرائم نظام البعث في العراق","Crimes of the Baath Regime in Iraq"],
+  ["أدوية","Pharmacology"],
+  ["الليزر في طب العيون","Lasers in Ophthalmology"],
+  ["مشاكل العين في الاضطرابات الجهازية","Ocular Manifestations of Systemic Disorders"],
+  ["النظارات الطبية","Prescriptive Eyewear"],
+  ["الحول","Strabismus"],
+  ["علاج أمراض العين بالليزر","Laser Treatment of Eye Diseases"],
+  ["تطبيقات الحاسبة","Computer Applications"],
+  ["طرق بحث","Research Methods"],
+  ["أمراض العين","Eye Diseases"],
+  ["الورشة","Workshop"],
+  ["النظارات والعدسات اللاصقة","Eyeglasses and Contact Lenses"],
+  ["البدائل العينية","Ocular Prosthetics"],
+  ["أشعة وسونار العين","Ocular Radiology and Ultrasound"],
+  ["طب عيون الأطفال","Pediatric Ophthalmology"],
+  ["أخلاقيات المهنة","Professional Ethics"],
+  ["مشروع التخرج","Graduation Project"],
+  ["المرحلة الأولى","Stage 1"],
+  ["المرحلة الثانية","Stage 2"],
+  ["المرحلة الثالثة","Stage 3"],
+  ["المرحلة الرابعة","Stage 4"],
+  ["الفصل الأول","Semester 1"],
+  ["الفصل الثاني","Semester 2"],
+  ["المحاضرات النظرية","Lectures"],
+  ["المحاكاة العملية","Practical Simulations"],
+  ["الفيديوهات التعليمية","Educational Videos"],
+  ["صور المجموعة","Set Photos"],
+  ["المحاضرة","Lecture"],
+  ["محتوى متاح","Content available"],
+  ["سيضاف لاحقاً","Coming soon"],
+  ["اختر المرحلة الدراسية","Choose a stage"],
+  ["اختر الفصل الدراسي","Choose a semester"],
+  ["الفصل الأول والثاني","Semesters 1 and 2"],
+  ["سيضاف المنهاج لاحقاً","Curriculum coming soon"],
+  ["المواد الدراسية","Courses"],
+  ["فتح المادة","Open course"],
+  ["سيتم إضافة منهاج هذا القسم لاحقاً.","The curriculum for this department will be added later."],
+  ["سيضاف المحتوى التعليمي الخاص بهذه المادة لاحقاً.","Learning materials for this course will be added later."],
+  ["المسار الدراسي","Academic path"],
+  ["البحث في مقررات تقنيات البصريات","Search Optics Techniques courses"],
+  ["ابحث عن مقرر","Search for a course"],
+  ["عدد النتائج: ","Results: "],
+  ["لا توجد مقررات مطابقة.","No matching courses."],
+  [" مواد دراسية"," courses"],
+  ["العودة →","← Back"],
+  ["حقيبة العدسات التجريبية","Trial Lens Case"],
+  ["الإطار التجريبي","Trial Frame"],
+  ["العدسات الكروية","Spherical Lenses"],
+  ["العدسة الأسطوانية","Cylindrical Lens"],
+  ["العدسة المنشورية","Prism Lens"],
+  ["أسطوانة جاكسون المتصالبة (JCC)","Jackson Cross Cylinder (JCC)"],
+  ["قضيب مادوكس","Maddox Rod"],
+  ["أدوات حجب الرؤية","Occluders"],
+  ["خطوات قياس الانكسار الذاتي","Subjective Refraction Workflow"],
+  ["صور مجموعة العدسات التجريبية","Trial Lens Set Photos"],
+  ["مجموعة العدسات التجريبية. تُستخدم لاختيار قوة العدسة أثناء فحص النظر.","Trial lens set used to select lens power during an eye examination."],
+  ["نظارات باغوليني المخطّطة (فيديو صامت)","Bagolini Striated Glasses (silent video)"],
+  ["الفيديو التعليمي لنظارات باغوليني المخطّطة","Bagolini Striated Glasses educational video"],
+  ["مجموعة العدسات التجريبية المصوّرة (PDF)","Illustrated Trial Lens Set (PDF)"],
+  ["فقدان البصر التدريجي (PDF)","Gradual Visual Loss (PDF)"],
+  ["الفرز السريري لفقدان البصر الحاد (PDF)","Acute Vision Loss Triage (PDF)"],
+  ["الصحة العينية — العملي 2 (PowerPoint)","Ocular Health — Practical 2 (PowerPoint)"],
+  ["محاكاة فقدان البصر التدريجي","Gradual Visual Loss Simulation"],
+  ["محاكاة الفرز السريري لفقدان البصر الحاد","Acute Vision Loss Triage Simulation"],
+  ["الأطلس التفاعلي لفقدان البصر الحاد","Interactive Acute Vision Loss Atlas"],
+  ["مختبر تشريح الرأس","Head Anatomy Lab"],
+  ["استوديو تشريح العين ثلاثي الأبعاد","3D Eye Anatomy Studio"],
+  ["مختبر تشريح العين","Eye Anatomy Lab"],
+  ["مختبر تشريح العين — النسخة الجديدة","Eye Anatomy Lab — New Edition"],
+  ["مختبر باغوليني البصري 3D","3D Bagolini Optical Lab"],
+  ["محاكاة المصباح الشقي","Slit Lamp Simulation"],
+  ["محاكاة باغوليني التفاعلية","Interactive Bagolini Simulation"],
+  ["محاكاة السينوبتوفور التفاعلية","Interactive Synoptophore Simulation"],
+  ["محاكاة السينوبتوفور — النسخة الثانية (3D)","Synoptophore Simulation — Second Edition (3D)"],
+  ["محاكاة جهاز السينوبتوفور","Synoptophore Simulation"],
+  ["محاكاة مقياس ضغط العين","Tonometer Simulation"],
+  ["محاكاة نظارات باغوليني","Bagolini Glasses Simulation"],
+  ["محاكاة نظارات باغوليني 3D","3D Bagolini Glasses Simulation"],
+])
+
+function englishLabel(label) {
+  const numbered = typeof label === 'string' && label.match(/^(.*) (\d+)$/)
+  return englishLabels.get(label) ?? (numbered && englishLabels.has(numbered[1])
+    ? englishLabels.get(numbered[1]) + ' ' + numbered[2]
+    : label)
+}
 
 const departments = [
   { name: 'تقنيات البصريات', en: 'Optics Techniques', icon: '👁️', color: '#38bdf8' },
@@ -165,18 +269,18 @@ function normalizeCourseName(value) {
     .toLowerCase()
 }
 
-function CourseSearch({card, grid}) {
+function CourseSearch({card, grid, t}) {
   const [query, setQuery] = useState('')
   const search = normalizeCourseName(query)
   const terms = search.split(' ')
   const results = search ? opticsCourses.filter(({subject}) => {
-    const title = normalizeCourseName(subject)
-    return terms.every(term => title.includes(term))
+    const titles = [subject, englishLabel(subject)].map(normalizeCourseName)
+    return titles.some(title => terms.every(term => title.includes(term)))
   }) : []
 
   return (
-    <div role="search" aria-label="البحث في مقررات تقنيات البصريات" style={{marginBottom: '24px'}}>
-      <label htmlFor="course-search" style={{display: 'block', marginBottom: '8px'}}>ابحث عن مقرر</label>
+    <div role="search" aria-label={t('البحث في مقررات تقنيات البصريات')} style={{marginBottom: '24px'}}>
+      <label htmlFor="course-search" style={{display: 'block', marginBottom: '8px'}}>{t('ابحث عن مقرر')}</label>
       <input
         id="course-search"
         type="search"
@@ -184,7 +288,7 @@ function CourseSearch({card, grid}) {
         onChange={event => setQuery(event.target.value)}
         style={{...card, padding: '12px', cursor: 'text', maxWidth: '480px'}}
       />
-      <p role="status">{search && (results.length ? 'عدد النتائج: ' + results.length : 'لا توجد مقررات مطابقة.')}</p>
+      <p role="status">{search && (results.length ? t('عدد النتائج: ') + results.length : t('لا توجد مقررات مطابقة.'))}</p>
       {results.length > 0 && (
         <div style={grid}>
           {results.map(({subject, stageIndex, semesterIndex}) => (
@@ -194,8 +298,8 @@ function CourseSearch({card, grid}) {
               onClick={() => navigate([0, stageIndex, semesterIndex, subject])}
             >
               <OrbitIcon path={sectionIcons.subject} size={28} />
-                <strong>{subject}</strong>
-              <div>{stages[stageIndex]} · {semesters[semesterIndex]}</div>
+                <strong>{t(subject)}</strong>
+              <div>{t(stages[stageIndex])} · {t(semesters[semesterIndex])}</div>
             </button>
           ))}
         </div>
@@ -234,14 +338,6 @@ const sectionIcons = {
   subject: 'M16 9c-4-4-9-4-13-3v19c4-1 9-1 13 3 4-4 9-4 13-3V6c-4-1-9-1-13 3Z M16 9v19',
   home: 'M4 15 16 4l12 11 M7 13v15h7v-8h4v8h7V13',
 }
-const orbitPanel = {
-  background: 'linear-gradient(150deg, #0c2d42, #041527 72%)',
-  border: '1px solid #20dce9',
-  boxShadow: 'inset 0 0 12px #2be7f326',
-  borderRadius: '16px',
-  color: '#f8fafc',
-}
-
 function OrbitIcon({ path, size = 44 }) {
   return (
     <svg aria-hidden="true" width={size} height={size} viewBox="0 0 32 32" fill="none"
@@ -259,7 +355,7 @@ const activityIcons = {
   gallery: 'M5 10h20v16H5z M9 7l17-3 3 16 M6 23l6-6 5 5 3-3 4 4 M20 14h.01',
 }
 
-function CourseActivityCards({ items, onOpen, panel = orbitPanel }) {
+function CourseActivityCards({ items, onOpen, panel, t }) {
   return (
     <div dir="rtl" style={{display: 'grid', gap: '12px',
       gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 145px), 1fr))'}}>
@@ -269,9 +365,9 @@ function CourseActivityCards({ items, onOpen, panel = orbitPanel }) {
             minHeight: '124px', padding: '12px 8px', borderRadius: '16px',
             ...panel, cursor: disabled ? 'default' : 'pointer', font: 'inherit'}}>
           <OrbitIcon path={activityIcons[icon]} />
-          <strong>{label}</strong>
+          <strong>{t(label)}</strong>
           <small style={{color: available ? 'var(--accent-teal, #8ff0cd)' : 'var(--text-secondary, #cbd5e1)'}}>
-            {available ? 'محتوى متاح' : 'سيضاف لاحقاً'}
+            {t(available ? 'محتوى متاح' : 'سيضاف لاحقاً')}
           </small>
         </button>
       ))}
@@ -279,22 +375,22 @@ function CourseActivityCards({ items, onOpen, panel = orbitPanel }) {
   )
 }
 
-function TrialLensCard() {
+function TrialLensCard({t}) {
   return (
     <div style={{position: 'relative', overflow: 'hidden', aspectRatio: '1536 / 562',
       marginBottom: '12px', background: '#041327', borderRadius: '16px'}}>
       <img src={import.meta.env.BASE_URL + 'trial-lens-card.png'}
-        alt="مجموعة العدسات التجريبية. تُستخدم لاختيار قوة العدسة أثناء فحص النظر."
+        alt={t('مجموعة العدسات التجريبية. تُستخدم لاختيار قوة العدسة أثناء فحص النظر.')}
         width="1536" height="1024"
         style={{position: 'absolute', top: '-22.78%', left: 0, display: 'block', width: '100%', height: 'auto'}} />
     </div>
   )
 }
 
-function renderCourseActivity(subject, activity, grid) {
+function renderCourseActivity(subject, activity, grid, t) {
   return activity === 'الفيديوهات التعليمية' && subject === 'النظارات الطبية 1' ? (
     <>
-      <h3>صور مجموعة العدسات التجريبية</h3>
+      <h3>{t("صور مجموعة العدسات التجريبية")}</h3>
       <div style={grid}>
         {trialLensImages.map(([file, title]) => (
           <figure key={file} style={{margin: 0}}>
@@ -302,25 +398,25 @@ function renderCourseActivity(subject, activity, grid) {
               href={import.meta.env.BASE_URL + 'trial-lens-images/' + file}
               target="_blank"
               rel="noopener"
-              aria-label={'فتح صورة ' + title + ' بالحجم الكامل'}
+              aria-label={t(title)}
             >
               <img
                 src={import.meta.env.BASE_URL + 'trial-lens-images/' + file}
-                alt={title}
+                alt={t(title)}
                 loading="lazy"
                 style={{display: 'block', width: '100%', borderRadius: '12px'}}
               />
             </a>
-            <figcaption style={{marginTop: '8px'}}>{title}</figcaption>
+            <figcaption style={{marginTop: '8px'}}>{t(title)}</figcaption>
           </figure>
         ))}
       </div>
     </>
   ) : activity === 'الفيديوهات التعليمية' && subject === 'الأجهزة البصرية 2' ? (
     <figure style={{margin: 0}}>
-      <figcaption style={{marginBottom: '12px'}}>نظارات باغوليني المخطّطة (فيديو صامت)</figcaption>
+      <figcaption style={{marginBottom: '12px'}}>{t("نظارات باغوليني المخطّطة (فيديو صامت)")}</figcaption>
       <video
-        aria-label="الفيديو التعليمي لنظارات باغوليني المخطّطة"
+        aria-label={t("الفيديو التعليمي لنظارات باغوليني المخطّطة")}
         controls
         playsInline
         preload="metadata"
@@ -335,9 +431,7 @@ function renderCourseActivity(subject, activity, grid) {
       target="_blank"
       rel="noopener"
       style={{color: '#67e8f9'}}
-    >
-      مجموعة العدسات التجريبية المصوّرة (PDF)
-    </a>
+    >{t("مجموعة العدسات التجريبية المصوّرة (PDF)")}</a>
   ) : activity === 'المحاضرات النظرية' && subject === 'الصحة العينية 2' ? (
     <ol style={{textAlign: 'start', maxWidth: '32rem', marginInline: 'auto'}}>
       {[
@@ -346,7 +440,7 @@ function renderCourseActivity(subject, activity, grid) {
         ['الصحة العينية — العملي 2 (PowerPoint)', 'pract 2 ey health (1).pptx'],
       ].map(([title, file]) => (
         <li key={file} style={{marginBlock: '10px'}}>
-          <a href={import.meta.env.BASE_URL + file} target="_blank" rel="noopener">{title}</a>
+          <a href={import.meta.env.BASE_URL + file} target="_blank" rel="noopener">{t(title)}</a>
         </li>
       ))}
     </ol>
@@ -358,30 +452,30 @@ function renderCourseActivity(subject, activity, grid) {
         ['الأطلس التفاعلي لفقدان البصر الحاد', 'acute_vision_loss_atlas_pro.html'],
       ].map(([title, file], index) => (
         <details key={file} name="ocular-health-simulations" open={index === 0}>
-          <summary style={{cursor: 'pointer', padding: '12px'}}>{title}</summary>
-          <LearningFrame title={title} file={file} />
+          <summary style={{cursor: 'pointer', padding: '12px'}}>{t(title)}</summary>
+          <LearningFrame title={t(title)} file={file} />
         </details>
       ))}
     </>
   ) : activity === 'المحاكاة العملية' && subject === 'تشريح الرأس والرقبة' ? (
-    <LearningFrame title="مختبر تشريح الرأس" file="head-anatomy-lab.html" />
+    <LearningFrame title={t("مختبر تشريح الرأس")} file="head-anatomy-lab.html" />
   ) : activity === 'المحاكاة العملية' && subject === 'تشريح العين' ? (
     <>
       <details name="eye-anatomy-simulations" open>
-        <summary style={{cursor: 'pointer', padding: '12px'}}>استوديو تشريح العين ثلاثي الأبعاد</summary>
-        <LearningFrame title="استوديو تشريح العين ثلاثي الأبعاد" file="eye_anatomy_3d_studio.html" />
+        <summary style={{cursor: 'pointer', padding: '12px'}}>{t("استوديو تشريح العين ثلاثي الأبعاد")}</summary>
+        <LearningFrame title={t("استوديو تشريح العين ثلاثي الأبعاد")} file="eye_anatomy_3d_studio.html" />
       </details>
       <details name="eye-anatomy-simulations">
-        <summary style={{cursor: 'pointer', padding: '12px'}}>مختبر تشريح العين</summary>
-        <LearningFrame title="مختبر تشريح العين" file="eye-lab.html" />
+        <summary style={{cursor: 'pointer', padding: '12px'}}>{t("مختبر تشريح العين")}</summary>
+        <LearningFrame title={t("مختبر تشريح العين")} file="eye-lab.html" />
       </details>
       <details name="eye-anatomy-simulations">
-        <summary style={{cursor: 'pointer', padding: '12px'}}>مختبر تشريح العين — النسخة الجديدة</summary>
-        <LearningFrame title="مختبر تشريح العين — النسخة الجديدة" file="eye-anatomy-lab-v2.html" />
+        <summary style={{cursor: 'pointer', padding: '12px'}}>{t("مختبر تشريح العين — النسخة الجديدة")}</summary>
+        <LearningFrame title={t("مختبر تشريح العين — النسخة الجديدة")} file="eye-anatomy-lab-v2.html" />
       </details>
     </>
   ) : activity === 'المحاكاة العملية' && subject === 'البدائل العينية 1' ? (
-    <LearningFrame title="مختبر باغوليني البصري 3D" file="Bagolini_Stage4_Optical_3D_Lab.html" />
+    <LearningFrame title={t("مختبر باغوليني البصري 3D")} file="Bagolini_Stage4_Optical_3D_Lab.html" />
   ) : activity === 'المحاكاة العملية' && /^الأجهزة البصرية(?:\s+\d+)?$/.test(subject) ? (
     ['الأجهزة البصرية 2', 'الأجهزة البصرية 3', 'الأجهزة البصرية 4'].includes(subject) ? (
       <>
@@ -404,31 +498,44 @@ function renderCourseActivity(subject, activity, grid) {
             : []),
         ].map(([title, file], index) => (
           <details key={file} name="optical-instruments-simulations" open={index === 0}>
-            <summary style={{cursor: 'pointer', padding: '12px'}}>{title}</summary>
-            <LearningFrame title={title} file={file} />
+            <summary style={{cursor: 'pointer', padding: '12px'}}>{t(title)}</summary>
+            <LearningFrame title={t(title)} file={file} />
           </details>
         ))}
       </>
     ) : (
-      <LearningFrame title="محاكاة المصباح الشقي" file="slit-lamp-simulation.html" />
+      <LearningFrame title={t("محاكاة المصباح الشقي")} file="slit-lamp-simulation.html" />
     )
   ) : null
 }
 
 export default function App() {
+  const [language, setLanguage] = useState(() => localStorage.getItem('orbit-language') === 'en' ? 'en' : 'ar')
+  const t = language === 'en' ? englishLabel : label => label
+
+  useEffect(() => {
+    document.documentElement.lang = language
+    document.documentElement.dir = language === 'en' ? 'ltr' : 'rtl'
+  }, [language])
+
+  function changeLanguage(next) {
+    localStorage.setItem('orbit-language', next)
+    setLanguage(next)
+  }
+
   const hash = useSyncExternalStore(subscribeToRoute, readRoute)
   const route = parseRoute(hash)
   const [department = null, stage = null, semester = null, subject = null, activity = null] = route
-  const routeLabels = [departments[department]?.name, stages[stage], semesters[semester], subject, activity]
+  const routeLabels = [language === 'en' ? departments[department]?.en : departments[department]?.name,
+    t(stages[stage]), t(semesters[semester]), t(subject), t(activity)]
 
-  const isOptics = department === 0
-  const panel = isOptics ? {
+  const panel = {
     background: 'var(--bg-secondary)',
     color: 'var(--text-primary)',
     border: '1px solid var(--border-color)',
     borderRadius: '20px',
     boxShadow: 'var(--card-shadow)',
-  } : orbitPanel
+  }
 
   const card = {
     ...panel,
@@ -449,25 +556,10 @@ export default function App() {
     navigate(route.slice(0, -1))
   }
 
-  function goHome() {
-    navigate([])
-  }
-
   const homeHref = routeLink([])
-  if (department === null) {
-    return (
-      <>
-        <DesktopNotice />
-        <OrbitV2Shell homeHref={homeHref}>
-          <OrbitV2Home departments={departments} onOpen={index => navigate([index])} />
-        </OrbitV2Shell>
-      </>
-    )
-  }
-
   const courseContent = (
-      <section className={isOptics ? 'v2-course-content' : undefined} style={{
-        maxWidth: isOptics ? '1120px' : '950px',
+      <section className="v2-course-content" style={{
+        maxWidth: '1120px',
         margin: 'auto',
         padding: '25px 20px'
       }}>
@@ -476,12 +568,12 @@ export default function App() {
           <button style={{
             ...card, width: 'auto', padding: '10px 25px'
           }} onClick={goBack}>
-            العودة →
+            {t('العودة →')}
           </button>
         )}
 
         {route.length > 0 && (
-          <nav aria-label="المسار الدراسي" style={{margin: '16px 0 24px'}}>
+          <nav aria-label={t('المسار الدراسي')} style={{margin: '16px 0 24px'}}>
             <ol style={{
               display: 'flex', flexWrap: 'wrap', justifyContent: 'center',
               alignItems: 'baseline', gap: '8px', listStyle: 'none', margin: 0, padding: 0,
@@ -504,15 +596,15 @@ export default function App() {
 
         {department !== null && stage === null && (
           <>
-            {department === 0 && <CourseSearch card={card} grid={grid} />}
-            <h2>اختر المرحلة الدراسية</h2>
+            {department === 0 && <CourseSearch card={card} grid={grid} t={t} />}
+            <h2>{t("اختر المرحلة الدراسية")}</h2>
             <div style={grid}>
               {stages.map((s, i) => (
                 <button key={i} style={card}
                   onClick={() => navigate([...route, i])}>
                   <OrbitIcon path={sectionIcons.stage} />
-                  <h2>{s}</h2>
-                  <p>الفصل الأول والثاني</p>
+                  <h2>{t(s)}</h2>
+                  <p>{t("الفصل الأول والثاني")}</p>
                 </button>
               ))}
             </div>
@@ -521,16 +613,16 @@ export default function App() {
 
         {stage !== null && semester === null && (
           <>
-            <h2>اختر الفصل الدراسي</h2>
+            <h2>{t("اختر الفصل الدراسي")}</h2>
             <div style={grid}>
               {semesters.map((s, i) => (
                 <button key={i} style={card}
                   onClick={() => navigate([...route, i])}>
                   <OrbitIcon path={sectionIcons.semester} />
-                  <h2>{s}</h2>
+                  <h2>{t(s)}</h2>
                   <p>{department === 0
-                    ? curriculum[stage][i].length + ' مواد دراسية'
-                    : 'سيضاف المنهاج لاحقاً'}</p>
+                    ? curriculum[stage][i].length + t(' مواد دراسية')
+                    : t('سيضاف المنهاج لاحقاً')}</p>
                 </button>
               ))}
             </div>
@@ -539,28 +631,28 @@ export default function App() {
 
         {semester !== null && subject === null && (
           <>
-            <h2>المواد الدراسية</h2>
+            <h2>{t("المواد الدراسية")}</h2>
             {department === 0 ? (
               <div style={grid}>
                 {curriculum[stage][semester].map((s, i) => (
                   <button key={i} style={card}
                     onClick={() => navigate([...route, s])}>
                     <OrbitIcon path={sectionIcons.subject} />
-                    <h3>{s}</h3>
-                    <p style={{color: isOptics ? 'var(--text-secondary)' : '#38bdf8'}}>فتح المادة</p>
+                    <h3>{t(s)}</h3>
+                    <p style={{color: 'var(--text-secondary)'}}>{t("فتح المادة")}</p>
                   </button>
                 ))}
               </div>
             ) : (
-              <p>سيتم إضافة منهاج هذا القسم لاحقاً.</p>
+              <p>{t("سيتم إضافة منهاج هذا القسم لاحقاً.")}</p>
             )}
           </>
         )}
 
         {subject !== null && activity === null && (
           <>
-            <h2>{subject}</h2>
-            {subject === 'النظارات الطبية 1' && <TrialLensCard />}
+            <h2>{t(subject)}</h2>
+            {subject === 'النظارات الطبية 1' && <TrialLensCard t={t} />}
             <CourseActivityCards
               items={[
                 ...(subject === 'النظارات الطبية 1' ? [{
@@ -571,10 +663,11 @@ export default function App() {
                   label: subject === 'النظارات الطبية 1' && name === 'المحاضرات النظرية' ? 'المحاضرة' : name,
                   disabled: subject === 'النظارات الطبية 1' && name === 'الفيديوهات التعليمية',
                   available: !(subject === 'النظارات الطبية 1' && name === 'الفيديوهات التعليمية')
-                    && renderCourseActivity(subject, name, grid) !== null,
+                    && renderCourseActivity(subject, name, grid, t) !== null,
                 })),
               ]}
               panel={panel}
+              t={t}
               onOpen={name => navigate([...route, name])}
             />
           </>
@@ -582,9 +675,9 @@ export default function App() {
 
         {activity !== null && (
           <div style={{...card, cursor: 'default'}}>
-            <h2>{activity}</h2>
-              {renderCourseActivity(subject, activity, grid) ?? (
-                <p>سيضاف المحتوى التعليمي الخاص بهذه المادة لاحقاً.</p>
+            <h2>{t(activity)}</h2>
+              {renderCourseActivity(subject, activity, grid, t) ?? (
+                <p>{t("سيضاف المحتوى التعليمي الخاص بهذه المادة لاحقاً.")}</p>
               )}
           </div>
         )}
@@ -592,44 +685,16 @@ export default function App() {
       </section>
   )
 
-  if (isOptics) {
-    return (
-      <>
-        <DesktopNotice />
-        <OrbitV2Shell homeHref={homeHref}>
-          <main style={{textAlign: 'center'}}>{courseContent}</main>
-        </OrbitV2Shell>
-      </>
-    )
-  }
-
   return (
     <>
       <DesktopNotice />
-      <main className="orbit-desktop-content" dir="rtl" style={{
-        position: 'fixed', inset: 0, overflow: 'auto',
-        background: 'radial-gradient(ellipse at top, #0c2d42, #061426 46%, #041122)',
-        color: 'white', fontFamily: 'Arial, sans-serif', textAlign: 'center'
-      }}>
-      <header style={{
-        padding: '25px',
-        borderBottom: '1px solid #237a8c'
-      }}>
-        <h1 style={{color: '#67e8f9', fontSize: '32px'}}>
-          OPTICS ORBIT
-        </h1>
-        <p>منصة المحاكاة الطبية والتعليم الجامعي</p>
-        <button style={{
-          ...card, width: 'auto', padding: '10px 20px', display: 'inline-flex', alignItems: 'center', gap: '8px'
-        }} onClick={goHome}>
-          <OrbitIcon path={sectionIcons.home} size={19} /> الرئيسية
-        </button>
-      </header>
-        {courseContent}
-      <footer style={{padding: '30px', color: '#94a3b8'}}>
-        OPTICS ORBIT © 2026
-      </footer>
-      </main>
+      <OrbitV2Shell homeHref={homeHref} language={language} onLanguageChange={changeLanguage}>
+        {department === null ? (
+          <OrbitV2Home departments={departments} language={language} onOpen={index => navigate([index])} />
+        ) : (
+          <main key={hash} style={{textAlign: 'center'}}>{courseContent}</main>
+        )}
+      </OrbitV2Shell>
     </>
   )
 }
