@@ -27,6 +27,8 @@ const englishLabels = new Map([
   ["الحول","Strabismus"],
   ["الحول الإنسي (PDF)","Esotropia (PDF)"],
   ["الأطلس التفاعلي للحول الإنسي","Interactive Esotropia Atlas"],
+  ["محاكاة الحول الداخلي","Esotropia Simulation"],
+  ["مختبر الحول الإنسي 3D / 4D","Esotropia Lab Pro 3D / 4D"],
   ["علاج أمراض العين بالليزر","Laser Treatment of Eye Diseases"],
   ["تطبيقات الحاسبة","Computer Applications"],
   ["طرق بحث","Research Methods"],
@@ -399,7 +401,20 @@ function renderCourseActivity(subject, activity, grid, t) {
       )
     }
     if (activity === 'المحاكاة العملية') {
-      return <LearningFrame title={t('الأطلس التفاعلي للحول الإنسي')} file="esotropias_interactive_atlas.html" />
+      return (
+        <>
+          {[
+            ['الأطلس التفاعلي للحول الإنسي', 'esotropias_interactive_atlas.html'],
+            ['محاكاة الحول الداخلي', 'esotropia-sim.html'],
+            ['مختبر الحول الإنسي 3D / 4D', 'Esotropia_Lab_Pro_3D_4D.html'],
+          ].map(([title, file], index) => (
+            <details key={file} name="strabismus-simulations" open={index === 0}>
+              <summary style={{cursor: 'pointer', padding: '12px'}}>{t(title)}</summary>
+              <LearningFrame title={t(title)} file={file} />
+            </details>
+          ))}
+        </>
+      )
     }
   }
 
