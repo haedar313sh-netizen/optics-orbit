@@ -341,7 +341,16 @@ function renderCourseActivity(subject, activity, grid) {
   ) : activity === 'المحاكاة العملية' && subject === 'الصحة العينية 2' ? (
     <LearningFrame title="محاكاة فقدان البصر التدريجي" file="gradual_visual_loss_simulation.html" />
   ) : activity === 'المحاكاة العملية' && subject === 'تشريح العين' ? (
-    <LearningFrame title="استوديو تشريح العين ثلاثي الأبعاد" file="eye_anatomy_3d_studio.html" />
+    <>
+      <details name="eye-anatomy-simulations" open>
+        <summary style={{cursor: 'pointer', padding: '12px'}}>استوديو تشريح العين ثلاثي الأبعاد</summary>
+        <LearningFrame title="استوديو تشريح العين ثلاثي الأبعاد" file="eye_anatomy_3d_studio.html" />
+      </details>
+      <details name="eye-anatomy-simulations">
+        <summary style={{cursor: 'pointer', padding: '12px'}}>مختبر تشريح العين</summary>
+        <LearningFrame title="مختبر تشريح العين" file="eye-lab.html" />
+      </details>
+    </>
   ) : activity === 'المحاكاة العملية' && subject === 'البدائل العينية 1' ? (
     <LearningFrame title="مختبر باغوليني البصري 3D" file="Bagolini_Stage4_Optical_3D_Lab.html" />
   ) : activity === 'المحاكاة العملية' && /^الأجهزة البصرية(?:\s+\d+)?$/.test(subject) ? (
