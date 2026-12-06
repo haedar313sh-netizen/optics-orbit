@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esotropia Visual Lab — 3D / 4D</title>
+<style>
+:root{
+ --bg:#071321;--panel:#10243a;--panel2:#142d46;--line:#2b4b68;
+ --text:#eef6ff;--muted:#a9bfd4;--cyan:#5bd9e7;--gold:#f3c76d;
+ --red:#f17c83;--green:#6dd6a1;--blue:#85b5ff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -12%,#1d3e5d 0%,#091827 52%,#050c15 100%);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.65}
+.app{max-width:1600px;margin:auto;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:50px;height:50px;border-radius:16px;background:linear-gradient(145deg,#75e8ed,#2375a4);display:grid;place-items:center;color:#061522;font-size:25px;font-weight:900;box-shadow:0 8px 28px #38bdd655}
+h1{font-size:clamp(22px,3vw,34px);margin:0}.sub{font-size:12px;color:var(--muted)}
+.tags{display:flex;gap:7px;flex-wrap:wrap}.tag{font-size:11px;padding:6px 10px;border:1px solid var(--line);background:#0b1b2c;border-radius:99px;color:#d5edf7}
+.hero{border:1px solid #31536f;border-radius:16px;background:linear-gradient(110deg,#153550,#0c1b2c 75%);padding:14px 18px;margin-bottom:16px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.hero b{color:var(--cyan)}.hero p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(350px,.9fr);gap:16px;align-items:start}
+.card{background:linear-gradient(180deg,#11253b,#0b1929);border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 14px 42px #0004}
+.head{padding:14px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.head h2{font-size:16px;margin:0}.head p{font-size:11px;color:var(--muted);margin:2px 0 0}
+.live{font-size:10px;color:var(--green);border:1px solid #2b705b;border-radius:99px;padding:5px 9px;white-space:nowrap}
+#viewport{height:480px;position:relative;background:radial-gradient(ellipse at 50% 48%,#1a3b57,#071321 72%)}
+#viewport canvas{display:block;width:100%;height:100%}
+.overlay{position:absolute;top:10px;left:10px;display:grid;gap:5px;pointer-events:none}
+.overlay span{font-size:10px;background:#061522d9;border:1px solid #36536d;border-radius:7px;padding:4px 7px;color:#dff2fc}
+.stagebuttons{position:absolute;bottom:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap}
+.stagefoot{padding:10px 14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:11px}
+.legend{display:flex;gap:11px;flex-wrap:wrap}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:4px}
+.side{padding:13px}.tabs{display:flex;gap:5px;overflow:auto;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.tab{border:1px solid #29445f;background:#0a1928;color:#b9ccdd;padding:8px 10px;border-radius:9px;font:inherit;font-size:11px;white-space:nowrap;cursor:pointer}
+.tab.active{background:#1b536b;border-color:#5bd3df;color:white}
+.panel{display:none;padding-top:13px}.panel.active{display:block}
+h3{font-size:15px;margin:0 0 7px}.help{font-size:11px;color:var(--muted);margin:0 0 11px}
+.control{margin:12px 0}.control label{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#dceafa;margin-bottom:6px}
+output{color:var(--cyan);font-weight:bold}input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer}
+select{width:100%;background:#091827;border:1px solid #2c4965;color:var(--text);padding:9px;border-radius:9px;font:inherit;font-size:12px}
+.btns{display:flex;gap:6px;flex-wrap:wrap}.btn{border:1px solid #34536e;background:#142a42;color:#deedfc;padding:7px 10px;border-radius:9px;font:inherit;font-size:11px;cursor:pointer}
+.btn:hover{border-color:var(--cyan)}.btn.active{background:#1b5a70;border-color:#5bd4df;color:white}.btn.primary{background:linear-gradient(135deg,#299ab0,#245f8d);border:0;color:white;font-weight:bold}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:11px 0}.stat{background:#091827;border:1px solid #223e59;border-radius:10px;padding:8px 10px}
+.stat small{display:block;color:var(--muted);font-size:10px}.stat b{font-size:17px;color:var(--cyan)}
+.note,.info,.warn{padding:9px 11px;border-radius:8px;font-size:11px;margin-top:10px}
+.note{border-right:3px solid var(--gold);background:#30291b55;color:#f0dfbb}.info{border-right:3px solid var(--cyan);background:#10314666;color:#d0eff8}.warn{border-right:3px solid var(--red);background:#3a202955;color:#ffd6d6}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mini{background:#0a1928;border:1px solid #203a55;border-radius:10px;padding:9px}
+.mini b{font-size:12px;color:#dff5ff}.mini p{font-size:10px;color:var(--muted);margin:3px 0 0}
+.step-list{display:grid;gap:7px;margin-top:10px}.step{padding:9px 10px;border:1px solid #24415b;border-radius:9px;background:#0a1928;font-size:11px;color:#c8d9e9}.step.active{border-color:var(--cyan);background:#10354a}
+.casebox{border:1px solid #294660;background:#0a1928;border-radius:12px;padding:11px;margin-top:10px}.casebox h4{margin:0 0 5px;color:var(--cyan);font-size:13px}.casebox p{font-size:11px;color:#c5d6e7;margin:4px 0}
+.checks{display:grid;gap:7px}.check{display:flex;align-items:flex-start;gap:8px;background:#0a1928;border:1px solid #203a55;padding:8px;border-radius:9px;font-size:11px}.check input{accent-color:var(--cyan);margin-top:4px}
+.result{font-size:11px;color:var(--green);margin-top:8px}
+.section{margin-top:20px}.section-title{display:flex;justify-content:space-between;gap:10px;align-items:end;margin-bottom:10px}.section-title h2{font-size:18px;margin:0}.section-title p{font-size:11px;color:var(--muted);margin:2px 0 0}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.diagram{background:linear-gradient(180deg,#10243a,#0a1827);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.diagram h3{font-size:13px;margin:10px 12px 2px}.diagram p{font-size:10px;color:var(--muted);margin:0 12px 9px}
+.svgwrap{margin:8px;background:#eaf2f7;border-radius:10px;overflow:hidden;direction:ltr}
+.svgwrap svg{display:block;width:100%;height:auto}
+.diagram-actions{padding:0 10px 10px;display:flex;gap:6px;flex-wrap:wrap}
+.diagram-actions .btn{font-size:10px;padding:6px 8px}
+.footer{text-align:center;color:#8299b2;font-size:10px;margin:16px 0 4px}
+@media(max-width:980px){.layout{grid-template-columns:1fr}#viewport{height:400px}.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.app{padding:10px}.gallery{grid-template-columns:1fr}#viewport{height:320px}.head{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="logo">◉</div><div><h1>Esotropia Visual Lab</h1><div class="sub">مختبر الحول الإنسي — رسومات طبية مدمجة ومحاكاة 3D / 4D</div></div></div>
+ <div class="tags"><span class="tag">رسومات SVG مدمجة</span><span class="tag">3D Anatomy</span><span class="tag">4D Motion</span><span class="tag">4K Export</span></div>
+</header>
+<div class="hero"><div><b>الصور موجودة داخل الملف نفسه</b><p>ستجد أدناه ستة رسوم تعليمية فعلية قابلة للتكبير والتصدير، بالإضافة إلى نموذج العين التفاعلي.</p></div><span class="tag">لا يعتمد معرض الرسومات على روابط صور خارجية</span></div>
+
+<div class="layout">
+<section class="card">
+ <div class="head"><div><h2>النموذج التشريحي التفاعلي 3D</h2><p>اسحب لتدوير النموذج، واستخدم عجلة الفأرة للتقريب. غيّر زاوية الحول واتجاه النظر من لوحة التحكم.</p></div><span class="live">● LIVE MODEL</span></div>
+ <div id="viewport">
+  <div class="overlay"><span id="modeLabel">Anatomy view</span><span id="angleLabel">Deviation: 30 Δ</span><span>Drag: rotate · Scroll: zoom</span></div>
+  <div class="stagebuttons"><button class="btn" id="export3d">تصدير المشهد 4K</button><button class="btn" id="resetView">إعادة زاوية العرض</button></div>
+ </div>
+ <div class="stagefoot"><div class="legend"><span><i class="dot" style="background:#f2f5f9"></i>Sclera</span><span><i class="dot" style="background:#4aa8c9"></i>Iris</span><span><i class="dot" style="background:#e8797c"></i>Rectus muscles</span><span><i class="dot" style="background:#d9ad62"></i>Oblique muscles</span></div><span id="sceneStatus">Alignment: normal</span></div>
+</section>
+
+<aside class="card side">
+ <div class="tabs">
+  <button class="tab active" data-tab="controls">التحكم</button>
+  <button class="tab" data-tab="exam">الفحوصات</button>
+  <button class="tab" data-tab="accom">AC/A</button>
+  <button class="tab" data-tab="surgery">الجراحة</button>
+  <button class="tab" data-tab="cases">الحالات</button>
+  <button class="tab" data-tab="quiz">الاختبار</button>
+ </div>
+ <div class="panel active" id="controls">
+  <h3>التحكم في الحول وحركة العين</h3><p class="help">غيّر زاوية الانحراف وقارن Comitant مع Incomitant.</p>
+  <div class="control"><label for="angle">زاوية الانحراف <output id="angleOut">30 Δ</output></label><input id="angle" type="range" min="0" max="60" value="30"></div>
+  <div class="control"><label>نوع الحول</label><select id="type"><option value="comitant">Comitant</option><option value="incomitant">Incomitant</option></select></div>
+  <div class="control"><label>نمط التثبيت</label><select id="fixation"><option value="both">عرض العينين</option><option value="uniR">Uniocular — انحراف العين اليمنى</option><option value="uniL">Uniocular — انحراف العين اليسرى</option><option value="alternating">Alternating fixation</option></select></div>
+  <div class="control"><label>اتجاه النظر</label><div class="btns"><button class="btn gaze" data-gaze="left">Left</button><button class="btn gaze active" data-gaze="primary">Primary</button><button class="btn gaze" data-gaze="right">Right</button><button class="btn gaze" data-gaze="up">Up</button><button class="btn gaze" data-gaze="down">Down</button></div></div>
+  <div class="control"><label>اتجاه زيادة الانحراف (Incomitant)</label><select id="weakDir"><option value="right">Right gaze</option><option value="left">Left gaze</option><option value="primary">Primary</option></select></div>
+  <div class="control"><label>طبقات النموذج</label><div class="btns"><button class="btn active" id="muscleToggle">إظهار العضلات</button><button class="btn" id="coverToggle">إظهار الغطاء</button></div></div>
+  <div class="stats"><div class="stat"><small>زاوية العرض</small><b id="angleValue">30 Δ</b></div><div class="stat"><small>التصنيف</small><b id="typeValue" style="font-size:13px">Comitant</b></div></div>
+  <div class="info">الرسومات التشريحية في معرض الصور أدناه تشرح العضلات ومسارات الحركة. دوران المجسم توضيحي وليس قياساً سريرياً.</div>
+ </div>
+
+ <div class="panel" id="exam">
+  <h3>Orthoptic Examination</h3><p class="help">تدرّب على تسلسل الفحوصات المذكورة في المحاضرة.</p>
+  <div class="control"><label>نوع الفحص</label><select id="testKind"><option value="cover">Cover–Uncover Test</option><option value="alternate">Alternate Cover Test</option><option value="prism">Prism Cover Test</option></select></div>
+  <div class="btns"><button class="btn primary" id="runTest">▶ بدء الفحص</button><button class="btn" id="nextTest">الخطوة التالية</button><button class="btn" id="resetTest">إعادة</button></div>
+  <div class="step-list" id="testSteps"></div>
+  <div class="control"><label for="prism">Prism neutralization <output id="prismOut">20 Δ</output></label><input id="prism" type="range" min="0" max="60" value="20"></div>
+  <div class="stats"><div class="stat"><small>قيمة المنشور</small><b id="prismValue">20 Δ</b></div><div class="stat"><small>فرق توضيحي</small><b id="prismDiff">10 Δ</b></div></div>
+  <div class="info" id="testExplain">Cover–Uncover يساعد في كشف الانحراف الظاهر.</div>
+  <div class="note">محاكاة تعليمية لخطوات الفحص وليست بديلاً عن الفحص السريري.</div>
+ </div>
+
+ <div class="panel" id="accom">
+  <h3>Accommodative Esotropia</h3><p class="help">قارن أثر فرط مدّ البصر والقريب والبعيد والتصحيح البصري.</p>
+  <div class="control"><label for="hyper">Hypermetropia <output id="hyperOut">+4.00 D</output></label><input id="hyper" type="range" min="0" max="7" step=".25" value="4"></div>
+  <div class="control"><label>المسافة</label><div class="btns"><button class="btn dist active" data-distance="distance">Distance</button><button class="btn dist" data-distance="near">Near</button></div></div>
+  <div class="control"><label>التصحيح البصري</label><select id="correction"><option value="none">بدون تصحيح</option><option value="full">Full correction</option><option value="partial">Partial correction</option></select></div>
+  <div class="control"><label for="aca">AC/A profile <output id="acaOut">متوسط</output></label><input id="aca" type="range" min="0" max="100" value="50"></div>
+  <div class="stats"><div class="stat"><small>النمط</small><b id="accomState" style="font-size:12px">Refractive component</b></div><div class="stat"><small>المسافة</small><b id="accomDistance" style="font-size:12px">Distance</b></div></div>
+  <div class="casebox"><h4>مقارنة المحاضرة</h4><p><b>Fully accommodative:</b> يزول الانحراف بعد التصحيح الكامل وتوجد BSV.</p><p><b>Partially accommodative:</b> يقل الانحراف ولا يختفي.</p><p><b>Convergence excess:</b> حول للقريب مع AC/A مرتفع؛ قد تستخدم bifocals.</p><p><b>Hypoaccommodative convergence excess:</b> ضعف accommodation مع زيادة الجهد التقاربي.</p></div>
+  <div class="note">السلايدر تعليمي ولا يحسب وصفة نظارات أو زاوية سريرية فعلية.</div>
+ </div>
+
+ <div class="panel" id="surgery">
+  <h3>Strabismus Surgery Principles</h3><p class="help">شاهد المبدأ الحركي لتعديل شد العضلات. راجع رسم الجراحة في المعرض.</p>
+  <div class="control"><label for="mr">Medial Rectus recession <output id="mrOut">0%</output></label><input id="mr" type="range" min="0" max="100" value="0"></div>
+  <div class="control"><label for="lr">Lateral Rectus resection <output id="lrOut">0%</output></label><input id="lr" type="range" min="0" max="100" value="0"></div>
+  <div class="control"><label>نمط الإجراء</label><select id="surgPattern"><option value="bilateral">Bilateral medial rectus recessions</option><option value="unilateral">Unilateral recess–resect</option><option value="mr">Medial rectus recession</option></select></div>
+  <div class="stats"><div class="stat"><small>تأثير بصري افتراضي</small><b id="surgEffect">0%</b></div><div class="stat"><small>الحالة</small><b id="surgStatus" style="font-size:12px">قبل الإجراء</b></div></div>
+  <div class="info">MR recession يقلل السحب للداخل، وLR resection يعزز السحب للخارج. قد تستخدم bilateral MR recessions في حالات مختارة.</div>
+  <div class="warn">النسب افتراضية لتوضيح المبدأ فقط؛ لا تمثل جرعات أو millimeters ولا تستخدم لتخطيط جراحة.</div>
+  <button class="btn" id="resetSurg">إعادة</button>
+ </div>
+
+ <div class="panel" id="cases">
+  <h3>Clinical Case Library</h3><p class="help">حالات مستخلصة من موضوعات المحاضرة.</p>
+  <div class="control"><label>اختيار الحالة</label><select id="caseSelect">
+   <option value="infantile">Early-onset / Infantile</option><option value="full">Fully accommodative</option><option value="partial">Partially accommodative</option><option value="excess">Convergence excess</option><option value="aace">AACE</option><option value="sensory">Secondary sensory</option><option value="consecutive">Consecutive</option><option value="distance">Distance esotropia</option><option value="divergence">Divergence insufficiency / ARDE</option><option value="highmyopia">High myopia esotropia</option>
+  </select></div>
+  <div class="casebox"><h4 id="caseTitle"></h4><p id="casePresentation"></p><p id="caseClues"></p><p id="caseManagement"></p></div>
+  <p id="caseQuestion" style="font-size:12px;color:#e8f4ff"></p><div id="caseOptions" class="checks"></div>
+  <button class="btn primary" id="checkCase" style="margin-top:8px">تحقق من الإجابة</button><div class="result" id="caseResult"></div>
+  <div class="warn" id="redFlagBox" style="display:none">AACE مع صداع أو تقيؤ أو اختلال توازن أو رأرأة أو علامات عصبية أخرى يستدعي تقييماً عصبياً عاجلاً وتصويراً عصبياً وفق التقييم السريري.</div>
+ </div>
+
+ <div class="panel" id="quiz">
+  <h3>اختبار المعرفة</h3>
+  <div class="checks" id="quizArea">
+   <div class="casebox"><p><b>1.</b> Comitant esotropia تتميز بـ:</p><label><input type="radio" name="q1" value="a"> زاوية متقاربة في اتجاهات النظر</label><label><input type="radio" name="q1" value="b"> زاوية تتغير بشدة</label></div>
+   <div class="casebox"><p><b>2.</b> Fully accommodative esotropia بعد التصحيح الكامل:</p><label><input type="radio" name="q2" value="a"> يزول الانحراف وتوجد BSV</label><label><input type="radio" name="q2" value="b"> يبقى الانحراف دائماً</label></div>
+   <div class="casebox"><p><b>3.</b> Convergence excess يرتبط غالباً بـ:</p><label><input type="radio" name="q3" value="a"> AC/A مرتفع وحول للقريب</label><label><input type="radio" name="q3" value="b"> حول للبعيد فقط</label></div>
+   <div class="casebox"><p><b>4.</b> من أسباب sensory esotropia:</p><label><input type="radio" name="q4" value="a"> Cataract أو optic atrophy</label><label><input type="radio" name="q4" value="b"> طول الرمش</label></div>
+   <div class="casebox"><p><b>5.</b> Red flags في AACE قد تشمل:</p><label><input type="radio" name="q5" value="a"> صداع وتقيؤ واختلال توازن</label><label><input type="radio" name="q5" value="b"> حكة بسيطة</label></div>
+  </div>
+  <button class="btn primary" id="checkQuiz" style="margin-top:9px">تصحيح</button><div class="result" id="quizResult"></div>
+ </div>
+</aside>
+</div>
+
+<section class="section">
+ <div class="section-title"><div><h2>معرض الرسومات الطبية المدمجة</h2><p>هذه الرسومات جزء من ملف HTML نفسه — ليست صور معاينة ولا روابط خارجية. يمكن تكبيرها وتصديرها بدقة 4K.</p></div><span class="tag">6 Embedded SVG Diagrams</span></div>
+ <div class="gallery">
+  <article class="diagram">
+   <div class="svgwrap"><svg id="svg-anatomy" viewBox="0 0 900 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="رسم تشريحي أمامي للعينين والعضلات الخارجية">
+    <defs><radialGradient id="scleraA"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cbd9e4"/></radialGradient><linearGradient id="muscleA" x2="0" y2="1"><stop stop-color="#f7a0a0"/><stop offset="1" stop-color="#bd4f60"/></linearGradient></defs>
+    <rect width="900" height="520" fill="#eaf2f7"/><text x="450" y="38" text-anchor="middle" font-size="25" font-weight="bold" fill="#17344e">EXTRAOCULAR MUSCLES — ANTERIOR VIEW</text>
+    <g transform="translate(260 275)"><ellipse rx="175" ry="125" fill="url(#scleraA)" stroke="#526d83" stroke-width="5"/><circle r="57" fill="#4b9db5" stroke="#235b76" stroke-width="8"/><circle r="25" fill="#0a1b2c"/><circle cx="-12" cy="-14" r="9" fill="white"/>
+     <path d="M-170 0 C-135 -75 -105 -80 -55 -42" fill="none" stroke="url(#muscleA)" stroke-width="30" stroke-linecap="round"/><path d="M170 0 C135 -75 105 -80 55 -42" fill="none" stroke="url(#muscleA)" stroke-width="30" stroke-linecap="round"/><path d="M0 -120 C-30 -85 -25 -65 -15 -48" fill="none" stroke="#c95c68" stroke-width="27" stroke-linecap="round"/><path d="M0 120 C30 85 25 65 15 48" fill="none" stroke="#c95c68" stroke-width="27" stroke-linecap="round"/>
+     <path d="M-150 -83 Q-100 -120 -65 -78" fill="none" stroke="#d6a64f" stroke-width="18" stroke-linecap="round"/><path d="M150 83 Q100 120 65 78" fill="none" stroke="#d6a64f" stroke-width="18" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(640 275)"><ellipse rx="175" ry="125" fill="url(#scleraA)" stroke="#526d83" stroke-width="5"/><circle r="57" fill="#4b9db5" stroke="#235b76" stroke-width="8"/><circle r="25" fill="#0a1b2c"/><circle cx="-12" cy="-14" r="9" fill="white"/>
+     <path d="M-170 0 C-135 -75 -105 -80 -55 -42" fill="none" stroke="url(#muscleA)" stroke-width="30" stroke-linecap="round"/><path d="M170 0 C135 -75 105 -80 55 -42" fill="none" stroke="url(#muscleA)" stroke-width="30" stroke-linecap="round"/><path d="M0 -120 C-30 -85 -25 -65 -15 -48" fill="none" stroke="#c95c68" stroke-width="27" stroke-linecap="round"/><path d="M0 120 C30 85 25 65 15 48" fill="none" stroke="#c95c68" stroke-width="27" stroke-linecap="round"/>
+     <path d="M-150 -83 Q-100 -120 -65 -78" fill="none" stroke="#d6a64f" stroke-width="18" stroke-linecap="round"/><path d="M150 83 Q100 120 65 78" fill="none" stroke="#d6a64f" stroke-width="18" stroke-linecap="round"/>
+    </g>
+    <g font-size="18" font-weight="bold" fill="#17344e"><text x="70" y="155">MR</text><path d="M105 160 L170 210" stroke="#17344e" stroke-width="2"/><text x="400" y="155">LR</text><path d="M420 160 L365 210" stroke="#17344e" stroke-width="2"/><text x="250" y="90">SR</text><path d="M265 100 L260 150" stroke="#17344e" stroke-width="2"/><text x="250" y="475">IR</text><path d="M270 450 L260 395" stroke="#17344e" stroke-width="2"/><text x="690" y="150">SO / IO</text><text x="450" y="505" text-anchor="middle" font-size="14" fill="#536c80">Schematic educational anatomy — not to scale</text></g>
+   </svg></div>
+   <h3>1. العضلات الخارجية للعين</h3><p>مخطط أمامي يوضح المستقيمة الإنسية والوحشية والعلوية والسفلية والمائلتين.</p>
+   <div class="diagram-actions"><button class="btn exportSvg" data-svg="svg-anatomy">تصدير 4K</button><button class="btn showTab" data-target="controls">افتح التحكم</button></div>
+  </article>
+
+  <article class="diagram">
+   <div class="svgwrap"><svg id="svg-cross" viewBox="0 0 900 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="مقطع تشريحي مبسط لكرة العين">
+    <defs><radialGradient id="eyeGrad"><stop stop-color="#fff"/><stop offset=".75" stop-color="#dce8ef"/><stop offset="1" stop-color="#a8bdcc"/></radialGradient></defs>
+    <rect width="900" height="520" fill="#eaf2f7"/><text x="450" y="38" text-anchor="middle" font-size="25" font-weight="bold" fill="#17344e">SIMPLIFIED EYEBALL CROSS-SECTION</text>
+    <ellipse cx="420" cy="275" rx="255" ry="175" fill="url(#eyeGrad)" stroke="#536e82" stroke-width="7"/><path d="M165 275 Q105 215 165 165 Q195 275 165 385" fill="#a9e0ed" stroke="#327d9b" stroke-width="6"/><path d="M177 200 Q250 135 355 130" fill="none" stroke="#d66f79" stroke-width="17"/><path d="M177 350 Q250 415 355 420" fill="none" stroke="#d66f79" stroke-width="17"/>
+    <ellipse cx="295" cy="275" rx="37" ry="70" fill="#b6dbe8" stroke="#4b879c" stroke-width="5"/><ellipse cx="300" cy="275" rx="18" ry="49" fill="#e7f5fa" stroke="#8cb6c8" stroke-width="3"/><path d="M630 160 Q720 275 630 390" fill="none" stroke="#d56b78" stroke-width="18"/><path d="M650 220 Q730 275 650 330" fill="none" stroke="#e2b65f" stroke-width="12"/>
+    <path d="M670 275 L825 275" stroke="#8c9dad" stroke-width="42" stroke-linecap="round"/><path d="M170 275 L670 275" stroke="#f0c95f" stroke-width="4" stroke-dasharray="10 10"/>
+    <g font-size="17" font-weight="bold" fill="#17344e"><text x="80" y="120">Cornea</text><path d="M145 125 L165 190" stroke="#17344e" stroke-width="2"/><text x="270" y="105">Lens</text><path d="M300 115 L300 205" stroke="#17344e" stroke-width="2"/><text x="470" y="100">Vitreous body</text><path d="M520 110 L500 205" stroke="#17344e" stroke-width="2"/><text x="700" y="130">Retina</text><path d="M710 140 L650 205" stroke="#17344e" stroke-width="2"/><text x="735" y="350">Optic nerve</text><path d="M740 335 L750 295" stroke="#17344e" stroke-width="2"/><text x="70" y="445">Anterior segment</text><text x="450" y="490" text-anchor="middle" font-size="14" fill="#536c80">Schematic anatomy for orientation only</text></g>
+   </svg></div>
+   <h3>2. مقطع كرة العين</h3><p>قرنية وعدسة وجسم زجاجي وشبكية وعصب بصري؛ لدعم فهم الفحص العيني الكامل.</p>
+   <div class="diagram-actions"><button class="btn exportSvg" data-svg="svg-cross">تصدير 4K</button></div>
+  </article>
+
+  <article class="diagram">
+   <div class="svgwrap"><svg id="svg-gaze" viewBox="0 0 900 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="مخطط اتجاهات النظر التسعة">
+    <rect width="900" height="520" fill="#eaf2f7"/><text x="450" y="38" text-anchor="middle" font-size="25" font-weight="bold" fill="#17344e">NINE POSITIONS OF GAZE</text>
+    <g id="gazeGrid" stroke="#627f94" stroke-width="3" fill="#fff">
+     <g transform="translate(180 160)"><ellipse rx="88" ry="52"/><circle cx="-18" cy="-7" r="23" fill="#4d9db6"/><circle cx="-18" cy="-7" r="10" fill="#10283a"/></g>
+     <g transform="translate(450 160)"><ellipse rx="88" ry="52"/><circle cy="-17" r="23" fill="#4d9db6"/><circle cy="-17" r="10" fill="#10283a"/></g>
+     <g transform="translate(720 160)"><ellipse rx="88" ry="52"/><circle cx="18" cy="-7" r="23" fill="#4d9db6"/><circle cx="18" cy="-7" r="10" fill="#10283a"/></g>
+     <g transform="translate(180 275)"><ellipse rx="88" ry="52"/><circle cx="-18" r="23" fill="#4d9db6"/><circle cx="-18" r="10" fill="#10283a"/></g>
+     <g transform="translate(450 275)"><ellipse rx="88" ry="52"/><circle r="23" fill="#4d9db6"/><circle r="10" fill="#10283a"/></g>
+     <g transform="translate(720 275)"><ellipse rx="88" ry="52"/><circle cx="18" r="23" fill="#4d9db6"/><circle cx="18" r="10" fill="#10283a"/></g>
+     <g transform="translate(180 390)"><ellipse rx="88" ry="52"/><circle cx="-18" cy="10" r="23" fill="#4d9db6"/><circle cx="-18" cy="10" r="10" fill="#10283a"/></g>
+     <g transform="translate(450 390)"><ellipse rx="88" ry="52"/><circle cy="17" r="23" fill="#4d9db6"/><circle cy="17" r="10" fill="#10283a"/></g>
+     <g transform="translate(720 390)"><ellipse rx="88" ry="52"/><circle cx="18" cy="10" r="23" fill="#4d9db6"/><circle cx="18" cy="10" r="10" fill="#10283a"/></g>
+    </g>
+    <g fill="#17344e" font-size="16" font-weight="bold" text-anchor="middle"><text x="180" y="90">Up-left</text><text x="450" y="90">Up</text><text x="720" y="90">Up-right</text><text x="180" y="230">Left</text><text x="450" y="230">Primary</text><text x="720" y="230">Right</text><text x="180" y="485">Down-left</text><text x="450" y="485">Down</text><text x="720" y="485">Down-right</text></g>
+   </svg></div>
+   <h3>3. اتجاهات النظر التسعة</h3><p>مخطط مرئي لمقارنة وضع العين في الاتجاهات المختلفة عند تقييم comitance.</p>
+   <div class="diagram-actions"><button class="btn exportSvg" data-svg="svg-gaze">تصدير 4K</button></div>
+  </article>
+
+  <article class="diagram">
+   <div class="svgwrap"><svg id="svg-cover" viewBox="0 0 900 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="مراحل اختبار تغطية العين">
+    <rect width="900" height="520" fill="#eaf2f7"/><text x="450" y="38" text-anchor="middle" font-size="25" font-weight="bold" fill="#17344e">COVER–UNCOVER TEST — STEPS</text>
+    <g transform="translate(160 260)"><ellipse cx="-45" cy="0" rx="90" ry="58" fill="#fff" stroke="#526e83" stroke-width="5"/><ellipse cx="130" cy="0" rx="90" ry="58" fill="#fff" stroke="#526e83" stroke-width="5"/><circle cx="-45" cy="0" r="25" fill="#4b9db5"/><circle cx="130" cy="0" r="25" fill="#4b9db5"/><circle cx="-45" cy="0" r="11" fill="#10283a"/><circle cx="130" cy="0" r="11" fill="#10283a"/><path d="M55 -90 L55 90" stroke="#e6a74f" stroke-width="12" stroke-linecap="round"/><text x="45" y="140" font-size="18" fill="#17344e" text-anchor="middle">1. Fixation</text></g>
+    <g transform="translate(470 260)"><ellipse cx="-45" cy="0" rx="90" ry="58" fill="#fff" stroke="#526e83" stroke-width="5"/><ellipse cx="130" cy="0" rx="90" ry="58" fill="#fff" stroke="#526e83" stroke-width="5"/><circle cx="-45" cy="0" r="25" fill="#4b9db5"/><circle cx="130" cy="0" r="25" fill="#4b9db5"/><circle cx="-45" cy="0" r="11" fill="#10283a"/><circle cx="130" cy="0" r="11" fill="#10283a"/><rect x="-100" y="-85" width="115" height="170" rx="8" fill="#243f58"/><text x="45" y="140" font-size="18" fill="#17344e" text-anchor="middle">2. Cover one eye</text></g>
+    <g transform="translate(770 260)"><ellipse cx="-45" cy="0" rx="90" ry="58" fill="#fff" stroke="#526e83" stroke-width="5"/><ellipse cx="130" cy="0" rx="90" ry="58" fill="#fff" stroke="#526e83" stroke-width="5"/><circle cx="-20" cy="0" r="25" fill="#4b9db5"/><circle cx="130" cy="0" r="25" fill="#4b9db5"/><circle cx="-20" cy="0" r="11" fill="#10283a"/><circle cx="130" cy="0" r="11" fill="#10283a"/><path d="M-45 0 Q-5 -42 28 -18" stroke="#d45d65" stroke-width="5" fill="none"/><path d="M20 -28 L32 -17 L17 -12" stroke="#d45d65" stroke-width="5" fill="none"/><text x="45" y="140" font-size="18" fill="#17344e" text-anchor="middle">3. Observe refixation</text></g>
+    <text x="450" y="475" text-anchor="middle" font-size="15" fill="#536c80">Schematic sequence — observe movement of the uncovered eye and refixation</text>
+   </svg></div>
+   <h3>4. Cover–Uncover Test</h3><p>مخطط خطوات التثبيت والتغطية ومراقبة حركة إعادة التثبيت.</p>
+   <div class="diagram-actions"><button class="btn exportSvg" data-svg="svg-cover">تصدير 4K</button><button class="btn showTab" data-target="exam">افتح الفحص</button></div>
+  </article>
+
+  <article class="diagram">
+   <div class="svgwrap"><svg id="svg-accom" viewBox="0 0 900 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="رسم آلية التكيف والتقارب">
+    <rect width="900" height="520" fill="#eaf2f7"/><text x="450" y="38" text-anchor="middle" font-size="25" font-weight="bold" fill="#17344e">ACCOMMODATION & CONVERGENCE</text>
+    <g transform="translate(130 170)"><circle cx="0" cy="0" r="48" fill="#fff" stroke="#47677e" stroke-width="5"/><ellipse cx="0" cy="0" rx="17" ry="33" fill="#b5dce9" stroke="#42859d" stroke-width="4"/><path d="M-95 -5 L-18 -5 M-95 10 L-18 10" stroke="#e2a94c" stroke-width="4"/><text x="0" y="95" text-anchor="middle" fill="#17344e" font-size="18" font-weight="bold">Distance focus</text><text x="0" y="120" text-anchor="middle" fill="#536c80" font-size="14">Lower accommodation demand</text></g>
+    <g transform="translate(490 170)"><circle cx="0" cy="0" r="48" fill="#fff" stroke="#47677e" stroke-width="5"/><ellipse cx="0" cy="0" rx="22" ry="38" fill="#b5dce9" stroke="#42859d" stroke-width="4"/><path d="M-110 -12 L-25 -12 M-110 12 L-25 12" stroke="#e2a94c" stroke-width="4"/><path d="M-25 -12 L-10 -2 M-25 12 L-10 2" stroke="#e2a94c" stroke-width="3"/><text x="0" y="95" text-anchor="middle" fill="#17344e" font-size="18" font-weight="bold">Near focus</text><text x="0" y="120" text-anchor="middle" fill="#536c80" font-size="14">Increased accommodation</text></g>
+    <g transform="translate(735 175)"><path d="M-60 -40 Q0 -95 60 -40" fill="none" stroke="#d76f77" stroke-width="8"/><path d="M-60 40 Q0 95 60 40" fill="none" stroke="#d76f77" stroke-width="8"/><path d="M-30 -12 L30 -12 M-30 12 L30 12" stroke="#317d9b" stroke-width="5"/><path d="M-20 -28 L0 -10 L20 -28" stroke="#317d9b" stroke-width="4" fill="none"/><text x="0" y="125" text-anchor="middle" fill="#17344e" font-size="18" font-weight="bold">Convergence</text></g>
+    <rect x="85" y="365" width="730" height="75" rx="16" fill="#d7e7ef" stroke="#9bb6c6" stroke-width="2"/><text x="450" y="397" text-anchor="middle" fill="#17344e" font-size="19" font-weight="bold">AC/A ratio</text><text x="450" y="423" text-anchor="middle" fill="#36566e" font-size="15">Relationship between accommodative convergence and accommodation</text>
+    <text x="450" y="485" text-anchor="middle" fill="#536c80" font-size="14">Conceptual illustration — not a quantitative clinical calculator</text>
+   </svg></div>
+   <h3>5. Accommodation & Convergence</h3><p>رسم يشرح العلاقة بين التكيف والتقارب ونسبة AC/A.</p>
+   <div class="diagram-actions"><button class="btn exportSvg" data-svg="svg-accom">تصدير 4K</button><button class="btn showTab" data-target="accom">افتح AC/A</button></div>
+  </article>
+
+  <article class="diagram">
+   <div class="svgwrap"><svg id="svg-surgery" viewBox="0 0 900 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="مبدأ إرخاء العضلة المستقيمة الإنسية">
+    <rect width="900" height="520" fill="#eaf2f7"/><text x="450" y="38" text-anchor="middle" font-size="25" font-weight="bold" fill="#17344e">MEDIAL RECTUS RECESSION — PRINCIPLE</text>
+    <g transform="translate(240 255)"><circle r="135" fill="#fff" stroke="#526e83" stroke-width="6"/><circle r="45" fill="#4b9db5" stroke="#28657e" stroke-width="7"/><circle r="20" fill="#0a1b2c"/><path d="M-210 0 C-165 -20 -130 -25 -90 -12" stroke="#d86d78" stroke-width="26" fill="none" stroke-linecap="round"/><path d="M-90 -12 L-65 -12" stroke="#b94c5d" stroke-width="6"/><text x="0" y="180" text-anchor="middle" fill="#17344e" font-size="18" font-weight="bold">Before recession</text><text x="-175" y="-75" fill="#17344e" font-size="16">MR tendon</text></g>
+    <g transform="translate(660 255)"><circle r="135" fill="#fff" stroke="#526e83" stroke-width="6"/><circle r="45" fill="#4b9db5" stroke="#28657e" stroke-width="7"/><circle r="20" fill="#0a1b2c"/><path d="M-210 0 C-170 -25 -140 -40 -105 -40" stroke="#d86d78" stroke-width="26" fill="none" stroke-linecap="round"/><path d="M-105 -40 L-68 -40" stroke="#b94c5d" stroke-width="6" stroke-dasharray="6 5"/><path d="M-80 -5 L-50 -35" stroke="#d9a44e" stroke-width="5"/><text x="0" y="180" text-anchor="middle" fill="#17344e" font-size="18" font-weight="bold">After recession</text><text x="-195" y="-80" fill="#17344e" font-size="16">New insertion position</text></g>
+    <path d="M420 250 L480 250 M465 235 L480 250 L465 265" stroke="#3e7998" stroke-width="6" fill="none"/>
+    <text x="450" y="475" text-anchor="middle" fill="#536c80" font-size="14">Principle diagram only — not a surgical plan or dose guide</text>
+   </svg></div>
+   <h3>6. مبدأ Medial Rectus Recession</h3><p>مخطط قبل وبعد يوضح فكرة إرجاع موضع ارتكاز العضلة لتقليل فعلها.</p>
+   <div class="diagram-actions"><button class="btn exportSvg" data-svg="svg-surgery">تصدير 4K</button><button class="btn showTab" data-target="surgery">افتح الجراحة</button></div>
+  </article>
+ </div>
+</section>
+<div class="footer">Esotropia Visual Lab — الرسومات SVG مدمجة داخل الملف. المحتوى تعليمي ولا يغني عن الفحص أو القرار الطبي المتخصص.</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const state={angle:30,type:'comitant',fixation:'both',gaze:'primary',weakDir:'right',hyper:4,distance:'distance',correction:'none',aca:50,surgEffect:0,cover:false};
+let scene,camera,renderer,eyes=[],muscles=[],drag=false,lastX=0,lastY=0,rotY=0,rotX=0,zoom=7.4,anim=0,testStep=0,testTimer=null;
+function mat(color,rough=.45){return new THREE.MeshStandardMaterial({color,roughness:rough})}
+function addTube(g,points,color,r){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const m=new THREE.Mesh(new THREE.TubeGeometry(curve,40,r,10,false),mat(color,.55));g.add(m);muscles.push(m);return m}
+function makeEye(x,side){
+ const g=new THREE.Group();g.position.x=x;
+ const globe=new THREE.Mesh(new THREE.SphereGeometry(1,64,48),new THREE.MeshPhysicalMaterial({color:0xf3f6f8,roughness:.2,clearcoat:.35}));globe.scale.set(1.05,.72,.68);g.add(globe);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(1.03,.09,16,90),mat(0x59748a,.65));rim.scale.set(1.08,.72,.75);rim.position.z=-.03;g.add(rim);
+ const iris=new THREE.Mesh(new THREE.CircleGeometry(.34,64),mat(0x347f9e,.28));iris.position.z=.665;g.add(iris);
+ const ring=new THREE.Mesh(new THREE.RingGeometry(.29,.35,64),new THREE.MeshBasicMaterial({color:0x153c58,side:THREE.DoubleSide}));ring.position.z=.67;g.add(ring);
+ const pupil=new THREE.Mesh(new THREE.CircleGeometry(.145,48),mat(0x06101b,.1));pupil.position.z=.673;g.add(pupil);
+ const shine=new THREE.Mesh(new THREE.CircleGeometry(.05,24),new THREE.MeshBasicMaterial({color:0xffffff}));shine.position.set(-.09,.11,.68);g.add(shine);
+ const s=side==='left'?-1:1;
+ addTube(g,[[s*1.2,0,-.12],[s*.95,.12,.12],[s*.62,.08,.45],[s*.2,0,.62]],0xe8797c,.052);
+ addTube(g,[[-s*1.2,0,-.12],[-s*.95,.12,.12],[-s*.62,.08,.45],[-s*.2,0,.62]],0xe8797c,.052);
+ addTube(g,[[0,.98,-.1],[0,.74,.14],[0,.4,.48],[0,.1,.62]],0xe8797c,.045);
+ addTube(g,[[0,-.98,-.1],[0,-.74,.14],[0,-.4,.48],[0,-.1,.62]],0xe8797c,.045);
+ addTube(g,[[-s*.9,.68,-.28],[-s*.55,.6,-.02],[-s*.25,.42,.3],[s*.08,.15,.58]],0xd9ad62,.035);
+ addTube(g,[[s*.9,-.68,-.28],[s*.58,-.58,-.02],[s*.28,-.4,.3],[-s*.08,-.15,.58]],0xd9ad62,.035);
+ const cover=new THREE.Mesh(new THREE.CircleGeometry(.55,48),new THREE.MeshBasicMaterial({color:0x07111d,transparent:true,opacity:.88,side:THREE.DoubleSide}));cover.position.z=.74;cover.visible=false;g.add(cover);
+ g.userData={side,cover};scene.add(g);eyes.push(g);
+}
+function init3D(){
+ if(!window.THREE){$('viewport').insertAdjacentHTML('beforeend','<div style="position:absolute;inset:50px 15px auto;background:#091827dd;padding:14px;border-radius:10px;color:white">تعذر تحميل محرك 3D. الرسومات الطبية الست أدناه مدمجة وتعمل دون تحميل صور خارجية.</div>');return}
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x091827);
+ camera=new THREE.PerspectiveCamera(38,$('viewport').clientWidth/ $('viewport').clientHeight,.1,100);camera.position.set(0,.25,zoom);
+ renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize($('viewport').clientWidth,$('viewport').clientHeight);renderer.outputEncoding=THREE.sRGBEncoding;$('viewport').appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xd9efff,0x18283a,1.15));const key=new THREE.DirectionalLight(0xffffff,2);key.position.set(-3,4,7);scene.add(key);const rim=new THREE.PointLight(0x48d3e5,1.3,16);rim.position.set(3,1,3);scene.add(rim);
+ const back=new THREE.Mesh(new THREE.CircleGeometry(3.5,80),new THREE.MeshBasicMaterial({color:0x102b43}));back.position.z=-1.5;back.scale.set(1.7,1,1);scene.add(back);
+ makeEye(-1.22,'left');makeEye(1.22,'right');
+ const nose=new THREE.Mesh(new THREE.ConeGeometry(.18,.7,28),mat(0x8398aa,.8));nose.rotation.x=Math.PI/2;nose.position.set(0,-.12,.05);scene.add(nose);
+ const grid=new THREE.GridHelper(7,22,0x294d68,0x183148);grid.position.set(0,-1.15,-.5);scene.add(grid);
+ window.addEventListener('resize',()=>{if(!renderer)return;camera.aspect=$('viewport').clientWidth/$('viewport').clientHeight;camera.updateProjectionMatrix();renderer.setSize($('viewport').clientWidth,$('viewport').clientHeight)});
+ renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});
+ renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;rotY+=(e.clientX-lastX)*.006;rotX+=(e.clientY-lastY)*.004;rotX=Math.max(-.6,Math.min(.6,rotX));lastX=e.clientX;lastY=e.clientY;});
+ renderer.domElement.addEventListener('pointerup',()=>drag=false);renderer.domElement.addEventListener('pointercancel',()=>drag=false);
+ renderer.domElement.addEventListener('wheel',e=>{zoom=Math.max(5,Math.min(10,zoom+e.deltaY*.006));camera.position.z=zoom},{passive:true});
+}
+function effectiveAngle(){
+ let a=state.angle;
+ if(state.type==='incomitant')a*=state.gaze===state.weakDir?1.4:.72;
+ if($('accom').classList.contains('active')){if(state.correction==='full')a=state.hyper>=2?0:a*.2;if(state.correction==='partial')a*=.48;if(state.distance==='near'&&state.aca>67&&state.correction!=='full')a+=7}
+ if($('surgery').classList.contains('active'))a*=1-state.surgEffect;
+ return Math.max(0,a);
+}
+function render3D(){
+ if(!renderer)return;
+ const a=effectiveAngle(),rad=Math.min(.43,a/60*.43);let l=rad,r=-rad;
+ if(state.fixation==='uniR')l=0;if(state.fixation==='uniL')r=0;
+ if(state.fixation==='alternating'){if(Math.floor(anim*2)%2===0)l=0;else r=0}
+ const g={primary:[0,0],left:[-.13,0],right:[.13,0],up:[0,.12],down:[0,-.12]}[state.gaze]||[0,0];
+ eyes[0].rotation.y=l+g[0];eyes[1].rotation.y=r+g[0];
+ eyes.forEach(e=>{e.rotation.x=g[1];e.userData.cover.visible=state.cover&&e.userData.side==='left'});
+ muscles.forEach(m=>m.visible=$('muscleToggle').classList.contains('active'));
+ scene.rotation.y=rotY;scene.rotation.x=rotX;
+ $('angleValue').textContent=Math.round(a)+' Δ';$('typeValue').textContent=state.type==='comitant'?'Comitant':'Incomitant';
+ $('angleLabel').textContent='Deviation: '+Math.round(a)+' Δ';$('sceneStatus').textContent=a<1?'Alignment: corrected / near straight':'Medial deviation: '+Math.round(a)+' Δ';
+ $('modeLabel').textContent=$('surgery').classList.contains('active')?'Surgical principle':$('accom').classList.contains('active')?'Accommodation model':'Eye anatomy';
+ renderer.render(scene,camera);
+}
+function loop(){requestAnimationFrame(loop);anim+=.016;render3D()}
+init3D();loop();
+
+// Main tabs
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');render3D()}));
+document.querySelectorAll('.showTab').forEach(b=>b.addEventListener('click',()=>{document.querySelector(`.tab[data-tab="${b.dataset.target}"]`).click();window.scrollTo({top:0,behavior:'smooth'})}));
+
+// Controls
+$('angle').addEventListener('input',e=>{state.angle=+e.target.value;$('angleOut').textContent=state.angle+' Δ';render3D()});
+$('type').addEventListener('change',e=>{state.type=e.target.value;render3D()});
+$('fixation').addEventListener('change',e=>{state.fixation=e.target.value;render3D()});
+$('weakDir').addEventListener('change',e=>{state.weakDir=e.target.value;render3D()});
+document.querySelectorAll('.gaze').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.gaze').forEach(x=>x.classList.remove('active'));b.classList.add('active');state.gaze=b.dataset.gaze;render3D()}));
+$('muscleToggle').addEventListener('click',e=>{e.currentTarget.classList.toggle('active');render3D()});
+$('coverToggle').addEventListener('click',e=>{e.currentTarget.classList.toggle('active');state.cover=e.currentTarget.classList.contains('active');render3D()});
+$('resetView').addEventListener('click',()=>{rotY=0;rotX=0;zoom=7.4;if(camera)camera.position.z=zoom;render3D()});
+
+// 4K export of the actual 3D canvas
+$('export3d').addEventListener('click',()=>{
+ if(!renderer){alert('محرك 3D غير متاح حالياً. يمكنك تصدير الرسومات الست أدناه بدقة 4K.');return}
+ const w=$('viewport').clientWidth,h=$('viewport').clientHeight;
+ try{renderer.setSize(3840,2160,false);camera.aspect=16/9;camera.updateProjectionMatrix();render3D();const a=document.createElement('a');a.download='Esotropia-3D-Scene-4K.png';a.href=renderer.domElement.toDataURL('image/png');a.click()}
+ catch(e){alert('تعذر التصدير بهذا المتصفح. جرّب متصفح سطح المكتب.')}
+ renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();render3D();
+});
+
+// Export each embedded SVG as a real 4K PNG
+document.querySelectorAll('.exportSvg').forEach(btn=>btn.addEventListener('click',()=>{
+ const svg=$(btn.dataset.svg),clone=svg.cloneNode(true);clone.setAttribute('xmlns','http://www.w3.org/2000/svg');clone.setAttribute('width','3840');clone.setAttribute('height','2160');
+ const xml=new XMLSerializer().serializeToString(clone),blob=new Blob([xml],{type:'image/svg+xml;charset=utf-8'}),url=URL.createObjectURL(blob),img=new Image();
+ img.onload=()=>{const canvas=document.createElement('canvas');canvas.width=3840;canvas.height=2160;const ctx=canvas.getContext('2d');ctx.fillStyle='#eaf2f7';ctx.fillRect(0,0,3840,2160);const ratio=Math.min(3840/svg.viewBox.baseVal.width,2160/svg.viewBox.baseVal.height);const w=svg.viewBox.baseVal.width*ratio,h=svg.viewBox.baseVal.height*ratio;ctx.drawImage(img,(3840-w)/2,(2160-h)/2,w,h);const a=document.createElement('a');a.download=btn.dataset.svg+'-4K.png';a.href=canvas.toDataURL('image/png');a.click();URL.revokeObjectURL(url)};
+ img.onerror=()=>{URL.revokeObjectURL(url);alert('تعذر تصدير الرسم في هذا المتصفح.')};img.src=url;
+}));
+
+// Examination steps
+const examSteps={
+ cover:['1. اطلب تثبيت النظر على هدف واضح.','2. غطِّ عيناً واحدة وراقب العين الأخرى.','3. ارفع الغطاء ولاحظ حركة إعادة التثبيت.','4. كرر الاختبار للعين المقابلة.'],
+ alternate:['1. اطلب تثبيت النظر على الهدف.','2. انقل الغطاء من عين إلى أخرى دون استعادة fusion.','3. راقب حركة إعادة التثبيت في كل عين.','4. قدّر total deviation باستخدام المنشور.'],
+ prism:['1. ضع المنشور أمام العين حسب اتجاه الانحراف.','2. نفّذ Alternate Cover Test.','3. عدّل قوة المنشور حتى تختفي حركة إعادة التثبيت.','4. سجّل قيمة المنشور عند neutralization.']
+};
+function drawSteps(){const a=examSteps[$('testKind').value];$('testSteps').innerHTML=a.map((s,i)=>`<div class="step ${i===testStep?'active':''}">${s}</div>`).join('')}
+function explainTest(){const k=$('testKind').value;$('testExplain').textContent=k==='cover'?'Cover–Uncover يساعد في كشف manifest deviation وملاحظة حركة إعادة التثبيت.':k==='alternate'?'Alternate cover يفصل fusion ويكشف مقدار الانحراف الكلي.':'Prism cover يستخدم المنشور لمعادلة حركة إعادة التثبيت وتقدير زاوية الانحراف.'}
+$('testKind').addEventListener('change',()=>{testStep=0;drawSteps();explainTest()});
+$('runTest').addEventListener('click',()=>{testStep=0;drawSteps();state.cover=true;render3D();if(testTimer)clearInterval(testTimer);testTimer=setInterval(()=>{testStep=Math.min(3,testStep+1);drawSteps();if(testStep===3){clearInterval(testTimer);testTimer=null}},1100)});
+$('nextTest').addEventListener('click',()=>{testStep=Math.min(3,testStep+1);drawSteps()});
+$('resetTest').addEventListener('click',()=>{if(testTimer)clearInterval(testTimer);testTimer=null;testStep=0;state.cover=false;drawSteps();render3D()});
+$('prism').addEventListener('input',e=>{$('prismOut').textContent=e.target.value+' Δ';$('prismValue').textContent=e.target.value+' Δ';$('prismDiff').textContent=Math.abs(+e.target.value-Math.round(effectiveAngle()))+' Δ'});
+drawSteps();explainTest();
+
+// Accommodation
+function updateAccom(){const near=state.distance==='near';$('accomDistance').textContent=near?'Near':'Distance';$('accomState').textContent=state.correction==='full'?'Full correction':state.correction==='partial'?'Residual deviation':near&&state.aca>67?'Convergence excess pattern':'Refractive component'}
+$('hyper').addEventListener('input',e=>{$('hyperOut').textContent='+'+(+e.target.value).toFixed(2)+' D';state.hyper=+e.target.value;updateAccom();render3D()});
+$('aca').addEventListener('input',e=>{$('acaOut').textContent=e.target.value<34?'منخفض':e.target.value<67?'متوسط':'مرتفع';state.aca=+e.target.value;updateAccom();render3D()});
+document.querySelectorAll('.dist').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.dist').forEach(x=>x.classList.remove('active'));b.classList.add('active');state.distance=b.dataset.distance;updateAccom();render3D()}));
+$('correction').addEventListener('change',e=>{state.correction=e.target.value;updateAccom();render3D()});updateAccom();
+
+// Surgery: qualitative illustration only
+function updateSurgery(){const mr=+$('mr').value,lr=+$('lr').value;let eff=Math.min(.75,mr*.0048+lr*.0035);if($('surgPattern').value==='bilateral')eff*=.85;if($('surgPattern').value==='mr')eff=mr*.005;state.surgEffect=eff;$('mrOut').textContent=mr+'%';$('lrOut').textContent=lr+'%';$('surgEffect').textContent=Math.round(eff*100)+'%';$('surgStatus').textContent=eff===0?'قبل الإجراء':eff<.25?'تأثير توضيحي محدود':eff<.5?'تأثير متوسط':'تأثير بصري أكبر';render3D()}
+['mr','lr','surgPattern'].forEach(id=>$(id).addEventListener('input',updateSurgery));$('surgPattern').addEventListener('change',updateSurgery);
+$('resetSurg').addEventListener('click',()=>{$('mr').value=0;$('lr').value=0;updateSurgery()});
+
+// Clinical cases from lecture topics
+const cases={
+ infantile:{title:'Early-onset / Infantile Esotropia',p:'انحراف إنسي يظهر خلال الأشهر الستة الأولى لدى رضيع طبيعي دون خطأ انكساري مهم أو محدودية حقيقية بحركة العين.',c:'قد تكون الزاوية كبيرة (>30 Δ)، مع alternating fixation وcross-fixation في النظرة الجانبية. قد تظهر DVD وinferior oblique overaction لاحقاً.',m:'فحص الانكسار والعين كاملة، استبعاد المرض العضوي، ومعالجة amblyopia والخطأ الانكساري المهم. تذكر المحاضرة أهمية المحاذاة المبكرة.',q:'ما الذي قد يعطي انطباعاً كاذباً بوجود bilateral abduction deficit؟',o:['Cross-fixation','Cataract','Ptosis'],a:0,w:'Cross-fixation في النظرة الجانبية قد يحاكي bilateral abduction deficit.'},
+ full:{title:'Fully accommodative Esotropia',p:'فرط مدّ بصر مع انحراف إنسي عند عدم تصحيح الخطأ الانكساري.',c:'يختفي الانحراف وتوجد BSV بعد التصحيح البصري الكامل وفق المحاضرة.',m:'Full hyperopic correction ومتابعة الانكسار والرؤية والـ amblyopia.',q:'ما المتوقع بعد التصحيح الكامل؟',o:['يختفي الانحراف وتوجد BSV','يبقى الانحراف دون تغير','يتحول دائماً إلى exotropia'],a:0,w:'هذا هو وصف fully accommodative esotropia.'},
+ partial:{title:'Partially accommodative Esotropia',p:'انحراف إنسي يقل بعد التصحيح الكامل لفرط مدّ البصر لكنه لا يختفي.',c:'يبقى residual esotropia مع النظارات؛ يجب معالجة amblyopia قبل الجراحة.',m:'تصحيح الانكسار ومعالجة amblyopia. الجراحة عند الحاجة تستهدف الانحراف المتبقي مع النظارات.',q:'ما السمة المميزة؟',o:['يقل ولا يختفي بالتصحيح','يختفي دائماً تماماً','يحدث بعد جراحة exotropia فقط'],a:0,w:'Partially accommodative esotropia is reduced but not eliminated by full correction.'},
+ excess:{title:'Convergence Excess',p:'العينان مستقيمتان للبعيد غالباً مع esotropia عند القريب.',c:'High AC/A بسبب زيادة accommodative convergence، وقد تكون near point of accommodation طبيعية.',m:'تصحيح refractive error أولاً؛ قد تستخدم bifocals لتخفيف accommodation والتقارب التكيفي.',q:'ما النمط المرتبط بهذه الحالة؟',o:['High AC/A وحول للقريب','حول للبعيد فقط','شلل abduction دائماً'],a:0,w:'Convergence excess يرتبط بارتفاع AC/A وزيادة التقارب التكيفي.'},
+ aace:{title:'Acute Acquired Comitant Esotropia (AACE)',p:'بداية مفاجئة لحول إنسي متقارب الزاوية بعد infancy، وغالباً مع horizontal diplopia.',c:'افحص motility وpupils وoptic discs وnystagmus. اسأل عن headache وvomiting وimbalance.',m:'فحص عيني كامل وrefraction. MRI عند وجود علامات عصبية أو سمات غير نمطية. التدبير قد يشمل optical correction أو prisms أو BTX-A أو surgery حسب الحالة.',q:'أي مجموعة تعد علامات إنذار عصبي؟',o:['Headache + vomiting + imbalance','حكة بسيطة','دموع فقط'],a:0,w:'هذه من علامات الإنذار التي تستدعي تقييماً عصبياً عاجلاً.'},
+ sensory:{title:'Secondary (Sensory) Esotropia',p:'انحراف إنسي ثانوي لانخفاض أحادي في visual acuity يضعف أو يلغي fusion.',c:'قد تشمل الأسباب cataract وoptic atrophy أو hypoplasia وmacular scarring وretinoblastoma.',m:'فحص عيني كامل وفحص fundus تحت mydriasis عند الأطفال، والبحث عن السبب العضوي.',q:'ما الآلية الأساسية؟',o:['انخفاض أحادي في الرؤية يعطل fusion','زيادة accommodation فقط','زيادة طول الرمش'],a:0,w:'الانخفاض الأحادي في الرؤية قد يعطل fusion ويسبب sensory esotropia.'},
+ consecutive:{title:'Consecutive Esotropia',p:'انحراف إنسي يتبع جراحة لتصحيح exodeviation.',c:'ينتج عن surgical over-correction. تاريخ جراحة الحول الوحشي مهم.',m:'إعادة تقييم مبكرة. تذكر المحاضرة عدم ترك الحالة تستمر أكثر من 6 أسابيع دون تدخل إضافي إذا حدثت بعد جراحة intermittent exotropia لدى طفل.',q:'ما السبب النموذجي؟',o:['Over-correction بعد جراحة exodeviation','فرط مد البصر فقط','حساسية العين'],a:0,w:'Consecutive esotropia follows surgical over-correction of an exodeviation.'},
+ distance:{title:'Distance Esotropia',p:'انحراف متقطع أو ثابت للبعيد لدى شباب أصحاء وغالباً myopic.',c:'Minimal or no deviation for near، وabduction طبيعي ثنائياً.',m:'Prisms إلى حين التحسن التلقائي أو surgery في الحالات المستمرة وفق المحاضرة.',q:'أين يكون الانحراف أوضح؟',o:['Distance أكثر من near','Near فقط','أثناء النوم فقط'],a:0,w:'Distance esotropia تتميز بانحراف للبعيد مع انحراف قليل أو معدوم للقريب.'},
+ divergence:{title:'Divergence Insufficiency / ARDE',p:'Age-related distance esotropia أو sagging eye syndrome يرتبط بتغيرات bands بين lateral rectus وsuperior rectus.',c:'Distance esotropia دون near esotropia، limited supraductions، وقد يظهر ptosis وdeep superior sulcus.',m:'تقييم عيني وتمييز الأسباب الأخرى، ثم التدبير وفق الأعراض والقياسات.',q:'أي علامة قد ترافق ARDE؟',o:['Ptosis مع deep superior sulcus','RAPD دائماً','شلل حدقي ثنائي'],a:0,w:'هذه العلامات مذكورة في المحاضرة ضمن علامات sagging eye syndrome.'},
+ highmyopia:{title:'High Myopia Esotropia',p:'مريض لديه high myopia مع acquired esotropia.',c:'قد يحدث عدم استقرار في muscle pulleys مع تغير موضع superior rectus وlateral rectus؛ MRI مهم للتشخيص.',m:'التقييم التشريحي والتصوير بالرنين عند الاشتباه. تذكر المحاضرة plication للـ superior وlateral recti ضمن التدبير.',q:'ما الفحص المهم للتشخيص؟',o:['MRI','اختبار الألوان وحده','قياس ضغط العين فقط'],a:0,w:'MRI is key to the diagnosis وفق المحاضرة.'}
+};
+function renderCase(){const c=cases[$('caseSelect').value];$('caseTitle').textContent=c.title;$('casePresentation').innerHTML='<b>Presentation:</b> '+c.p;$('caseClues').innerHTML='<b>Clinical clues:</b> '+c.c;$('caseManagement').innerHTML='<b>Management:</b> '+c.m;$('caseQuestion').textContent=c.q;$('caseOptions').innerHTML=c.o.map((v,i)=>`<label class="check"><input type="radio" name="caseAns" value="${i}">${v}</label>`).join('');$('caseResult').textContent='';$('redFlagBox').style.display=$('caseSelect').value==='aace'?'block':'none'}
+$('caseSelect').addEventListener('change',renderCase);$('checkCase').addEventListener('click',()=>{const c=cases[$('caseSelect').value],v=document.querySelector('input[name="caseAns"]:checked');$('caseResult').textContent=!v?'اختر إجابة أولاً.':+v.value===c.a?'إجابة صحيحة. '+c.w:'ليست الإجابة الصحيحة. '+c.w});renderCase();
+
+// Knowledge quiz
+$('checkQuiz').addEventListener('click',()=>{const key={q1:'a',q2:'a',q3:'a',q4:'a',q5:'a'};let score=0,done=0;Object.entries(key).forEach(([q,a])=>{const v=document.querySelector(`input[name="${q}"]:checked`);if(v){done++;if(v.value===a)score++}});$('quizResult').textContent=`النتيجة: ${score}/5 — تمت الإجابة عن ${done} من 5 أسئلة.`});
+})();
+</script>
+</body>
+</html>
