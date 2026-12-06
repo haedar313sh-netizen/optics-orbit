@@ -199,7 +199,12 @@ function init(){
  if(!window.THREE){view.innerHTML='<div style="padding:30px;color:#fff">يتطلب عرض النموذج اتصالاً بالإنترنت لتحميل مكتبة Three.js.</div>';return}
  scene=new THREE.Scene();scene.background=new THREE.Color(0x091827);
  camera=new THREE.PerspectiveCamera(36,view.clientWidth/view.clientHeight,.1,100);camera.position.set(0,.3,zoom);
- renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});
+ try {
+  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});
+ } catch (error) {
+  view.textContent='تعذّر تشغيل العرض ثلاثي الأبعاد. تحقق من دعم WebGL في المتصفح.';
+  return;
+ }
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(view.clientWidth,view.clientHeight);renderer.outputEncoding=THREE.sRGBEncoding;renderer.shadowMap.enabled=true;view.appendChild(renderer.domElement);
  scene.add(new THREE.HemisphereLight(0xd9f1ff,0x17283b,1.2));
  const key=new THREE.DirectionalLight(0xffffff,2.15);key.position.set(-3,4,7);scene.add(key);
@@ -229,30 +234,67 @@ function effectiveAngle(){
  return Math.max(0,a);
 }
 function setScene(){
- if(!renderer)return;
  const a=effectiveAngle(),rad=Math.min(.45,a/60*.45);
  let r=rad,l=-rad,fix=state.fixation,gazeName=state.gaze;
- if(state.motionMode==='alternate'&&motionPlaying)fix=Math.floor(motionProgress*6)%2===0?'uniR':'uniL';
- if(state.motionMode==='gaze'&&motionPlaying){const seq=['primary','right','primary','left','primary','up','down'];gazeName=seq[Math.min(seq.length-1,Math.floor(motionProgress*seq.length))]}
+ if(state.motionMode==='alternate')fix=Math.floor(motionProgress*6)%2===0?'uniR':'uniL';
+ if(state.motionMode==='gaze'){const seq=['primary','right','primary','left','primary','up','down'];gazeName=seq[Math.min(seq.length-1,Math.floor(motionProgress*seq.length))]}
  if(fix==='uniR')l=0;if(fix==='uniL')r=0;
  if(fix==='alternating'){const alt=Math.floor(animTime*2)%2===0;if(alt)l=0;else r=0}
  const gaze={primary:[0,0],left:[-.13,0],right:[.13,0],up:[0,.12],down:[0,-.12]}[gazeName]||[0,0];
+ if(renderer){
  eyes[0].rotation.y=r+gaze[0];eyes[1].rotation.y=l+gaze[0];
  eyes.forEach(e=>{e.rotation.x=gaze[1];e.userData.cover.visible=state.cover&&e.userData.side==='R'});
  scene.rotation.y=rotY;scene.rotation.x=rotX;
  const showMuscles=$('muscleToggle')?.classList.contains('active')!==false,focus=$('muscleFocus')?.value||'all';
  muscles.forEach(m=>m.visible=showMuscles&&(focus==='all'||m.userData.id===focus));
+ renderer.render(scene,camera);
+ }
  $('angleValue').textContent=Math.round(a)+' Δ';$('typeValue').textContent=state.type==='comitant'?'Comitant':'Incomitant';
  $('overlayAngle').textContent='Deviation: '+Math.round(a)+' Δ';
  $('sceneStatus').textContent=a<1?'Alignment: corrected / near straight':'Medial deviation: '+Math.round(a)+' Δ';
  $('overlayMode').textContent=$('surgery').classList.contains('active')?'Surgical response view':$('exam').classList.contains('active')?'Clinical examination view':$('accom').classList.contains('active')?'Accommodation view':'Anatomy view';
- renderer.render(scene,camera);
+ $('prismDiff').textContent=Math.abs(Number($('prism').value)-Math.round(a))+' Δ';
 }
 function tick(now){raf=requestAnimationFrame(tick);animTime+=.016;if(!lastFrame)lastFrame=now;const dt=Math.min(.05,(now-lastFrame)/1000);lastFrame=now;
- if(motionPlaying){motionProgress+=dt/10;if(motionProgress>=1)motionProgress=0;$('motionTimeline').value=Math.round(motionProgress*100);$('motionOut').textContent=Math.round(motionProgress*100)+'%';$('motionStatus').textContent='المحاكاة تعمل — '+Math.round(motionProgress*100)+'%';setScene()}
+ if(motionPlaying){motionProgress=(motionProgress+dt/10)%1;updateMotion('المحاكاة تعمل')}
  else if(state.fixation==='alternating')setScene()
 }
-init();tick();
+function updateMotion(status){
+ const percent=Math.round(motionProgress*100);
+ $('motionTimeline').value=percent;
+ $('motionOut').textContent=percent+'%';
+ $('motionStatus').textContent=status+' — '+percent+'%';
+ setScene();
+}
+$('play4d').addEventListener('click',()=>{
+ state.motionMode=$('motionMode').value;
+ if(motionProgress===1)motionProgress=0;
+ motionPlaying=true;
+ updateMotion('المحاكاة تعمل');
+});
+$('pause4d').addEventListener('click',()=>{
+ motionPlaying=false;
+ updateMotion('الحركة متوقفة مؤقتاً');
+});
+$('reset4d').addEventListener('click',()=>{
+ motionPlaying=false;
+ state.motionMode=null;
+ motionProgress=0;
+ updateMotion('الحركة متوقفة');
+});
+$('motionMode').addEventListener('change',()=>{
+ state.motionMode=$('motionMode').value;
+ motionProgress=0;
+ updateMotion(motionPlaying?'المحاكاة تعمل':'معاينة الحركة');
+});
+$('motionTimeline').addEventListener('input',()=>{
+ motionPlaying=false;
+ state.motionMode=$('motionMode').value;
+ motionProgress=Number($('motionTimeline').value)/100;
+ updateMotion('معاينة الحركة');
+});
+$('muscleFocus').addEventListener('change',setScene);
+init();requestAnimationFrame(tick);
 
 function bindRange(id,out,fn,formatter){$(id).addEventListener('input',()=>{const v=Number($(id).value);if(fn)fn(v);$(out).textContent=formatter?formatter(v):v;setScene()})}
 bindRange('angle','angleOut',v=>state.angle=v,v=>v+' Δ');
