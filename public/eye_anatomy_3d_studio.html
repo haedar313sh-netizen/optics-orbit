@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>استوديو تشريح العين ثلاثي الأبعاد - محاكاة تفاعلية</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg-dark: #070b14;
+    --panel-bg: rgba(15, 23, 42, 0.85);
+    --border-color: rgba(56, 189, 248, 0.25);
+    --accent: #38bdf8;
+    --accent-glow: rgba(56, 189, 248, 0.4);
+    --gold: #fbbf24;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Cairo', sans-serif;
+    user-select: none;
+  }
+
+  body {
+    background: radial-gradient(circle at center, #0f172a 0%, #05080f 100%);
+    color: var(--text-main);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 24px;
+    background: rgba(7, 11, 20, 0.9);
+    border-bottom: 1px solid var(--border-color);
+    z-index: 20;
+    backdrop-filter: blur(10px);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #38bdf8, #0284c7, #0f172a);
+    box-shadow: 0 0 15px var(--accent-glow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .brand h1 {
+    font-size: 1.15rem;
+    font-weight: 800;
+    background: linear-gradient(90deg, #fff, #38bdf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .top-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    background: rgba(30, 41, 59, 0.8);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    padding: 7px 14px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn:hover {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .btn.active {
+    background: linear-gradient(135deg, #0284c7, #38bdf8);
+    color: #05080f;
+    font-weight: 800;
+    box-shadow: 0 0 16px var(--accent-glow);
+    border-color: transparent;
+  }
+
+  .btn.reel-btn {
+    background: linear-gradient(135deg, #f59e0b, #fbbf24);
+    color: #0f172a;
+    font-weight: 800;
+    border: none;
+  }
+
+  .btn.reel-btn.playing {
+    background: linear-gradient(135deg, #ef4444, #f87171);
+    color: #fff;
+  }
+
+  /* Main Stage */
+  .workspace {
+    position: relative;
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+  }
+
+  #eyeCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+
+  #eyeCanvas:active {
+    cursor: grabbing;
+  }
+
+  /* Floating Left Parts List */
+  .parts-sidebar {
+    position: absolute;
+    right: 18px;
+    top: 18px;
+    bottom: 95px;
+    width: 220px;
+    background: var(--panel-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 12px;
+    backdrop-filter: blur(12px);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+    z-index: 10;
+  }
+
+  .parts-sidebar h3 {
+    font-size: 0.85rem;
+    color: var(--accent);
+    margin-bottom: 4px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .part-item {
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+    background: rgba(255,255,255,0.03);
+  }
+
+  .part-item:hover {
+    background: rgba(56, 189, 248, 0.12);
+  }
+
+  .part-item.selected {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  .color-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* Floating Info Card (Right/Left) */
+  .info-card {
+    position: absolute;
+    left: 18px;
+    top: 18px;
+    width: 320px;
+    background: var(--panel-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    padding: 18px;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+    z-index: 10;
+    transition: all 0.3s ease;
+  }
+
+  .info-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .info-card h2 {
+    font-size: 1.25rem;
+    margin-bottom: 2px;
+    color: #fff;
+  }
+
+  .info-card .en-title {
+    font-size: 0.8rem;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .info-card p {
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: #cbd5e1;
+    margin-bottom: 12px;
+  }
+
+  .info-func {
+    background: rgba(2, 132, 199, 0.15);
+    border-right: 3px solid var(--accent);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    color: #e0f2fe;
+  }
+
+  /* Bottom Controls Dock */
+  .bottom-dock {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--panel-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    backdrop-filter: blur(14px);
+    z-index: 15;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 95vw;
+  }
+
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 145px;
+  }
+
+  .control-group label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+  }
+
+  .control-group label span {
+    color: var(--accent);
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    background: #1e293b;
+    border-radius: 5px;
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  .vision-modes {
+    display: flex;
+    gap: 6px;
+    background: rgba(15, 23, 42, 0.9);
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .mode-pill {
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: 0.2s;
+  }
+
+  .mode-pill.active {
+    background: var(--accent);
+    color: #05080f;
+  }
+
+  /* Reel Subtitle Banner */
+  .reel-caption {
+    position: absolute;
+    bottom: 92px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(5, 8, 15, 0.88);
+    border: 1px solid var(--gold);
+    padding: 10px 22px;
+    border-radius: 30px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #fff;
+    box-shadow: 0 0 25px rgba(251, 191, 36, 0.25);
+    display: none;
+    z-index: 16;
+    text-align: center;
+    max-width: 85vw;
+  }
+
+  @media (max-width: 900px) {
+    .parts-sidebar {
+      display: none;
+    }
+    .info-card {
+      width: 270px;
+      padding: 12px;
+      top: 10px;
+      left: 10px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">👁️</div>
+    <div>
+      <h1>استوديو تشريح العين ثلاثي الأبعاد (3D)</h1>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="btn reel-btn" id="btnReelTour" onclick="toggleReelTour()">🎬 جولة الريلز التلقائية</button>
+    <button class="btn active" id="btnLightRays" onclick="toggleRays()">☀️ أشعة الضوء</button>
+    <button class="btn" id="btnCrossSection" onclick="toggleSection()">🔪 مقطع عرضي</button>
+    <button class="btn" onclick="resetCamera()">🔄 إعادة الضبط</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <canvas id="eyeCanvas"></canvas>
+
+  <!-- Sidebar List -->
+  <aside class="parts-sidebar" id="partsList">
+    <h3>طبقات ومكونات العين</h3>
+  </aside>
+
+  <!-- Anatomical Detail Card -->
+  <div class="info-card" id="infoCard">
+    <span class="info-badge" id="partBadge">التشريح البصري التفاعلي</span>
+    <h2 id="partTitle">العين البشرية (نظرة شاملة)</h2>
+    <span class="en-title" id="partEn">Human Eye Anatomy</span>
+    <p id="partDesc">اسحب بالماوس أو الإصبع لتدوير مجسم العين بزوايا 3D، واستخدم شريط "تفكيك الطبقات" لفصل مكونات العين ومشاهدة آلية انكسار الضوء.</p>
+    <div class="info-func" id="partFunc">
+      <strong>💡 تلميح:</strong> اضغط على "جولة الريلز التلقائية" لمشاهدة عرض سينمائي متكامل يشرح كل طبقة بالترتيب.
+    </div>
+  </div>
+
+  <!-- Cinematic Reel Subtitle -->
+  <div class="reel-caption" id="reelCaption"></div>
+
+  <!-- Bottom Interactive Controls -->
+  <div class="bottom-dock">
+    <div class="control-group">
+      <label>تفكيك الطبقات (Explode) <span id="explodeVal">0%</span></label>
+      <input type="range" id="explodeSlider" min="0" max="100" value="0">
+    </div>
+
+    <div class="control-group">
+      <label>شدة الإضاءة (الحدقة) <span id="lightVal">50%</span></label>
+      <input type="range" id="lightSlider" min="10" max="100" value="50">
+    </div>
+
+    <div class="control-group">
+      <label>مسافة الجسم (العدسة) <span id="focusVal">متوسط</span></label>
+      <input type="range" id="focusSlider" min="1" max="100" value="50">
+    </div>
+
+    <div class="control-group" style="min-width: auto;">
+      <label>حالة الإبصار والعدسة التصحيحية</label>
+      <div class="vision-modes">
+        <div class="mode-pill active" data-mode="normal" onclick="setVisionMode('normal', this)">طبيعي</div>
+        <div class="mode-pill" data-mode="myopia" onclick="setVisionMode('myopia', this)">قصر نظر</div>
+        <div class="mode-pill" data-mode="hyperopia" onclick="setVisionMode('hyperopia', this)">طول نظر</div>
+        <div class="mode-pill" data-mode="corrected" onclick="setVisionMode('corrected', this)">مع عدسة طبية</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('eyeCanvas');
+const ctx = canvas.getContext('2d');
+
+let width, height;
+function resize() {
+  width = canvas.width = canvas.offsetWidth;
+  height = canvas.height = canvas.offsetHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+// Anatomical Data
+const eyeParts = [
+  {
+    id: 'cornea',
+    name: 'القرنية',
+    en: 'Cornea',
+    color: '#38bdf8',
+    offsetX: -155,
+    explodeMult: -1.6,
+    desc: 'النافذة الأمامية الشفافة المقوسة للعين. تخلو من الأوعية الدموية وتستمد الأكسجين من الدموع والهواء.',
+    func: 'الوظيفة: مسؤولة عن نحو 70% من قوة تركيز وكسر أشعة الضوء الداخلة إلى العين.'
+  },
+  {
+    id: 'iris',
+    name: 'القزحية والحدقة',
+    en: 'Iris & Pupil',
+    color: '#0ea5e9',
+    offsetX: -115,
+    explodeMult: -1.1,
+    desc: 'حلقة عضلية ملونة تحيط بفتحة مركزية سوداء تُسمى الحدقة (البؤبؤ).',
+    func: 'الوظيفة: تتحكم في كمية الضوء الداخل عبر تضييق الحدقة في الضوء الساطع وتوسيعها في الظلام.'
+  },
+  {
+    id: 'lens',
+    name: 'العدسة البلورية',
+    en: 'Crystalline Lens',
+    color: '#a5f3fc',
+    offsetX: -75,
+    explodeMult: -0.6,
+    desc: 'تركيب مرن شفاف يقع خلف القزحية مباشرة، تحيط به العضلات الهدبية.',
+    func: 'الوظيفة: تغيّر درجة تحدبها (عملية التكيف) لتركيز الأجسام القريبة والبعيدة بدقة على الشبكية.'
+  },
+  {
+    id: 'vitreous',
+    name: 'الجسم الزجاجي',
+    en: 'Vitreous Humor',
+    color: '#6366f1',
+    offsetX: 0,
+    explodeMult: 0,
+    desc: 'مادة هلامية شفافة تشكل نحو 80% من حجم مقلة العين وتملأ التجويف الخلفي.',
+    func: 'الوظيفة: يحافظ على الشكل الكروي للعين ويثبّت الشبكية في مكانها ويسمح بمرور الضوء.'
+  },
+  {
+    id: 'retina',
+    name: 'الشبكية',
+    en: 'Retina',
+    color: '#f43f5e',
+    offsetX: 85,
+    explodeMult: 0.65,
+    desc: 'الطبقة الداخلية الحساسة للضوء في مؤخرة العين، وتحتوي على ملايين الخلايا العصوية والمخروطية.',
+    func: 'الوظيفة: تستقبل الصورة الضوئية المقلوبة وتحولها إلى نبضات كهربائية عصبية.'
+  },
+  {
+    id: 'choroid',
+    name: 'المشيمية والصلبة',
+    en: 'Choroid & Sclera',
+    color: '#e2e8f0',
+    offsetX: 110,
+    explodeMult: 1.15,
+    desc: 'الصلبة هي الغلاف الأبيض الخارجي المتين، وتحتها المشيمية الغنية بالأوعية الدموية.',
+    func: 'الوظيفة: حماية العين ومنحها الصلابة، وتغذية الشبكية بالأكسجين ومنع انعكاس الضوء الداخلي.'
+  },
+  {
+    id: 'optic',
+    name: 'العصب البصري',
+    en: 'Optic Nerve',
+    color: '#fbbf24',
+    offsetX: 165,
+    explodeMult: 1.7,
+    desc: 'حزمة تضم أكثر من مليون ليف عصبي تنطلق من مؤخرة الشبكية نحو الدماغ.',
+    func: 'الوظيفة: نقل الإشارات البصرية إلى الفص القذالي في الدماغ لتفسيرها كصورة معتدلة.'
+  }
+];
+
+// State
+let rotY = 0.35;
+let rotX = 0.08;
+let zoom = 1.0;
+let explode = 0;
+let lightIntensity = 50;
+let focusDist = 50;
+let visionMode = 'normal';
+let prevErrorMode = 'myopia';
+let showRays = true;
+let crossSection = true;
+let selectedPart = null;
+let isDragging = false;
+let lastMouse = { x: 0, y: 0 };
+let time = 0;
+let isTouring = false;
+let tourTimer = null;
+
+// Populate Sidebar
+const partsListEl = document.getElementById('partsList');
+eyeParts.forEach(part => {
+  const div = document.createElement('div');
+  div.className = 'part-item';
+  div.id = 'item-' + part.id;
+  div.innerHTML = `<span>${part.name}</span><span class="color-dot" style="background:${part.color}; box-shadow:0 0 8px ${part.color}"></span>`;
+  div.onclick = () => selectPart(part);
+  partsListEl.appendChild(div);
+});
+
+function selectPart(part) {
+  selectedPart = part;
+  document.querySelectorAll('.part-item').forEach(el => el.classList.remove('selected'));
+  const activeEl = document.getElementById('item-' + part.id);
+  if (activeEl) activeEl.classList.add('selected');
+
+  document.getElementById('partBadge').textContent = 'جزء تشريحي محدد';
+  document.getElementById('partTitle').textContent = part.name;
+  document.getElementById('partEn').textContent = part.en;
+  document.getElementById('partDesc').textContent = part.desc;
+  document.getElementById('partFunc').innerHTML = `<strong>${part.func.split(':')[0]}:</strong>${part.func.split(':')[1]}`;
+}
+
+// Controls Listeners
+const explodeSlider = document.getElementById('explodeSlider');
+explodeSlider.addEventListener('input', e => {
+  explode = parseFloat(e.target.value) / 100;
+  document.getElementById('explodeVal').textContent = e.target.value + '%';
+});
+
+const lightSlider = document.getElementById('lightSlider');
+lightSlider.addEventListener('input', e => {
+  lightIntensity = parseFloat(e.target.value);
+  document.getElementById('lightVal').textContent = e.target.value + '%';
+});
+
+const focusSlider = document.getElementById('focusSlider');
+focusSlider.addEventListener('input', e => {
+  focusDist = parseFloat(e.target.value);
+  const label = focusDist < 35 ? 'قريب جداً' : (focusDist > 70 ? 'بعيد' : 'متوسط');
+  document.getElementById('focusVal').textContent = label;
+});
+
+function setVisionMode(mode, el) {
+  if (mode === 'myopia' || mode === 'hyperopia') {
+    prevErrorMode = mode;
+  }
+  visionMode = mode;
+  document.querySelectorAll('.mode-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function toggleRays() {
+  showRays = !showRays;
+  document.getElementById('btnLightRays').classList.toggle('active', showRays);
+}
+
+function toggleSection() {
+  crossSection = !crossSection;
+  document.getElementById('btnCrossSection').classList.toggle('active', crossSection);
+}
+
+function resetCamera() {
+  stopTour();
+  rotY = 0.35;
+  rotX = 0.08;
+  zoom = 1.0;
+  explode = 0;
+  explodeSlider.value = 0;
+  document.getElementById('explodeVal').textContent = '0%';
+}
+
+// Mouse & Touch Rotation
+canvas.addEventListener('mousedown', e => {
+  isDragging = true;
+  lastMouse = { x: e.clientX, y: e.clientY };
+});
+window.addEventListener('mouseup', () => isDragging = false);
+window.addEventListener('mousemove', e => {
+  if (!isDragging) return;
+  const dx = e.clientX - lastMouse.x;
+  const dy = e.clientY - lastMouse.y;
+  rotY += dx * 0.008;
+  rotX = Math.max(-0.7, Math.min(0.7, rotX + dy * 0.008));
+  lastMouse = { x: e.clientX, y: e.clientY };
+});
+
+canvas.addEventListener('touchstart', e => {
+  if (e.touches.length === 1) {
+    isDragging = true;
+    lastMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }
+});
+window.addEventListener('touchend', () => isDragging = false);
+window.addEventListener('touchmove', e => {
+  if (!isDragging || e.touches.length !== 1) return;
+  const dx = e.touches[0].clientX - lastMouse.x;
+  const dy = e.touches[0].clientY - lastMouse.y;
+  rotY += dx * 0.008;
+  rotX = Math.max(-0.7, Math.min(0.7, rotX + dy * 0.008));
+  lastMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+});
+
+canvas.addEventListener('wheel', e => {
+  zoom = Math.max(0.65, Math.min(1.6, zoom - e.deltaY * 0.0008));
+});
+
+// Cinematic Auto-Tour (Reels Style)
+function toggleReelTour() {
+  if (isTouring) {
+    stopTour();
+  } else {
+    startTour();
+  }
+}
+
+function startTour() {
+  isTouring = true;
+  const btn = document.getElementById('btnReelTour');
+  btn.classList.add('playing');
+  btn.innerHTML = '⏹️ إيقاف الجولة';
+  const captionEl = document.getElementById('reelCaption');
+  captionEl.style.display = 'block';
+
+  let step = 0;
+  const steps = [
+    { rotY: 0.45, explode: 0.75, part: eyeParts[0], text: '1️⃣ يبدأ الضوء رحلته عبر القرنية الشفافة التي تكسر 70% من الأشعة' },
+    { rotY: 0.35, explode: 0.75, part: eyeParts[1], text: '2️⃣ تنظم القزحية والحدقة كمية الضوء الداخل تماماً كفتحة الكاميرا' },
+    { rotY: 0.25, explode: 0.75, part: eyeParts[2], text: '3️⃣ تتكيف العدسة البلورية بتغيير تحدبها لتركيز الصورة بدقة' },
+    { rotY: 0.15, explode: 0.65, part: eyeParts[3], text: '4️⃣ يعبر الضوء الجسم الزجاجي الشفاف الذي يحفظ استدارة العين' },
+    { rotY: 0.08, explode: 0.65, part: eyeParts[4], text: '5️⃣ تسقط الصورة مقلوبة على الشبكية فتُحولها إلى إشارات كهربائية' },
+    { rotY: -0.15, explode: 0.75, part: eyeParts[6], text: '6️⃣ ينقل العصب البصري الإشارات إلى الدماغ لتراها صورة واضحة معتدلة!' },
+    { rotY: 0.12, explode: 0.0, part: null, text: '✨ جرب الآن تحريك المجسم وتغيير شدة الإضاءة وحالات الإبصار بنفسك!' }
+  ];
+
+  function runStep() {
+    if (!isTouring) return;
+    if (step >= steps.length) {
+      stopTour();
+      return;
+    }
+    const s = steps[step];
+    captionEl.textContent = s.text;
+    if (s.part) selectPart(s.part);
+    
+    // Smooth interpolation target
+    targetTourState = { rotY: s.rotY, explode: s.explode };
+    step++;
+    tourTimer = setTimeout(runStep, 3400);
+  }
+  runStep();
+}
+
+let targetTourState = null;
+
+function stopTour() {
+  isTouring = false;
+  targetTourState = null;
+  clearTimeout(tourTimer);
+  const btn = document.getElementById('btnReelTour');
+  btn.classList.remove('playing');
+  btn.innerHTML = '🎬 جولة الريلز التلقائية';
+  document.getElementById('reelCaption').style.display = 'none';
+}
+
+// 3D Projection Helper
+function project3D(x, y, z) {
+  // Rotate around Y
+  const cosY = Math.cos(rotY);
+  const sinY = Math.sin(rotY);
+  let x1 = x * cosY - z * sinY;
+  let z1 = z * cosY + x * sinY;
+
+  // Rotate around X
+  const cosX = Math.cos(rotX);
+  const sinX = Math.sin(rotX);
+  let y2 = y * cosX - z1 * sinX;
+  let z2 = z1 * cosX + y * sinX;
+
+  const fov = 700;
+  const scale = (fov / (fov + z2)) * zoom * Math.min(width, height) / 680;
+  return {
+    x: width / 2 + x1 * scale,
+    y: height / 2 + y2 * scale,
+    scale: scale,
+    z: z2
+  };
+}
+
+// Draw 3D Ring / Ellipsoid Slice
+function draw3DRing(cx, rx, ry, color, fillAlpha, strokeAlpha, lineWidth = 2) {
+  const segments = 48;
+  ctx.beginPath();
+  for (let i = 0; i <= segments; i++) {
+    const theta = (i / segments) * Math.PI * 2;
+    const py = Math.cos(theta) * ry;
+    const pz = Math.sin(theta) * rx;
+    const p = project3D(cx, py, pz);
+    if (i === 0) ctx.moveTo(p.x, p.y);
+    else ctx.lineTo(p.x, p.y);
+  }
+  ctx.closePath();
+  if (fillAlpha > 0) {
+    ctx.fillStyle = hexToRgba(color, fillAlpha);
+    ctx.fill();
+  }
+  if (strokeAlpha > 0) {
+    ctx.strokeStyle = hexToRgba(color, strokeAlpha);
+    ctx.lineWidth = lineWidth;
+    ctx.stroke();
+  }
+}
+
+function hexToRgba(hex, alpha) {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+// Main Render Loop
+function draw() {
+  time += 0.03;
+  ctx.clearRect(0, 0, width, height);
+
+  // Smooth tour transitions
+  if (isTouring && targetTourState) {
+    rotY += (targetTourState.rotY - rotY) * 0.05;
+    explode += (targetTourState.explode - explode) * 0.06;
+    explodeSlider.value = Math.round(explode * 100);
+    document.getElementById('explodeVal').textContent = Math.round(explode * 100) + '%';
+  }
+
+  // Subtle background grid / particles
+  drawAmbientGrid();
+
+  const expDist = explode * 150;
+  const R = 135; // Eye radius
+
+  // Dynamic physiological parameters
+  const pupilRadius = 48 - (lightIntensity / 100) * 30; // 18 to 48
+  const lensThickness = 22 + ((100 - focusDist) / 100) * 18; // thicker for near objects
+
+  // 1. OPTIC NERVE (Back)
+  const opticX = R + expDist * 1.65;
+  drawOpticNerve(opticX);
+
+  // 2. SCLERA & CHOROID (Outer Shell)
+  const shellX = expDist * 0.9;
+  drawScleraShell(shellX, R);
+
+  // 3. RETINA (Inner Sensitive Layer)
+  const retinaX = expDist * 0.55;
+  drawRetinaLayer(retinaX, R - 8);
+
+  // 4. VITREOUS HUMOR (Glowing Core)
+  const vitX = expDist * 0.1;
+  if (explode > 0.05) {
+    draw3DRing(vitX, R - 20, R - 20, '#6366f1', 0.14, 0.45, 1.5);
+  }
+
+  // 5. CRYSTALLINE LENS
+  const lensX = -R * 0.58 - expDist * 0.65;
+  drawLens(lensX, lensThickness);
+
+  // 6. IRIS & PUPIL
+  const irisX = -R * 0.78 - expDist * 1.15;
+  drawIris(irisX, pupilRadius);
+
+  // 7. CORNEA (Front Dome)
+  const corneaX = -R * 0.92 - expDist * 1.65;
+  drawCornea(corneaX);
+
+  // 8. CORRECTIVE LENS (If mode === 'corrected')
+  if (visionMode === 'corrected') {
+    drawCorrectiveLens(corneaX - 65);
+  }
+
+  // 9. LIGHT RAYS & PHOTONS SIMULATION
+  if (showRays) {
+    drawLightSimulation(corneaX, irisX, lensX, retinaX + R - 8, pupilRadius);
+  }
+
+  // 10. Floating 3D Leader Pins
+  drawPartPins(corneaX, irisX, lensX, vitX, retinaX + R - 8, shellX + R, opticX + 45);
+
+  requestAnimationFrame(draw);
+}
+
+function drawAmbientGrid() {
+  ctx.save();
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.04)';
+  ctx.lineWidth = 1;
+  const step = 60;
+  for (let x = 0; x < width; x += step) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, height);
+    ctx.stroke();
+  }
+  for (let y = 0; y < height; y += step) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(width, y);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawOpticNerve(baseX) {
+  const isSel = selectedPart?.id === 'optic';
+  ctx.save();
+  for (let offset = -14; offset <= 14; offset += 7) {
+    ctx.beginPath();
+    for (let i = 0; i <= 12; i++) {
+      const t = i / 12;
+      const x = baseX - 15 + t * 85;
+      const y = 18 + offset + Math.sin(t * 2.5) * 12;
+      const z = offset * 0.6;
+      const p = project3D(x, y, z);
+      if (i === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    }
+    ctx.strokeStyle = isSel ? '#fde047' : 'rgba(251, 191, 36, 0.75)';
+    ctx.lineWidth = isSel ? 5 : 3.5;
+    ctx.stroke();
+  }
+  // Nerve sheath ring
+  draw3DRing(baseX, 24, 24, '#fbbf24', 0.25, 0.85, 2);
+  ctx.restore();
+}
+
+function drawScleraShell(cx, R) {
+  const isSel = selectedPart?.id === 'choroid';
+  const startAngle = -Math.PI * 0.72;
+  const endAngle = Math.PI * 0.72;
+  const steps = 40;
+
+  // Outer Sclera arc (Top & Bottom profile in 3D)
+  const sliceAngles = crossSection ? [0, Math.PI] : [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5];
+
+  sliceAngles.forEach(phi => {
+    ctx.beginPath();
+    for (let i = 0; i <= steps; i++) {
+      const a = startAngle + (i / steps) * (endAngle - startAngle);
+      const x = cx + Math.cos(a) * R;
+      const rad = Math.sin(a) * R;
+      const y = Math.cos(phi) * rad;
+      const z = Math.sin(phi) * rad;
+      const p = project3D(x, y, z);
+      if (i === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    }
+    ctx.strokeStyle = isSel ? '#38bdf8' : 'rgba(226, 232, 240, 0.85)';
+    ctx.lineWidth = isSel ? 7 : 5;
+    ctx.stroke();
+  });
+
+  // 3D Latitude rings for volume
+  [-0.35, 0, 0.35, 0.65].forEach(frac => {
+    const rx = Math.sqrt(Math.max(0, 1 - frac * frac)) * R;
+    draw3DRing(cx + frac * R, rx, rx, '#94a3b8', 0.03, 0.22, 1.2);
+  });
+}
+
+function drawRetinaLayer(cx, R) {
+  const isSel = selectedPart?.id === 'retina';
+  const startAngle = -Math.PI * 0.65;
+  const endAngle = Math.PI * 0.65;
+  const steps = 36;
+
+  [0, Math.PI].forEach(phi => {
+    ctx.beginPath();
+    for (let i = 0; i <= steps; i++) {
+      const a = startAngle + (i / steps) * (endAngle - startAngle);
+      const x = cx + Math.cos(a) * R;
+      const rad = Math.sin(a) * R;
+      const y = Math.cos(phi) * rad;
+      const z = Math.sin(phi) * rad;
+      const p = project3D(x, y, z);
+      if (i === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    }
+    ctx.strokeStyle = isSel ? '#fb7185' : 'rgba(244, 63, 94, 0.85)';
+    ctx.lineWidth = isSel ? 6 : 4;
+    ctx.stroke();
+  });
+
+  draw3DRing(cx + R * 0.35, R * 0.92, R * 0.92, '#f43f5e', 0.06, 0.35, 1.5);
+}
+
+function drawLens(cx, thickness) {
+  const isSel = selectedPart?.id === 'lens';
+  const h = 56;
+  const steps = 30;
+
+  ctx.beginPath();
+  for (let i = 0; i <= steps; i++) {
+    const t = (i / steps) * Math.PI * 2;
+    const x = cx + Math.cos(t) * (thickness * 0.65);
+    const y = Math.sin(t) * h;
+    const p = project3D(x, y, 0);
+    if (i === 0) ctx.moveTo(p.x, p.y);
+    else ctx.lineTo(p.x, p.y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = isSel ? 'rgba(165, 243, 252, 0.55)' : 'rgba(165, 243, 252, 0.32)';
+  ctx.fill();
+  ctx.strokeStyle = isSel ? '#fff' : '#67e8f9';
+  ctx.lineWidth = isSel ? 3 : 2;
+  ctx.stroke();
+
+  // 3D Equator Ring
+  draw3DRing(cx, h, h, '#67e8f9', 0.08, 0.5, 1.5);
+}
+
+function drawIris(cx, pupilRadius) {
+  const isSel = selectedPart?.id === 'iris';
+  const outerR = 72;
+
+  // Outer Iris Ring
+  draw3DRing(cx, outerR, outerR, isSel ? '#38bdf8' : '#0284c7', 0.35, 0.9, 2.5);
+  // Inner Pupil Aperture
+  draw3DRing(cx, pupilRadius, pupilRadius, '#020617', 0.92, '#38bdf8', 2);
+
+  // Radial Iris Fibers
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2;
+    const p1 = project3D(cx, Math.cos(a) * pupilRadius, Math.sin(a) * pupilRadius);
+    const p2 = project3D(cx, Math.cos(a) * outerR, Math.sin(a) * outerR);
+    ctx.beginPath();
+    ctx.moveTo(p1.x, p1.y);
+    ctx.lineTo(p2.x, p2.y);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+}
+
+function drawCornea(cx) {
+  const isSel = selectedPart?.id === 'cornea';
+  const domeR = 76;
+  const steps = 28;
+
+  [0, Math.PI, Math.PI * 0.5, Math.PI * 1.5].forEach(phi => {
+    ctx.beginPath();
+    for (let i = 0; i <= steps; i++) {
+      const a = -Math.PI * 0.48 + (i / steps) * Math.PI * 0.96;
+      const x = cx - Math.cos(a) * 38;
+      const rad = Math.sin(a) * domeR;
+      const y = Math.cos(phi) * rad;
+      const z = Math.sin(phi) * rad;
+      const p = project3D(x, y, z);
+      if (i === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    }
+    ctx.strokeStyle = isSel ? '#7dd3fc' : 'rgba(56, 189, 248, 0.75)';
+    ctx.lineWidth = isSel ? 4 : 2.5;
+    ctx.stroke();
+  });
+
+  draw3DRing(cx, domeR, domeR, '#38bdf8', 0.08, 0.55, 1.8);
+}
+
+function drawCorrectiveLens(lx) {
+  ctx.save();
+  const isMyopia = prevErrorMode === 'myopia';
+  const topP = project3D(lx, -65, 0);
+  const botP = project3D(lx, 65, 0);
+  const midL = project3D(lx + (isMyopia ? 6 : -10), 0, 0);
+  const midR = project3D(lx + (isMyopia ? -6 : 10), 0, 0);
+
+  ctx.beginPath();
+  ctx.moveTo(topP.x - 8, topP.y);
+  ctx.quadraticCurveTo(midL.x, midL.y, botP.x - 8, botP.y);
+  ctx.lineTo(botP.x + 8, botP.y);
+  ctx.quadraticCurveTo(midR.x, midR.y, topP.x + 8, topP.y);
+  ctx.closePath();
+
+  ctx.fillStyle = 'rgba(251, 191, 36, 0.25)';
+  ctx.fill();
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawLightSimulation(corneaX, irisX, lensX, retinaBackX, pupilRadius) {
+  // Determine focal X based on visionMode
+  let focalX = retinaBackX;
+  if (visionMode === 'myopia') focalX = retinaBackX - 58; // In front of retina
+  if (visionMode === 'hyperopia') focalX = retinaBackX + 55; // Behind retina
+
+  const rayOffsets = [-pupilRadius * 0.75, -pupilRadius * 0.35, 0, pupilRadius * 0.35, pupilRadius * 0.75];
+
+  rayOffsets.forEach((ry, idx) => {
+    const startX = corneaX - 150;
+    const pStart = project3D(startX, ry * 1.35, 0);
+    const pCornea = project3D(corneaX - 20, ry * 1.15, 0);
+    const pLens = project3D(lensX, ry * 0.85, 0);
+    const pFocus = project3D(focalX, 0, 0);
+
+    // Extend past focus to retina if myopia
+    const endX = retinaBackX;
+    const slope = (0 - ry * 0.85) / (focalX - lensX);
+    const endY = ry * 0.85 + slope * (endX - lensX);
+    const pRetina = project3D(endX, endY, 0);
+
+    ctx.beginPath();
+    ctx.moveTo(pStart.x, pStart.y);
+    ctx.lineTo(pCornea.x, pCornea.y);
+    ctx.lineTo(pLens.x, pLens.y);
+    if (visionMode === 'myopia') {
+      ctx.lineTo(pFocus.x, pFocus.y);
+      ctx.lineTo(pRetina.x, pRetina.y);
+    } else {
+      ctx.lineTo(pRetina.x, pRetina.y);
+    }
+
+    ctx.strokeStyle = idx === 2 ? 'rgba(253, 224, 71, 0.9)' : 'rgba(56, 189, 248, 0.65)';
+    ctx.lineWidth = idx === 2 ? 2.2 : 1.6;
+    ctx.stroke();
+
+    // Animated Photon Pulse
+    const prog = (time * 0.7 + idx * 0.15) % 1;
+    let px, py;
+    if (prog < 0.45) {
+      const t = prog / 0.45;
+      px = pStart.x + (pLens.x - pStart.x) * t;
+      py = pStart.y + (pLens.y - pStart.y) * t;
+    } else {
+      const t = (prog - 0.45) / 0.55;
+      px = pLens.x + (pRetina.x - pLens.x) * t;
+      py = pLens.y + (pRetina.y - pLens.y) * t;
+    }
+    ctx.beginPath();
+    ctx.arc(px, py, 3, 0, Math.PI * 2);
+    ctx.fillStyle = '#fef08a';
+    ctx.fill();
+  });
+
+  // Focal Point Glow Indicator
+  const pFocalGlow = project3D(focalX, 0, 0);
+  const isSharp = Math.abs(focalX - retinaBackX) < 5;
+  ctx.beginPath();
+  ctx.arc(pFocalGlow.x, pFocalGlow.y, isSharp ? 7 : 9, 0, Math.PI * 2);
+  ctx.fillStyle = isSharp ? 'rgba(74, 222, 128, 0.85)' : 'rgba(248, 113, 113, 0.85)';
+  ctx.fill();
+}
+
+let pinHitboxes = [];
+function drawPartPins(corneaX, irisX, lensX, vitX, retinaX, scleraX, opticX) {
+  pinHitboxes = [];
+  const coords = [
+    { part: eyeParts[0], x: corneaX - 25, y: -62 },
+    { part: eyeParts[1], x: irisX, y: -74 },
+    { part: eyeParts[2], x: lensX, y: 64 },
+    { part: eyeParts[4], x: retinaX - 15, y: -85 },
+    { part: eyeParts[5], x: scleraX - 30, y: 115 },
+    { part: eyeParts[6], x: opticX, y: 25 }
+  ];
+
+  coords.forEach(item => {
+    const p = project3D(item.x, item.y, 0);
+    const isSel = selectedPart?.id === item.part.id;
+    pinHitboxes.push({ x: p.x, y: p.y, part: item.part });
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, isSel ? 8 : 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = item.part.color;
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    if (explode > 0.25 || isSel) {
+      ctx.font = 'bold 12px Cairo';
+      ctx.fillStyle = '#f8fafc';
+      ctx.textAlign = 'center';
+      ctx.fillText(item.part.name, p.x, p.y - 12);
+    }
+  });
+}
+
+// Click on 3D Canvas Pins
+canvas.addEventListener('click', e => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+
+  for (const pin of pinHitboxes) {
+    const dist = Math.hypot(mx - pin.x, my - pin.y);
+    if (dist < 18) {
+      selectPart(pin.part);
+      break;
+    }
+  }
+});
+
+draw();
+</script>
+</body>
+</html>
