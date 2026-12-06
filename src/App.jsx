@@ -25,6 +25,8 @@ const englishLabels = new Map([
   ["مشاكل العين في الاضطرابات الجهازية","Ocular Manifestations of Systemic Disorders"],
   ["النظارات الطبية","Prescriptive Eyewear"],
   ["الحول","Strabismus"],
+  ["الحول الإنسي (PDF)","Esotropia (PDF)"],
+  ["الأطلس التفاعلي للحول الإنسي","Interactive Esotropia Atlas"],
   ["علاج أمراض العين بالليزر","Laser Treatment of Eye Diseases"],
   ["تطبيقات الحاسبة","Computer Applications"],
   ["طرق بحث","Research Methods"],
@@ -388,6 +390,19 @@ function TrialLensCard({t}) {
 }
 
 function renderCourseActivity(subject, activity, grid, t) {
+  if (subject === 'الحول 1') {
+    if (activity === 'المحاضرات النظرية') {
+      return (
+        <a href={import.meta.env.BASE_URL + 'esotropias.pdf'} target="_blank" rel="noopener">
+          {t('الحول الإنسي (PDF)')}
+        </a>
+      )
+    }
+    if (activity === 'المحاكاة العملية') {
+      return <LearningFrame title={t('الأطلس التفاعلي للحول الإنسي')} file="esotropias_interactive_atlas.html" />
+    }
+  }
+
   return activity === 'الفيديوهات التعليمية' && subject === 'النظارات الطبية 1' ? (
     <>
       <h3>{t("صور مجموعة العدسات التجريبية")}</h3>
