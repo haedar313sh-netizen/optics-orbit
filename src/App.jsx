@@ -338,8 +338,29 @@ function renderCourseActivity(subject, activity, grid) {
     >
       مجموعة العدسات التجريبية المصوّرة (PDF)
     </a>
+  ) : activity === 'المحاضرات النظرية' && subject === 'الصحة العينية 2' ? (
+    <ol style={{textAlign: 'start', maxWidth: '32rem', marginInline: 'auto'}}>
+      {[
+        ['فقدان البصر التدريجي (PDF)', 'Gradual_Visual_Loss.pdf'],
+        ['الفرز السريري لفقدان البصر الحاد (PDF)', 'Acute_Vision_Loss_Triage_HUD.pdf'],
+      ].map(([title, file]) => (
+        <li key={file} style={{marginBlock: '10px'}}>
+          <a href={import.meta.env.BASE_URL + file} target="_blank" rel="noopener">{title}</a>
+        </li>
+      ))}
+    </ol>
   ) : activity === 'المحاكاة العملية' && subject === 'الصحة العينية 2' ? (
-    <LearningFrame title="محاكاة فقدان البصر التدريجي" file="gradual_visual_loss_simulation.html" />
+    <>
+      {[
+        ['محاكاة فقدان البصر التدريجي', 'gradual_visual_loss_simulation.html'],
+        ['محاكاة الفرز السريري لفقدان البصر الحاد', 'acute_vision_loss_triage_hud.html'],
+      ].map(([title, file], index) => (
+        <details key={file} name="ocular-health-simulations" open={index === 0}>
+          <summary style={{cursor: 'pointer', padding: '12px'}}>{title}</summary>
+          <LearningFrame title={title} file={file} />
+        </details>
+      ))}
+    </>
   ) : activity === 'المحاكاة العملية' && subject === 'تشريح العين' ? (
     <>
       <details name="eye-anatomy-simulations" open>
