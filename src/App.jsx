@@ -343,6 +343,7 @@ function renderCourseActivity(subject, activity, grid) {
       {[
         ['فقدان البصر التدريجي (PDF)', 'Gradual_Visual_Loss.pdf'],
         ['الفرز السريري لفقدان البصر الحاد (PDF)', 'Acute_Vision_Loss_Triage_HUD.pdf'],
+        ['الصحة العينية — العملي 2 (PowerPoint)', 'pract 2 ey health (1).pptx'],
       ].map(([title, file]) => (
         <li key={file} style={{marginBlock: '10px'}}>
           <a href={import.meta.env.BASE_URL + file} target="_blank" rel="noopener">{title}</a>
@@ -354,6 +355,7 @@ function renderCourseActivity(subject, activity, grid) {
       {[
         ['محاكاة فقدان البصر التدريجي', 'gradual_visual_loss_simulation.html'],
         ['محاكاة الفرز السريري لفقدان البصر الحاد', 'acute_vision_loss_triage_hud.html'],
+        ['الأطلس التفاعلي لفقدان البصر الحاد', 'acute_vision_loss_atlas_pro.html'],
       ].map(([title, file], index) => (
         <details key={file} name="ocular-health-simulations" open={index === 0}>
           <summary style={{cursor: 'pointer', padding: '12px'}}>{title}</summary>
