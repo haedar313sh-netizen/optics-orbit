@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>cobas e 411 — 3D Medical Lab Simulator</title>
+<style>
+:root{
+  --bg:#0d1117; --panel:#161b22; --panel2:#1c2330; --border:#2b3546;
+  --text:#e6edf3; --muted:#8b98a9; --accent:#2f81f7; --accent2:#1f6feb;
+  --ok:#2ea043; --warn:#d29922; --err:#f85149; --roche:#0072BC;
+  --screen:#0a2540;
+}
+body.light{
+  --bg:#f2f5f9; --panel:#ffffff; --panel2:#e9eef5; --border:#c9d4e0;
+  --text:#1b2430; --muted:#5b6b7d; --screen:#eaf3fb;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
+  font-family:"Segoe UI",Tahoma,Arial,sans-serif;}
+#app{display:flex;flex-direction:column;height:100%;}
+#topbar{height:46px;display:flex;align-items:center;gap:8px;padding:0 10px;
+  background:var(--panel);border-bottom:1px solid var(--border);z-index:20;}
+#topbar .logo{font-weight:700;color:var(--roche);font-size:15px;white-space:nowrap;}
+#topbar .sub{font-size:11px;color:var(--muted);}
+.spacer{flex:1;}
+.btn{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;
+  padding:5px 10px;font-size:12px;cursor:pointer;transition:.15s;}
+.btn:hover{border-color:var(--accent);color:var(--accent);}
+.btn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+.btn.primary{background:var(--ok);border-color:var(--ok);color:#fff;}
+.btn.danger{background:var(--err);border-color:var(--err);color:#fff;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+#main{flex:1;display:flex;min-height:0;}
+.side{width:250px;background:var(--panel);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow:hidden;}
+.side.right{border-right:none;border-left:1px solid var(--border);width:270px;}
+.side h3{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);
+  padding:10px 12px 6px;border-bottom:1px solid var(--border);}
+.side .body{flex:1;overflow-y:auto;padding:8px;}
+#viewport{flex:1;position:relative;min-width:0;background:#06090f;}
+body.light #viewport{background:#dfe7f0;}
+#viewport canvas{display:block;}
+.panel-box{background:var(--panel2);border:1px solid var(--border);border-radius:8px;
+  padding:10px;margin-bottom:10px;}
+.mode-btn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;
+  padding:8px 10px;margin-bottom:6px;border-radius:6px;border:1px solid transparent;
+  background:transparent;color:var(--text);cursor:pointer;font-size:13px;}
+.mode-btn:hover{background:var(--panel2);}
+.mode-btn.active{background:var(--accent);color:#fff;}
+.mode-btn .ic{font-size:15px;width:20px;text-align:center;}
+.part-item{padding:6px 8px;border-radius:5px;cursor:pointer;font-size:12.5px;
+  display:flex;justify-content:space-between;gap:6px;}
+.part-item:hover{background:var(--panel2);}
+.part-item.active{background:var(--accent);color:#fff;}
+.part-item .st{font-size:10px;color:var(--muted);}
+.part-item.active .st{color:#cfe3ff;}
+.viewrow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+.viewrow .btn{flex:1;min-width:44px;padding:5px 4px;font-size:11px;}
+.slider-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin:6px 0;}
+input[type=range]{flex:1;accent-color:var(--accent);}
+/* HUD */
+#hud{position:absolute;top:10px;left:10px;background:rgba(13,17,23,.82);color:#e6edf3;
+  border:1px solid #2b3546;border-radius:8px;padding:10px 12px;font-size:12px;
+  max-width:300px;backdrop-filter:blur(4px);z-index:5;display:none;}
+#hud h4{font-size:13px;color:#58a6ff;margin-bottom:4px;}
+#hud .ar{direction:rtl;text-align:right;font-size:13px;color:#e6edf3;}
+#hud .fn{color:#8b98a9;font-size:11.5px;margin-top:4px;line-height:1.5;}
+#hud .loc{color:#d29922;font-size:11px;margin-top:4px;}
+#alertBanner{position:absolute;top:10px;left:50%;transform:translateX(-50%);
+  background:var(--err);color:#fff;padding:8px 18px;border-radius:8px;font-size:13px;
+  font-weight:600;display:none;z-index:8;box-shadow:0 4px 18px rgba(0,0,0,.4);}
+#alertBanner.warn{background:var(--warn);color:#1b2430;}
+#alertBanner.ok{background:var(--ok);}
+/* timeline */
+#timeline{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:min(720px,86%);
+  background:rgba(13,17,23,.85);border:1px solid #2b3546;border-radius:10px;padding:8px 12px;z-index:6;}
+#tlLabel{font-size:12px;color:#58a6ff;margin-bottom:5px;text-align:center;min-height:15px;}
+#tlBar{height:8px;background:#21262d;border-radius:4px;overflow:hidden;}
+#tlFill{height:100%;width:0%;background:linear-gradient(90deg,#1f6feb,#2ea043);transition:width .2s;}
+#tlControls{display:flex;justify-content:center;gap:6px;margin-top:6px;}
+#tlControls .btn{padding:3px 10px;font-size:11px;}
+/* device console */
+#console{position:absolute;top:60px;right:12px;width:340px;max-height:calc(100% - 150px);
+  background:var(--screen);border:1px solid #1f3a5f;border-radius:10px;z-index:7;display:none;
+  flex-direction:column;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.5);color:#dbe9f8;}
+body.light #console{background:#eaf3fb;color:#12324f;border-color:#b7cfe3;}
+#console header{background:#0d2b4d;padding:7px 12px;font-size:12px;font-weight:700;
+  display:flex;justify-content:space-between;letter-spacing:.5px;}
+body.light #console header{background:#cfe3f5;}
+#console .tabs{display:flex;flex-wrap:wrap;background:#0a2240;}
+body.light #console .tabs{background:#d8e9f7;}
+#console .tab{flex:1;padding:6px 2px;font-size:10.5px;text-align:center;cursor:pointer;color:#7fa8cf;}
+#console .tab.active{background:#123f6d;color:#fff;}
+body.light #console .tab{color:#4a6f92;}
+body.light #console .tab.active{background:#2f81f7;color:#fff;}
+#console .content{flex:1;overflow-y:auto;padding:10px;font-size:12px;}
+.cfield{margin-bottom:7px;}
+.cfield label{display:block;font-size:10.5px;color:#7fa8cf;margin-bottom:2px;}
+body.light .cfield label{color:#4a6f92;}
+.cfield input,.cfield select{width:100%;background:#0a1f38;border:1px solid #1f3a5f;color:#dbe9f8;
+  border-radius:4px;padding:5px 7px;font-size:12px;}
+body.light .cfield input,body.light .cfield select{background:#fff;border-color:#b7cfe3;color:#12324f;}
+.testgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:6px 0;}
+.testgrid label{display:flex;gap:5px;align-items:center;background:#0a1f38;padding:5px 7px;
+  border-radius:4px;font-size:11px;cursor:pointer;border:1px solid transparent;}
+body.light .testgrid label{background:#fff;border-color:#d3e2ef;}
+.testgrid label.sel{border-color:var(--ok);}
+.cbtn{width:100%;padding:7px;border:none;border-radius:5px;font-size:12px;font-weight:700;
+  cursor:pointer;margin-top:6px;background:#2f81f7;color:#fff;}
+.cbtn.green{background:var(--ok);} .cbtn.red{background:var(--err);}
+.cbtn:disabled{opacity:.4;cursor:not-allowed;}
+.cresult{display:flex;justify-content:space-between;padding:5px 8px;background:#0a1f38;
+  border-radius:4px;margin-bottom:4px;font-size:12px;}
+body.light .cresult{background:#fff;border:1px solid #d3e2ef;}
+.cresult .flag{font-weight:700;}
+.cresult .flag.H{color:#f85149;} .cresult .flag.L{color:#d29922;} .cresult .flag.N{color:#2ea043;}
+.cline{padding:3px 0;border-bottom:1px dashed #1f3a5f;font-size:11px;}
+body.light .cline{border-color:#c9dbec;}
+/* instructions */
+#instruct{position:absolute;bottom:10px;left:12px;width:290px;background:rgba(13,17,23,.85);
+  border:1px solid #2b3546;border-radius:10px;padding:10px 12px;z-index:6;font-size:12px;color:#c9d6e5;display:none;}
+body.light #instruct{background:rgba(255,255,255,.92);color:#33465c;border-color:#c9d4e0;}
+#instruct h4{font-size:11.5px;color:#58a6ff;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;}
+body.light #instruct h4{color:#2f81f7;}
+#instruct .step{padding:3px 0 3px 18px;position:relative;color:var(--muted);}
+#instruct .step.done{color:var(--ok);text-decoration:line-through;}
+#instruct .step.now{color:#fff;font-weight:600;}
+body.light #instruct .step.now{color:#12324f;}
+#instruct .step::before{content:attr(data-n);position:absolute;left:0;top:3px;width:13px;height:13px;
+  border-radius:50%;background:var(--panel2);font-size:9px;display:flex;align-items:center;
+  justify-content:center;color:var(--muted);}
+#instruct .step.done::before{background:var(--ok);color:#fff;}
+#instruct .step.now::before{background:var(--accent);color:#fff;}
+/* exam score */
+#scoreBox{position:absolute;top:60px;left:12px;background:rgba(13,17,23,.85);border:1px solid var(--border);
+  border-radius:8px;padding:8px 14px;z-index:6;font-size:13px;display:none;}
+#scoreBox b{color:var(--warn);}
+#tooltip{position:absolute;pointer-events:none;background:#0d1117ee;color:#e6edf3;padding:3px 9px;
+  border-radius:5px;font-size:11px;border:1px solid #2b3546;display:none;z-index:9;white-space:nowrap;}
+#loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:12px;background:#06090f;z-index:30;color:#8b98a9;font-size:14px;}
+.spin{width:36px;height:36px;border:3px solid #2b3546;border-top-color:#2f81f7;border-radius:50%;
+  animation:sp 1s linear infinite;}
+@keyframes sp{to{transform:rotate(360deg);}}
+.side::-webkit-scrollbar,#console .content::-webkit-scrollbar,.side .body::-webkit-scrollbar{width:8px;}
+.side::-webkit-scrollbar-thumb,.side .body::-webkit-scrollbar-thumb,#console .content::-webkit-scrollbar-thumb
+  {background:var(--border);border-radius:4px;}
+@media (max-width:900px){.side{width:190px;} .side.right{width:200px;}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <span class="logo">cobas<sup style="font-size:9px;">®</sup> e 411</span>
+    <span class="sub" data-i18n="subtitle">3D Medical Lab Simulator — Educational Digital Twin</span>
+    <span class="spacer"></span>
+    <button class="btn" id="btnLang">عربي</button>
+    <button class="btn" id="btnTheme">🌙</button>
+    <button class="btn" id="btnSound">🔇</button>
+    <button class="btn" id="btnFull">⛶</button>
+    <button class="btn" id="btnAbout">ℹ</button>
+  </div>
+  <div id="main">
+    <div class="side" id="leftPanel">
+      <h3 data-i18n="modes">Simulation Modes</h3>
+      <div class="body" id="modeList"></div>
+      <h3 data-i18n="views">Camera & Views</h3>
+      <div class="body" style="flex:0 0 auto;">
+        <div class="viewrow">
+          <button class="btn" data-cam="front" data-i18n="front">Front</button>
+          <button class="btn" data-cam="back" data-i18n="back">Back</button>
+          <button class="btn" data-cam="left" data-i18n="left">Left</button>
+          <button class="btn" data-cam="right" data-i18n="right">Right</button>
+          <button class="btn" data-cam="top" data-i18n="top">Top</button>
+        </div>
+        <div class="viewrow">
+          <button class="btn" id="btnXray" data-i18n="xray">X-Ray</button>
+          <button class="btn" id="btnSection" data-i18n="section">Section</button>
+          <button class="btn" id="btnExplode" data-i18n="explode">Exploded</button>
+          <button class="btn" id="btnAssemble" data-i18n="assemble">Assemble</button>
+        </div>
+        <div class="slider-row"><span data-i18n="speed">Speed</span>
+          <input type="range" id="speedSlider" min="0.25" max="3" step="0.25" value="1">
+          <span id="speedVal">1×</span></div>
+        <div class="slider-row"><span data-i18n="zoomLbl">Zoom</span>
+          <input type="range" id="zoomSlider" min="4" max="16" step="0.5" value="9"></div>
+      </div>
+    </div>
+    <div id="viewport">
+      <div id="loading"><div class="spin"></div><span>Loading 3D simulator…</span></div>
+      <div id="hud"><h4 id="hudName"></h4><div class="ar" id="hudAr"></div>
+        <div class="fn" id="hudFn"></div><div class="loc" id="hudLoc"></div></div>
+      <div id="alertBanner"></div>
+      <div id="scoreBox"></div>
+      <div id="instruct"><h4 data-i18n="guide">Guided Steps</h4><div id="guideSteps"></div></div>
+      <div id="timeline">
+        <div id="tlLabel"></div>
+        <div id="tlBar"><div id="tlFill"></div></div>
+        <div id="tlControls">
+          <button class="btn" id="btnPlay">▶</button>
+          <button class="btn" id="btnPause">⏸</button>
+          <button class="btn" id="btnReset">⟲</button>
+        </div>
+      </div>
+      <div id="tooltip"></div>
+    </div>
+    <div class="side right" id="rightPanel">
+      <h3 data-i18n="components">Components</h3>
+      <div class="body" id="partList" style="flex:0 0 46%;"></div>
+      <h3 data-i18n="status">System Status</h3>
+      <div class="body" id="statusPanel"></div>
+    </div>
+  </div>
+</div>
+<!-- Device console window (mirrors the analyzer touchscreen) -->
+<div id="console">
+  <header><span id="consoleTitle">cobas e 411</span><span id="consoleClock">--:--</span></header>
+  <div class="tabs">
+    <div class="tab active" data-tab="sample" data-i18n="tSample">Sample</div>
+    <div class="tab" data-tab="tests" data-i18n="tTests">Tests</div>
+    <div class="tab" data-tab="reagents" data-i18n="tReag">Reagents</div>
+    <div class="tab" data-tab="qc" data-i18n="tQC">Cal / QC</div>
+    <div class="tab" data-tab="run" data-i18n="tRun">Run</div>
+    <div class="tab" data-tab="results" data-i18n="tRes">Results</div>
+  </div>
+  <div class="content" id="consoleBody"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+
+/* ================================================================
+   0. Internationalization
+================================================================ */
+const I18N = {
+ en:{subtitle:"3D Medical Lab Simulator — Educational Digital Twin",modes:"Simulation Modes",
+  views:"Camera & Views",front:"Front",back:"Back",left:"Left",right:"Right",top:"Top",
+  xray:"X-Ray",section:"Section",explode:"Explode",assemble:"Assemble",speed:"Speed",
+  zoomLbl:"Zoom",guide:"Guided Steps",components:"Components",status:"System Status",
+  tSample:"Sample",tTests:"Tests",tReag:"Reagents",tQC:"Cal/QC",tRun:"Run",tRes:"Results",
+  explore:"Explore",operating:"Operating",internal:"Internal View",exploded:"Exploded View",
+  maintenance:"Maintenance",trouble:"Troubleshooting",training:"Training",exam:"Exam",
+  ok:"OK",close:"Close",aboutTitle:"About this simulator",
+  aboutText:"Educational digital twin of the Roche cobas® e 411 analyzer (cobas® 4000 series, ECL immunoassay). 'COBAS E400' is not an official Roche model name — this simulator follows the e 411 design. For training only; not for real diagnosis.",
+  clickPart:"Click any component in the 3D view or in the list.",},
+ ar:{subtitle:"محاكي مختبر طبي ثلاثي الأبعاد — توأم رقمي تعليمي",modes:"أوضاع المحاكاة",
+  views:"الكاميرا والعروض",front:"أمامي",back:"خلفي",left:"يسار",right:"يمين",top:"علوي",
+  xray:"أشعة X",section:"مقطع",explode:"تفكيك",assemble:"تجميع",speed:"السرعة",
+  zoomLbl:"تكبير",guide:"خطوات موجهة",components:"المكونات",status:"حالة النظام",
+  tSample:"عينة",tTests:"فحوصات",tReag:"كواشف",tQC:"معايرة/جودة",tRun:"تشغيل",tRes:"نتائج",
+  explore:"استكشاف",operating:"تشغيل",internal:"الرؤية الداخلية",exploded:"العرض المفكك",
+  maintenance:"صيانة",trouble:"تشخيص الأعطال",training:"تدريب موجه",exam:"اختبار",
+  ok:"حسناً",close:"إغلاق",aboutTitle:"عن هذا المحاكي",
+  aboutText:"توأم رقمي تعليمي لجهاز Roche cobas® e 411 (سلسلة cobas® 4000، تحليل مناعي ECL). اسم «COBAS E400» ليس طرازاً رسمياً لدى Roche — هذه المحاكاة مبنية على تصميم e 411. للتدريب فقط وليس للتشخيص الطبي الحقيقي.",
+  clickPart:"انقر على أي مكون في المشهد ثلاثي الأبعاد أو من القائمة.",}
+};
+let LANG='en';
+const T=k=>(I18N[LANG][k]||I18N.en[k]||k);
+
+/* ================================================================
+   1. Part metadata (name/function/location — EN + AR)
+================================================================ */
+const PARTS = {
+ housing:{en:"Main Housing",ar:"الهيكل الرئيسي",loc:"Encloses all modules",
+  fnEn:"Structural frame of the analyzer; carries all modules and provides electromagnetic shielding.",
+  fnAr:"الإطار الهيكلي للجهاز؛ يحمل جميع الوحدات ويوفر حماية من التداخلات الكهرومغناطيسية."},
+ coverMain:{en:"Main Top Cover",ar:"الغطاء الرئيسي",loc:"Top of instrument",
+  fnEn:"Protects the sample/reagent area from dust and evaporation; must be closed during operation.",
+  fnAr:"يحمي منطقة العينات والكواشف من الغبار والتبخر؛ يجب أن يكون مغلقاً أثناء التشغيل."},
+ coverReagent:{en:"Reagent Cover",ar:"غطاء الكواشف",loc:"Rear-left top",
+  fnEn:"Covers the refrigerated reagent compartment (~2–8 °C).",
+  fnAr:"يغطي حجرة الكواشف المبرّدة (~2–8 درجات مئوية)."},
+ screen3d:{en:"Touchscreen Display",ar:"الشاشة التفاعلية",loc:"Top-right, tilted",
+  fnEn:"Operator interface: sample programming, reagent management, calibration, QC and results.",
+  fnAr:"واجهة المشغل: برمجة العينات، إدارة الكواشف، المعايرة، ضبط الجودة والنتائج."},
+ powerBtn:{en:"Power Switch",ar:"مفتاح التشغيل",loc:"Front panel",
+  fnEn:"Main power; green LED = ready, amber = standby/processing.",
+  fnAr:"التشغيل الرئيسي؛ LED أخضر = جاهز، كهرماني = وضع استعداد/معالجة."},
+ sampleDisk:{en:"Sample Disk",ar:"قرص العينات",loc:"Left top deck",
+  fnEn:"Holds up to 30 sample tubes in segments; rotates to position each tube under the probe.",
+  fnAr:"يستوعب حتى 30 أنبوب عينة؛ يدور لتموضع كل أنبوب أسفل المجس."},
+ tubes:{en:"Sample Tubes",ar:"أنابيب العينات",loc:"On sample disk",
+  fnEn:"Primary tubes (serum/plasma). Barcode identifies the patient and requested tests.",
+  fnAr:"أنابيب أساسية (مصل/بلازما). الباركود يحدد المريض والفحوصات المطلوبة."},
+ reagentComp:{en:"Reagent Compartment",ar:"حجرة الكواشف",loc:"Rear deck, cooled",
+  fnEn:"Refrigerated bay holding 2 reagent racks (up to 18 on-board assays), kept at 2–8 °C.",
+  fnAr:"حجرة مبرّدة تضم حاملَي كواشف (حتى 18 فحصاً مثبتاً)، تُحفظ عند 2–8 درجات مئوية."},
+ reagentRack:{en:"Reagent Rack",ar:"حامل الكواشف",loc:"Inside reagent compartment",
+  fnEn:"Carries reagent packs; each pack has RFID/barcodes for automatic identification and expiry tracking.",
+  fnAr:"يحمل عبوات الكواشف؛ كل عبوة تحمل RFID/باركود للتعرف الآلي وتتبع الصلاحية."},
+ reagentPack:{en:"Reagent Pack",ar:"عبوة الكواشف",loc:"On reagent rack",
+  fnEn:"Contains antibodies, streptavidin-coated microparticles and conjugates for the ECL reaction.",
+  fnAr:"تحتوي الأضداد وجسيمات المايكرو المغطاة بالستربتوافيدين والمقترنات لتفاعل ECL."},
+ probeArm:{en:"Sample Probe Arm",ar:"ذراع مجس العينات",loc:"Center deck, on rail",
+  fnEn:"Pipetting arm that moves over disk, reagents and cuvettes; aspirates and dispenses samples.",
+  fnAr:"ذراع سحب يتحرك فوق القرص والكواشف والكيوفيتات؛ يسحب ويوزع العينات."},
+ probeNeedle:{en:"Probe Needle",ar:"إبرة المجس",loc:"Tip of probe arm",
+  fnEn:"Stainless needle with liquid-level detection; uses disposable tips to prevent carryover.",
+  fnAr:"إبرة فولاذية مع كشف مستوى السائل؛ تستخدم رؤوساً مستهلكة لمنع التلوث المتبادل."},
+ washStation:{en:"Wash Station",ar:"محطة الغسل",loc:"Right of sample disk",
+  fnEn:"Cleans the probe inside/outside between aspirations; uses system water and waste pump.",
+  fnAr:"تنظف المجس داخلياً وخارجياً بين السحوبات؛ تستخدم ماء النظام ومضخة النفايات."},
+ measureUnit:{en:"Measuring Cell (ECL)",ar:"وحدة القياس ECL",loc:"Right interior",
+  fnEn:"Measuring cell where microparticles bind to the electrode; voltage pulses trigger electrochemiluminescence measured by a photomultiplier.",
+  fnAr:"خلية القياس حيث ترتبط الجسيمات بالكهرود؛ نبضات الجهد تطلق التألق الكهروكيميائي الذي يقيسه مضخم ضوئي."},
+ cuvettes:{en:"Cuvette/Rotor Ring",ar:"حلقة الكيوفيتات",loc:"Below measure unit",
+  fnEn:"Rotating ring of disposable cuvettes incubating the reaction mixture at 37 °C.",
+  fnAr:"حلقة دوارة من الكيوفيتات المستهلكة تحضّن خليط التفاعل عند 37 درجة مئوية."},
+ pumps:{en:"Fluidic Pumps",ar:"المضخات",loc:"Interior lower bay",
+  fnEn:"Peristaltic/vacuum pumps drive sample, reagent, wash and waste lines with precise volumes.",
+  fnAr:"مضخات تدفع العينة والكاشف وماء الغسل والنفايات بحجوم دقيقة."},
+ tubing:{en:"Internal Tubing",ar:"الأنابيب الداخلية",loc:"Interior",
+  fnEn:"Teflon tubing network routing sample, reagents, system water and waste between modules.",
+  fnAr:"شبكة أنابيب تفلون تنقل العينة والكواشف وماء النظام والنفايات بين الوحدات."},
+ waste:{en:"Waste Container",ar:"حاوية النفايات",loc:"Front lower left",
+  fnEn:"Collects liquid waste; a level sensor alerts when full.",
+  fnAr:"تجمع النفايات السائلة؛ حساس مستوى يُنذر عند الامتلاء."},
+ sysWater:{en:"System Water Bottle",ar:"قارورة ماء النظام",loc:"Rear lower right",
+  fnEn:"Provides deionized water for washing probes and the measuring cell.",
+  fnAr:"توفر ماء منزوع الأيونات لغسل المجسات وخلية القياس."},
+ sensors:{en:"Sensors & Electronics",ar:"الحساسات والإلكترونيات",loc:"Interior",
+  fnEn:"Liquid-level, temperature, pressure and position sensors monitored by the main board.",
+  fnAr:"حساسات مستوى السائل ودرجة الحرارة والضغط والموضع تراقبها اللوحة الرئيسية."},
+ motors:{en:"Motors & Drive",ar:"المحركات والنقل",loc:"Base interior",
+  fnEn:"Stepper motors rotate the disk, cuvette ring and drive the arm along the rail.",
+  fnAr:"محركات خطوية تدير القرص وحلقة الكيوفيتات وتحرك الذراع على السكة."},
+};
+const PART_ORDER = ["housing","coverMain","coverReagent","screen3d","powerBtn","sampleDisk","tubes",
+ "reagentComp","reagentRack","reagentPack","probeArm","probeNeedle","washStation","measureUnit",
+ "cuvettes","pumps","tubing","waste","sysWater","sensors","motors"];
+
+/* ================================================================
+   2. Three.js scene
+================================================================ */
+const viewport = document.getElementById('viewport');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x06090f);
+scene.fog = new THREE.Fog(0x06090f, 18, 45);
+const camera = new THREE.PerspectiveCamera(45, viewport.clientWidth/viewport.clientHeight, 0.1, 200);
+camera.position.set(7,5.2,9);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(viewport.clientWidth, viewport.clientHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.localClippingEnabled = true;
+viewport.appendChild(renderer.domElement);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = .08;
+controls.target.set(0,1.3,0); controls.maxPolarAngle = Math.PI*0.52; controls.minDistance=3;
+
+const hemi = new THREE.HemisphereLight(0xbfd4ff, 0x1a2230, .55); scene.add(hemi);
+const key = new THREE.DirectionalLight(0xffffff, .95);
+key.position.set(6,10,7); key.castShadow = true;
+key.shadow.mapSize.set(2048,2048);
+key.shadow.camera.left=-8; key.shadow.camera.right=8; key.shadow.camera.top=8; key.shadow.camera.bottom=-8;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0x88aaff, .3); fill.position.set(-7,4,-5); scene.add(fill);
+const rim = new THREE.SpotLight(0x2f81f7, .8, 40, .5); rim.position.set(-4,9,6); scene.add(rim);
+
+const floor = new THREE.Mesh(new THREE.CircleGeometry(22,64),
+  new THREE.MeshStandardMaterial({color:0x0c1420, roughness:.9, metalness:.1}));
+floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
+const grid = new THREE.GridHelper(30,30,0x1f3a5f,0x14202f); grid.position.y=0.001; scene.add(grid);
+
+/* ---------- materials ---------- */
+const M = {
+ white : new THREE.MeshStandardMaterial({color:0xe8eaec, roughness:.45, metalness:.08}),
+ panel : new THREE.MeshStandardMaterial({color:0xd6dade, roughness:.55, metalness:.05}),
+ dark  : new THREE.MeshStandardMaterial({color:0x2a2f36, roughness:.5, metalness:.4}),
+ blue  : new THREE.MeshStandardMaterial({color:0x0072BC, roughness:.4, metalness:.25}),
+ steel : new THREE.MeshStandardMaterial({color:0x9aa4ad, roughness:.3, metalness:.85}),
+ glass : new THREE.MeshStandardMaterial({color:0x88ccee, roughness:.1, metalness:.1, transparent:true, opacity:.35}),
+ reagA : new THREE.MeshStandardMaterial({color:0x36a2eb, roughness:.35}),
+ reagB : new THREE.MeshStandardMaterial({color:0xf2a93b, roughness:.35}),
+ green : new THREE.MeshStandardMaterial({color:0x2ea043, roughness:.5}),
+ ledG  : new THREE.MeshStandardMaterial({color:0x0f3d1e, emissive:0x2ea043, emissiveIntensity:.9}),
+ ledA  : new THREE.MeshStandardMaterial({color:0x3d2e0f, emissive:0xd29922, emissiveIntensity:.7}),
+ red   : new THREE.MeshStandardMaterial({color:0xd64545, roughness:.5}),
+ waste : new THREE.MeshStandardMaterial({color:0x6b4f8a, roughness:.6, transparent:true, opacity:.75}),
+};
+
+/* ================================================================
+   3. Build the analyzer (cobas e 411 style)
+================================================================ */
+const device = new THREE.Group(); scene.add(device);
+const partRoots = {};       // id -> Group (root of that part)
+const pickMeshes = [];      // raycast targets
+const matBackup = new Map(); // for x-ray restore
+function reg(id, group){ group.userData.partId = id; partRoots[id]=group;
+  group.traverse(o=>{ if(o.isMesh){ o.userData.partId=id; pickMeshes.push(o);} }); }
+
+function mesh(geo, mat, x=0,y=0,z=0, cast=true){ const m=new THREE.Mesh(geo,mat);
+  m.position.set(x,y,z); m.castShadow=cast; m.receiveShadow=true; return m; }
+
+/* ---- housing ---- */
+(function(){
+ const g = new THREE.Group();
+ const base = mesh(new THREE.BoxGeometry(3.4,.5,2.0), M.panel, 0,.25,0);
+ const body = mesh(new THREE.BoxGeometry(3.4,1.15,2.0), M.white, 0,1.075,0);
+ const stripe = mesh(new THREE.BoxGeometry(3.42,.12,2.02), M.blue, 0,.62,0);
+ const feet = new THREE.Group();
+ [[-1.5,-0.8],[1.5,-0.8],[-1.5,0.8],[1.5,0.8]].forEach(p=>
+   feet.add(mesh(new THREE.CylinderGeometry(.09,.11,.12,16), M.dark, p[0],.06,p[1])));
+ g.add(base,body,stripe,feet);
+ reg('housing',g); device.add(g);
+})();
+
+/* ---- front panel: power button + logo ---- */
+(function(){
+ const g = new THREE.Group();
+ const bezel = mesh(new THREE.CylinderGeometry(.09,.09,.05,24), M.dark, -1.35,1.15,.99);
+ bezel.rotation.x = Math.PI/2;
+ const led = mesh(new THREE.CylinderGeometry(.055,.055,.06,24), M.ledA.clone(), -1.35,1.15,1.0);
+ led.rotation.x = Math.PI/2; led.name='powerLed';
+ const logo = mesh(new THREE.BoxGeometry(.7,.14,.02), M.blue, .6,1.15,1.0, false);
+ g.add(bezel,led,logo); reg('powerBtn',g); device.add(g);
+})();
+
+/* ---- main top cover (two hinged panels) ---- */
+let coverMainL, coverMainR, coverTargets = {main:0, reag:0};
+(function(){
+ const g = new THREE.Group();
+ coverMainL = new THREE.Group(); coverMainL.position.set(0,1.66,-.0);
+ const pl = mesh(new THREE.BoxGeometry(1.75,.06,2.02), M.white, -.875,0,0);
+ const hndl = mesh(new THREE.BoxGeometry(.5,.04,.06), M.dark, -.7,.05,.9);
+ coverMainL.add(pl,hndl);
+ coverMainR = new THREE.Group(); coverMainR.position.set(0,1.66,0);
+ const pr = mesh(new THREE.BoxGeometry(1.45,.06,2.02), M.white, .725,0,0);
+ coverMainR.add(pr);
+ g.add(coverMainL,coverMainR); reg('coverMain',g); device.add(g);
+})();
+
+/* ---- reagent cover (rear left) ---- */
+let coverReagentG;
+(function(){
+ const g = new THREE.Group();
+ coverReagentG = new THREE.Group(); coverReagentG.position.set(-.85,1.62,-.95);
+ const p = mesh(new THREE.BoxGeometry(1.55,.06,.95), M.panel, 0,0,.475);
+ coverReagentG.add(p); g.add(coverReagentG);
+ reg('coverReagent',g); device.add(g);
+})();
+
+/* ---- sample disk + tubes ---- */
+let sampleDiskG, diskRotor;
+(function(){
+ const g = new THREE.Group();
+ sampleDiskG = new THREE.Group(); sampleDiskG.position.set(-.95,1.66,.15);
+ const base = mesh(new THREE.CylinderGeometry(.78,.82,.14,40), M.dark, 0,.07,0);
+ diskRotor = new THREE.Group(); diskRotor.position.y=.15;
+ diskRotor.add(mesh(new THREE.CylinderGeometry(.72,.72,.1,40), M.panel, 0,.05,0));
+ const tubesG = new THREE.Group(); tubesG.name='tubesHolder';
+ for(let i=0;i<24;i++){ const a=i/24*Math.PI*2;
+   const holder = mesh(new THREE.CylinderGeometry(.05,.05,.1,10), M.steel,
+     Math.cos(a)*.62,.12,Math.sin(a)*.62);
+   diskRotor.add(holder);
+   if(i%2===0){ const capCols=[0xd64545,0x2ea043,0xf2a93b,0x36a2eb];
+     const tube = mesh(new THREE.CylinderGeometry(.04,.04,.3,10),
+       new THREE.MeshStandardMaterial({color:0xdddddd,transparent:true,opacity:.65,roughness:.2}),
+       Math.cos(a)*.62,.3,Math.sin(a)*.62);
+     const cap = mesh(new THREE.CylinderGeometry(.045,.045,.05,10),
+       new THREE.MeshStandardMaterial({color:capCols[i%4],roughness:.4}),
+       Math.cos(a)*.62,.47,Math.sin(a)*.62);
+     const blood = mesh(new THREE.CylinderGeometry(.033,.033,.16,10),
+       new THREE.MeshStandardMaterial({color:0x8a1f1f,roughness:.3}),
+       Math.cos(a)*.62,.26,Math.sin(a)*.62);
+     tubesG.add(tube,cap,blood); }
+ }
+ sampleDiskG.add(base,diskRotor);
+ g.add(sampleDiskG);
+ reg('sampleDisk',g); reg('tubes',tubesG);
+ sampleDiskG.add(tubesG);
+ device.add(g);
+})();
+
+/* ---- reagent compartment + racks + packs ---- */
+(function(){
+ const g = new THREE.Group();
+ g.position.set(-.85,1.66,-.55);
+ const floorP = mesh(new THREE.BoxGeometry(1.55,.08,1.0), M.panel, 0,0,0);
+ g.add(floorP);
+ const rack1 = new THREE.Group(); rack1.position.set(-.38,.12,.05);
+ const rack2 = new THREE.Group(); rack2.position.set(.38,.12,.05);
+ [rack1,rack2].forEach(r=>{ r.add(mesh(new THREE.BoxGeometry(.55,.2,.8), M.dark, 0,0,0));
+   r.add(mesh(new THREE.BoxGeometry(.5,.06,.75), M.steel, 0,.12,0)); });
+ const packA = mesh(new THREE.BoxGeometry(.34,.5,.5), M.reagA, -.38,.42,.05);
+ const packB = mesh(new THREE.BoxGeometry(.34,.5,.5), M.reagB, .38,.42,.05);
+ g.add(rack1,rack2,packA,packB);
+ reg('reagentComp',g);
+ reg('reagentRack',(function(){const rg=new THREE.Group();rg.add(rack1.clone());return rg;})());
+ // register rack & pack as independent pick groups (visual children of comp)
+ reg('reagentRack', rack1); reg('reagentPack', packA);
+ // second pack belongs to pack group too
+ packA.userData.partId='reagentPack'; packB.userData.partId='reagentPack';
+ pickMeshes.push(packA,packB);
+ device.add(g);
+})();
+
+/* ---- probe arm + needle ---- */
+let probeArmPivot, probeNeedleG;
+(function(){
+ const g = new THREE.Group(); g.position.set(.15,1.7,.45);
+ const rail = mesh(new THREE.BoxGeometry(2.2,.08,.14), M.steel, .2,.02,0);
+ const pivot = new THREE.Group(); pivot.position.set(0,.1,0);
+ const arm = mesh(new THREE.BoxGeometry(.14,.1,1.15), M.blue, 0,.1,-.45);
+ const head = mesh(new THREE.BoxGeometry(.3,.22,.3), M.dark, 0,.12,-.95);
+ probeNeedleG = new THREE.Group(); probeNeedleG.position.set(0,0,-.95);
+ const needle = mesh(new THREE.CylinderGeometry(.015,.008,.55,10), M.steel, 0,-.18,0);
+ const tip = mesh(new THREE.CylinderGeometry(.012,.002,.06,10), M.steel, 0,-.47,0);
+ probeNeedleG.add(needle,tip);
+ pivot.add(arm,head,probeNeedleG);
+ g.add(rail,pivot);
+ probeArmPivot = pivot;
+ reg('probeArm',g); reg('probeNeedle',probeNeedleG);
+ device.add(g);
+})();
+
+/* ---- wash station ---- */
+(function(){
+ const g = new THREE.Group(); g.position.set(.95,1.66,.62);
+ g.add(mesh(new THREE.CylinderGeometry(.16,.19,.3,20), M.dark, 0,.15,0));
+ g.add(mesh(new THREE.CylinderGeometry(.12,.12,.05,20),
+   new THREE.MeshStandardMaterial({color:0x3fa7d6,roughness:.2,transparent:true,opacity:.8}),0,.3,0));
+ reg('washStation',g); device.add(g);
+})();
+
+/* ---- measuring cell (ECL) + cuvette ring ---- */
+let cuvetteRing, eclGlow;
+(function(){
+ const g = new THREE.Group(); g.position.set(1.05,1.66,-.35);
+ const housingM = mesh(new THREE.BoxGeometry(.95,.8,.8), M.dark, 0,.4,0);
+ const win = mesh(new THREE.BoxGeometry(.5,.34,.02),
+   new THREE.MeshStandardMaterial({color:0x06121f,emissive:0x1f6feb,emissiveIntensity:.25}),
+   -.2,.42,.41);
+ eclGlow = win;
+ const ring = new THREE.Group(); ring.position.set(0,.12,0);
+ ring.add(mesh(new THREE.CylinderGeometry(.42,.42,.1,28), M.steel, 0,0,0));
+ for(let i=0;i<14;i++){ const a=i/14*Math.PI*2;
+   ring.add(mesh(new THREE.CylinderGeometry(.045,.045,.22,10), M.glass,
+     Math.cos(a)*.3,.12,Math.sin(a)*.3)); }
+ g.add(housingM,win,ring);
+ cuvetteRing = ring;
+ reg('measureUnit',g); reg('cuvettes',ring);
+ device.add(g);
+})();
+
+/* ---- pumps, tubing, sensors, motors (interior) ---- */
+(function(){
+ const interior = new THREE.Group();
+ const pumpG = new THREE.Group(); pumpG.position.set(.2,.55,.55);
+ for(let i=0;i<3;i++){ const p = mesh(new THREE.CylinderGeometry(.11,.11,.22,16), M.blue, i*.32-.32,0,0);
+   p.rotation.z = Math.PI/2; pumpG.add(p); }
+ const motorG = new THREE.Group(); motorG.position.set(-.5,.55,.55);
+ for(let i=0;i<2;i++) motorG.add(mesh(new THREE.CylinderGeometry(.12,.12,.2,16), M.dark, i*.36-.18,0,0));
+ const board = mesh(new THREE.BoxGeometry(.8,.5,.04), M.green, .9,.6,.6);
+ const chips = new THREE.Group();
+ for(let i=0;i<6;i++) chips.add(mesh(new THREE.BoxGeometry(.1,.06,.02), M.dark, .6+(i%3)*.18,.55+Math.floor(i/3)*.15,.63));
+ const wasteG = new THREE.Group(); wasteG.position.set(-1.15,.35,.55);
+ wasteG.add(mesh(new THREE.BoxGeometry(.5,.55,.5), M.waste, 0,.28,0));
+ wasteG.add(mesh(new THREE.BoxGeometry(.46,.12,.46),
+   new THREE.MeshStandardMaterial({color:0x4a3560,roughness:.9}),0,.15,0));
+ const waterG = new THREE.Group(); waterG.position.set(1.25,.35,-.6);
+ waterG.add(mesh(new THREE.CylinderGeometry(.18,.18,.6,16),
+   new THREE.MeshStandardMaterial({color:0xbfe6f5,transparent:true,opacity:.55,roughness:.15}),0,.3,0));
+ waterG.add(mesh(new THREE.CylinderGeometry(.1,.1,.08,16), M.blue,0,.62,0));
+ interior.add(pumpG,motorG,board,chips,wasteG,waterG);
+ // tubing curves
+ const mkTube=(pts,col)=>{ const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));
+   const t=new THREE.Mesh(new THREE.TubeGeometry(curve,32,.022,8),
+     new THREE.MeshStandardMaterial({color:col,roughness:.5})); interior.add(t); return curve; };
+ mkTube([[-.9,1.2,.6],[-.4,.9,.7],[.2,.62,.62]],0xd64545);
+ mkTube([[0,1.3,-.5],[.4,.95,-.4],[.35,.62,.4]],0x36a2eb);
+ mkTube([[1.05,1.0,-.35],[1.2,.7,-.5],[1.25,.55,-.6]],0x9adcf5);
+ mkTube([[.95,1.2,.62],[.6,.85,.75],[-1.15,.6,.56]],0x6b4f8a);
+ reg('pumps',pumpG); reg('motors',motorG); reg('sensors',(function(){const s=new THREE.Group();s.add(board,chips);interior.add(s);return s;})());
+ reg('waste',wasteG); reg('sysWater',waterG);
+ reg('tubing',interior);
+ device.add(interior);
+})();
+
+/* ---- touchscreen (3D) ---- */
+let screenCanvas, screenTex;
+(function(){
+ const g = new THREE.Group(); g.position.set(1.28,1.9,.55); g.rotation.x=-.5; g.rotation.y=-.25;
+ screenCanvas = document.createElement('canvas'); screenCanvas.width=512; screenCanvas.height=320;
+ screenTex = new THREE.CanvasTexture(screenCanvas);
+ const frame = mesh(new THREE.BoxGeometry(.95,.62,.05), M.dark, 0,0,0);
+ const scr = mesh(new THREE.PlaneGeometry(.85,.52),
+   new THREE.MeshBasicMaterial({map:screenTex}), 0,0,.03, false);
+ g.add(frame,scr); reg('screen3d',g); device.add(g);
+})();
+
+/* ================================================================
+   4. Selection, highlight & HUD
+================================================================ */
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+let selectedId = null, hoveredId = null;
+const hud = document.getElementById('hud');
+const tooltip = document.getElementById('tooltip');
+
+function setHighlight(id){
+  // restore all
+  pickMeshes.forEach(m=>{
+    if(matBackup.has(m)){ m.material = matBackup.get(m); matBackup.delete(m); }
+  });
+  if(id){
+    const seen = new Set();
+    pickMeshes.forEach(m=>{ if(m.userData.partId===id && !seen.has(m)){
+      seen.add(m);
+      if(!matBackup.has(m)){
+        const c = m.material.clone();
+        matBackup.set(m, m.material);
+        c.emissive = new THREE.Color(0x2f81f7); c.emissiveIntensity=.45;
+        m.material = c;
+      }
+    }});
+  }
+}
+function showHUD(id){
+  const p = PARTS[id]; if(!p) return;
+  hud.style.display='block';
+  document.getElementById('hudName').textContent = p.en;
+  document.getElementById('hudAr').textContent = p.ar;
+  document.getElementById('hudFn').textContent = LANG==='ar'? p.fnAr : p.fnEn;
+  document.getElementById('hudLoc').textContent = (LANG==='ar'?'الموقع: ':'Location: ')+p.loc;
+}
+function selectPart(id){
+  selectedId = id; setHighlight(id); showHUD(id);
+  document.querySelectorAll('.part-item').forEach(el=>
+    el.classList.toggle('active', el.dataset.part===id));
+  beep(660,.06);
+  if(training.active) training.onSelect(id);
+}
+renderer.domElement.addEventListener('pointermove', e=>{
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((e.clientX-r.left)/r.width)*2-1;
+  mouse.y = -((e.clientY-r.top)/r.height)*2+1;
+  raycaster.setFromCamera(mouse,camera);
+  const hit = raycaster.intersectObjects(pickMeshes)[0];
+  hoveredId = hit? hit.object.userData.partId : null;
+  renderer.domElement.style.cursor = hoveredId? 'pointer':'grab';
+  if(hoveredId){ tooltip.style.display='block';
+    tooltip.textContent = LANG==='ar'? PARTS[hoveredId].ar : PARTS[hoveredId].en;
+    tooltip.style.left=(e.clientX+14)+'px'; tooltip.style.top=(e.clientY+10)+'px';
+  } else tooltip.style.display='none';
+});
+renderer.domElement.addEventListener('pointerdown', e=>{
+  if(e.button!==0) return;
+  raycaster.setFromCamera(mouse,camera);
+  const hit = raycaster.intersectObjects(pickMeshes)[0];
+  if(hit) selectPart(hit.object.userData.partId);
+});
+
+/* ================================================================
+   5. Camera presets / X-Ray / Section / Exploded
+================================================================ */
+const CAMS = { front:[0,2.4,10.5], back:[0,3,-10.5], left:[-10.5,2.6,0],
+               right:[10.5,2.6,0], top:[0.01,13,0.01] };
+let camTween = null;
+function goCam(name){ const p = CAMS[name]; if(!p) return;
+  camTween = {t:0, from:camera.position.clone(), to:new THREE.Vector3(...p)}; }
+document.querySelectorAll('[data-cam]').forEach(b=>
+  b.addEventListener('click',()=>goCam(b.dataset.cam)));
+
+let xrayOn=false, sectionOn=false, explodedOn=false;
+const sectionPlane = new THREE.Plane(new THREE.Vector3(0,0,-1), 0.4);
+const explodeDirs = {};
+function computeExplode(){
+  PART_ORDER.forEach(id=>{ const g=partRoots[id]; if(!g) return;
+    const wp = new THREE.Vector3(); g.getWorldPosition(wp);
+    const dir = wp.clone().sub(new THREE.Vector3(0,1.3,0));
+    if(dir.length()<.15) dir.set(0,1,0);
+    dir.normalize().multiplyScalar(1.6);
+    explodeDirs[id] = g.position.clone().add(dir);
+  });
+}
+computeExplode();
+const savedMats = new Map();
+function setXray(on){
+  xrayOn = on;
+  pickMeshes.forEach(m=>{
+    if(on){ if(!savedMats.has(m)){ savedMats.set(m, m.material);
+      m.material = new THREE.MeshBasicMaterial({color:0x3d5a80, transparent:true,
+        opacity:.14, depthWrite:false, side:THREE.DoubleSide}); } }
+    else if(savedMats.has(m)){ m.material = savedMats.get(m); savedMats.delete(m); }
+  });
+  document.getElementById('btnXray').classList.toggle('active',on);
+}
+function setSection(on){
+  sectionOn = on;
+  renderer.clippingPlanes = on? [sectionPlane] : [];
+  document.getElementById('btnSection').classList.toggle('active',on);
+}
+function setExploded(on){
+  explodedOn = on;
+  document.getElementById('btnExplode').classList.toggle('active',on);
+  if(on && xrayOn) setXray(false);
+}
+document.getElementById('btnXray').onclick = ()=>setXray(!xrayOn);
+document.getElementById('btnSection').onclick = ()=>setSection(!sectionOn);
+document.getElementById('btnExplode').onclick = ()=>setExploded(true);
+document.getElementById('btnAssemble').onclick = ()=>{ setExploded(false); coverTargets.main=0; coverTargets.reag=0; };
+
+/* ================================================================
+   6. UI: modes, part list, status
+================================================================ */
+const MODES = ['explore','operating','internal','exploded','maintenance','trouble','training','exam'];
+const MODE_IC = {explore:'🔍',operating:'⚙️',internal:'🧬',exploded:'🧩',maintenance:'🛠️',
+  trouble:'🚨',training:'🎓',exam:'📝'};
+let currentMode='explore';
+const modeList = document.getElementById('modeList');
+MODES.forEach(m=>{ const b=document.createElement('button');
+  b.className='mode-btn'+(m==='explore'?' active':''); b.dataset.mode=m;
+  b.innerHTML = `<span class="ic">${MODE_IC[m]}</span><span>${T(m)}</span>`;
+  b.onclick = ()=>setMode(m); modeList.appendChild(b); });
+
+const partList = document.getElementById('partList');
+PART_ORDER.forEach(id=>{ const d=document.createElement('div');
+  d.className='part-item'; d.dataset.part=id;
+  d.innerHTML=`<span>${PARTS[id].en}</span><span class="st">${PARTS[id].ar}</span>`;
+  d.onclick=()=>{ selectPart(id);
+    const g=partRoots[id]; if(g){ const wp=new THREE.Vector3();
+      g.getWorldPosition(wp); controls.target.copy(wp); } };
+  partList.appendChild(d); });
+
+const STATUS = [
+ {id:'power', en:'Power', ar:'الطاقة', ok:()=>true},
+ {id:'temp', en:'Reagent temp 2–8 °C', ar:'حرارة الكواشف 2–8°', ok:()=>!faults.active.includes('temp')},
+ {id:'reag', en:'Reagent volume', ar:'حجم الكواشف', ok:()=>state.reagents.TSH>10},
+ {id:'waste', en:'Waste container', ar:'حاوية النفايات', ok:()=>state.waste<90},
+ {id:'water', en:'System water', ar:'ماء النظام', ok:()=>state.water>15},
+ {id:'probe', en:'Probe status', ar:'حالة المجس', ok:()=>!faults.active.includes('clog')},
+ {id:'cal', en:'Calibration', ar:'المعايرة', ok:()=>state.calibrated},
+];
+function renderStatus(){
+  document.getElementById('statusPanel').innerHTML = STATUS.map(s=>{
+    const good = s.ok();
+    return `<div style="display:flex;justify-content:space-between;padding:4px 2px;font-size:12px;">
+      <span>${LANG==='ar'?s.ar:s.en}</span>
+      <span style="color:${good?'var(--ok)':'var(--err)'}">${good?'●':'●'}</span></div>`;
+  }).join('');
+}
+
+function setMode(m){
+  currentMode=m;
+  document.querySelectorAll('.mode-btn').forEach(b=>
+    b.classList.toggle('active', b.dataset.mode===m));
+  document.getElementById('instruct').style.display = 'none';
+  document.getElementById('scoreBox').style.display='none';
+  training.stop(); faults.clearAll(); closeFaultPanel();
+  if(m==='internal'){ setXray(true); goCam('front'); setSection(false); }
+  else if(m==='exploded'){ setExploded(true); }
+  else { if(xrayOn) setXray(false); if(explodedOn) setExploded(false); }
+  if(m==='operating'){ coverTargets.main=1; coverTargets.reag=1;
+    showGuide([g('g1'),g('g2'),g('g3'),g('g4')]); }
+  if(m==='maintenance'){ coverTargets.main=1; coverTargets.reag=1; startGuide([
+    {id:'washStation',en:'Inspect & clean the wash station',ar:'فحص وتنظيف محطة الغسل'},
+    {id:'probeNeedle',en:'Check probe needle for clot/bend',ar:'فحص إبرة المجس من الجلطات والانحناء'},
+    {id:'waste',en:'Empty the waste container',ar:'إفراغ حاوية النفايات'},
+    {id:'sysWater',en:'Refill system water bottle',ar:'تعبئة قارورة ماء النظام'},
+  ]); }
+  if(m==='training'){ training.start(); }
+  if(m==='trouble'){ openFaultPanel(); }
+  if(m==='exam'){ exam.start(); }
+  renderStatus();
+}
+function g(k){ return (LANG==='ar'?I18N.ar:I18N.en)[k]||k; }
+
+/* guided steps */
+let guideSteps=[], guideIdx=0;
+function showGuide(labels){ startGuide(labels.map((t,i)=>({id:'step'+i,en:t,ar:t}))); }
+function startGuide(steps){ guideSteps=steps; guideIdx=0;
+  document.getElementById('instruct').style.display='block';
+  document.getElementById('instruct').querySelector('h4').textContent=T('guide');
+  renderGuide(); }
+function renderGuide(){
+  document.getElementById('guideSteps').innerHTML = guideSteps.map((s,i)=>
+    `<div class="step ${i<guideIdx?'done':''} ${i===guideIdx?'now':''}" data-n="${i+1}">${LANG==='ar'?s.ar:s.en}</div>`).join('');
+}
+function guideAdvance(){ if(guideIdx<guideSteps.length){ guideIdx++; renderGuide();
+  if(guideIdx>=guideSteps.length){ banner('✔ '+(LANG==='ar'?'اكتملت الخطوات بنجاح':'All steps completed'),'ok'); beep(880,.15);} } }
+
+/* ================================================================
+   7. Sound (WebAudio beeps)
+================================================================ */
+let audioCtx=null, soundOn=false;
+function beep(freq=600,dur=.08){
+  if(!soundOn) return;
+  try{ audioCtx = audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    const o=audioCtx.createOscillator(), gn=audioCtx.createGain();
+    o.frequency.value=freq; o.type='sine';
+    gn.gain.setValueAtTime(.12,audioCtx.currentTime);
+    gn.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);
+    o.connect(gn); gn.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime+dur);
+  }catch(e){}
+}
+document.getElementById('btnSound').onclick = function(){
+  soundOn=!soundOn; this.textContent = soundOn?'🔊':'🔇'; if(soundOn) beep(700,.1); };
+
+/* banner */
+let bannerTimer=null;
+function banner(msg,type='err',sticky=false){
+  const b=document.getElementById('alertBanner');
+  b.className=type; b.textContent=msg; b.style.display='block';
+  clearTimeout(bannerTimer);
+  if(!sticky) bannerTimer=setTimeout(()=>b.style.display='none', 4200);
+  beep(type==='err'?220:type==='warn'?440:880, .18);
+}
+
+/* extra i18n */
+Object.assign(I18N.en,{g1:"Open covers — load sample tubes & reagents",
+ g2:"Register a virtual patient & select tests on the console",
+ g3:"Run Calibration / QC if required, then press START",
+ g4:"Follow the pipetting sequence & review the results"});
+Object.assign(I18N.ar,{g1:"افتح الأغطية — حمّل أنابيب العينات والكواشف",
+ g2:"سجّل مريضاً افتراضياً واختر الفحوصات من الشاشة",
+ g3:"نفّذ المعايرة/ضبط الجودة عند الحاجة ثم اضغط ابدأ",
+ g4:"تابع مراحل السحب وراجع النتائج"});
+
+/* ================================================================
+   8. Run-sequence animation engine (state machine)
+================================================================ */
+const ARM_ANGLES = {disk:1.305, reagent:0.785, measure:-0.844, wash:-1.779, home:0.55};
+const ease = k => k<.5? 2*k*k : 1-Math.pow(-2*k+2,2)/2;
+const lerp = (a,b,k)=>a+(b-a)*k;
+
+/* home positions for explode/assemble */
+const homePos = {};
+PART_ORDER.forEach(id=>{ if(partRoots[id]) homePos[id]=partRoots[id].position.clone(); });
+
+/* fluid droplets + photons */
+const dropGroup = new THREE.Group(); scene.add(dropGroup);
+function mkDrop(color){ const d = mesh(new THREE.SphereGeometry(.035,10,10),
+  new THREE.MeshStandardMaterial({color, emissive:color, emissiveIntensity:.6}),0,0,0,false);
+  dropGroup.add(d); return d; }
+const dropSample = mkDrop(0xd64545), dropReag = mkDrop(0x36a2eb), dropWash = mkDrop(0x9adcf5);
+[dropSample,dropReag,dropWash].forEach(d=>d.visible=false);
+const photons = [];
+for(let i=0;i<26;i++){ const p = mesh(new THREE.SphereGeometry(.02,6,6),
+  new THREE.MeshBasicMaterial({color:0x7fd4ff}),0,0,0,false); p.visible=false;
+  photons.push({m:p, life:0, vx:0, vy:0, vz:0}); scene.add(p); }
+function spawnPhotons(x,y,z){ let n=0;
+  photons.forEach(p=>{ if(p.life<=0 && n<20){ n++; p.life=1;
+    p.m.position.set(x+(Math.random()-.5)*.2, y, z+(Math.random()-.5)*.2);
+    p.vx=(Math.random()-.5)*1.4; p.vy=1.2+Math.random()*1.6; p.vz=(Math.random()-.5)*1.4;
+    p.m.visible=true; } }); }
+function photonTick(dt){ photons.forEach(p=>{ if(p.life>0){ p.life-=dt*1.4;
+  p.m.position.x+=p.vx*dt; p.m.position.y+=p.vy*dt; p.m.position.z+=p.vz*dt;
+  p.m.material.opacity=p.life; p.m.material.transparent=true;
+  if(p.life<=0) p.m.visible=false; } }); }
+
+/* pipette arm pose helper */
+function poseArm(rotY, needleY, k){
+  probeArmPivot.rotation.y = lerp(probeArmPivot.rotation.y, rotY, ease(k));
+  probeNeedleG.position.y = lerp(probeNeedleG.position.y, needleY, ease(k));
+}
+const SEQ = [
+ {d:1.4, en:'Probe moves to wash station — internal & external wash',
+      ar:'المجس إلى محطة الغسل — غسل داخلي وخارجي',
+  u:k=>{ poseArm(ARM_ANGLES.wash,-.42,k); dropWash.visible=true;
+         const a=k*Math.PI*4; dropWash.position.set(.95+Math.cos(a)*.1,1.95+Math.sin(a)*.08,.62); },
+  end:()=>{dropWash.visible=false;} },
+ {d:2.0, en:'Positioning over sample disk — barcode read, tube raised',
+      ar:'التموضع فوق قرص العينات — قراءة الباركود ورفع الأنبوب',
+  u:k=>{ poseArm(ARM_ANGLES.disk,-.02,k); diskRotor.rotation.y = lerp(diskRotor.rotation.y, .35, k); },
+  end:()=>{} },
+ {d:1.8, en:'Sample aspiration (liquid-level detected) — 100 µL serum',
+      ar:'سحب العينة (كشف مستوى السائل) — 100 مايكرولتر مصل',
+  u:k=>{ poseArm(ARM_ANGLES.disk, k<.4? lerp(-.02,-.42,k/.4) : lerp(-.42,-.1,(k-.4)/.6), k);
+         dropSample.visible = k>.3;
+         dropSample.position.set(-.95, lerp(2.05,2.5,(k-.3)/.7), .15); },
+  end:()=>{dropSample.visible=false;} },
+ {d:2.0, en:'Dispensing sample into the cuvette ring (37 °C incubation)',
+      ar:'حقن العينة في حلقة الكيوفيتات (حضانة 37°)',
+  u:k=>{ poseArm(ARM_ANGLES.measure, k<.4? -.42 : lerp(-.42,-.06,(k-.4)/.6), k);
+         cuvetteRing.rotation.y += .01;
+         dropSample.visible = k>.3;
+         dropSample.position.set(1.05, lerp(2.5,1.95,(k-.3)/.7), -.35); },
+  end:()=>{dropSample.visible=false;} },
+ {d:2.0, en:'Aspirating reagent from refrigerated compartment (2–8 °C)',
+      ar:'سحب الكاشف من الحجرة المبرّدة (2–8°)',
+  u:k=>{ poseArm(ARM_ANGLES.reagent, k<.4? lerp(-.06,-.42,k/.4) : lerp(-.42,-.06,(k-.4)/.6), k);
+         dropReag.visible=k>.3;
+         dropReag.position.set(-.85, lerp(2.2,2.5,(k-.3)/.7), -.55); },
+  end:()=>{dropReag.visible=false;} },
+ {d:2.0, en:'Adding conjugate & microparticles — incubating 9 min (compressed)',
+      ar:'إضافة المقترنات والجسيمات — حضانة 9 دقائق (مضغوطة)',
+  u:k=>{ poseArm(ARM_ANGLES.home,-.02,k);
+         cuvetteRing.rotation.y += .03; eclGlow.material.emissiveIntensity = .25+.35*Math.sin(k*Math.PI*6); },
+  end:()=>{eclGlow.material.emissiveIntensity=.25;} },
+ {d:2.2, en:'Washing unbound material — magnet retains microparticles',
+      ar:'غسل المواد غير المرتبطة — المغناطيس يحتفظ بالجسيمات',
+  u:k=>{ poseArm(ARM_ANGLES.wash, k<.5? -.42 : lerp(-.42,-.1,(k-.5)*2), k);
+         dropWash.visible=true; dropWash.position.set(.95,1.95,.62); },
+  end:()=>{dropWash.visible=false;} },
+ {d:2.4, en:'ECL measurement — voltage pulses trigger light emission (PMT read)',
+      ar:'قياس ECL — نبضات الجهد تطلق الانبعاث الضوئي (قراءة المضخم الضوئي)',
+  u:k=>{ poseArm(ARM_ANGLES.measure,-.42,k);
+         if(k>.3 && k<.9) spawnPhotons(1.05,2.15,-.05);
+         eclGlow.material.emissiveIntensity = .3+2.4*Math.abs(Math.sin(k*Math.PI*8))* (k>.25&&k<.9?1:.2); },
+  end:()=>{eclGlow.material.emissiveIntensity=.25;} },
+ {d:1.4, en:'Computing results & transferring to touchscreen…',
+      ar:'حساب النتائج ونقلها إلى الشاشة…',
+  u:k=>{ poseArm(ARM_ANGLES.home,-.02,k); },
+  end:()=>{ finishRun(); } },
+];
+const seq = { idx:-1, t:0, playing:false, speed:1, total:0 };
+SEQ.forEach(s=>seq.total+=s.d);
+function seqReset(){ seq.idx=-1; seq.t=0; seq.playing=false;
+  SEQ.forEach(s=>s.end&&s.end());
+  poseArm(ARM_ANGLES.home,-.02,1);
+  document.getElementById('tlFill').style.width='0%';
+  document.getElementById('tlLabel').textContent='—'; renderRunTab(); }
+function seqPlay(){ if(seq.idx>=SEQ.length-1 && seq.t>=SEQ[SEQ.length-1].d) seqReset();
+  seq.playing=true; if(seq.idx<0){seq.idx=0; seq.t=0;} }
+function seqPause(){ seq.playing=false; }
+document.getElementById('btnPlay').onclick = seqPlay;
+document.getElementById('btnPause').onclick = seqPause;
+document.getElementById('btnReset').onclick = ()=>{ seqReset(); banner(LANG==='ar'?'أُعيد ضبط التسلسل':'Sequence reset','ok'); };
+const speedSlider = document.getElementById('speedSlider');
+speedSlider.oninput = ()=>{ seq.speed=+speedSlider.value;
+  document.getElementById('speedVal').textContent = seq.speed+'×'; };
+function seqTick(dt){
+  if(!seq.playing || seq.idx<0 || seq.idx>=SEQ.length) return;
+  const step = SEQ[seq.idx]; seq.t += dt*seq.speed;
+  const k = Math.min(seq.t/step.d,1);
+  step.u(k);
+  let done=0; for(let i=0;i<seq.idx;i++) done+=SEQ[i].d;
+  document.getElementById('tlFill').style.width = ((done+seq.t)/seq.total*100).toFixed(1)+'%';
+  document.getElementById('tlLabel').textContent = (LANG==='ar'?step.ar:step.en);
+  if(k>=1){ step.end&&step.end(); seq.idx++; seq.t=0;
+    if(seq.idx>=SEQ.length){ seq.playing=false; seq.idx=SEQ.length-1; } }
+}
+
+/* ================================================================
+   9. Device console (touchscreen UI)
+================================================================ */
+const TESTS = [
+ {id:'TSH',  en:'TSH',  ar:'الهرمون المحفز للدرقية', unit:'µIU/mL', lo:.27, hi:4.2, reag:'TSH'},
+ {id:'FT4',  en:'FT4',  ar:'الثيروكسين الحر', unit:'pmol/L', lo:12, hi:22, reag:'FT4'},
+ {id:'TropT',en:'Troponin T', ar:'تروبونين T', unit:'ng/mL', lo:0, hi:.1, reag:'TropT'},
+ {id:'HCG',  en:'β-hCG', ar:'موجهة الغدد التناسلية', unit:'mIU/mL', lo:0, hi:5, reag:'HCG'},
+ {id:'VitD', en:'Vitamin D', ar:'فيتامين د', unit:'ng/mL', lo:30, hi:100, reag:'VitD'},
+ {id:'FERR', en:'Ferritin', ar:'الفيريتين', unit:'ng/mL', lo:30, hi:300, reag:'FERR'},
+];
+const state = {
+ patient:null, sampleId:'', selected:[], results:[],
+ reagents:{TSH:82, FT4:64, TropT:45, HCG:70, VitD:8, FERR:55},
+ waste:35, water:78, calibrated:false, qcOK:false, running:false,
+};
+const consoleEl = document.getElementById('console');
+const consoleBody = document.getElementById('consoleBody');
+let curTab='sample';
+document.querySelectorAll('#console .tab').forEach(t=>{
+ t.onclick=()=>{ curTab=t.dataset.tab;
+   document.querySelectorAll('#console .tab').forEach(x=>x.classList.toggle('active',x===t));
+   renderConsole(); };
+});
+function showConsole(on){ consoleEl.style.display = on?'flex':'none'; }
+function ctitle(){ document.getElementById('consoleTitle').textContent =
+  `cobas e 411 — ${T(currentMode)}`; }
+setInterval(()=>{ const d=new Date();
+  document.getElementById('consoleClock').textContent = d.toTimeString().slice(0,5); }, 1000);
+
+function renderConsole(){
+  if(curTab==='sample') renderSampleTab();
+  else if(curTab==='tests') renderTestsTab();
+  else if(curTab==='reagents') renderReagentsTab();
+  else if(curTab==='qc') renderQCTab();
+  else if(curTab==='run') renderRunTab();
+  else renderResultsTab();
+  renderStatus();
+}
+function renderSampleTab(){
+  consoleBody.innerHTML = `
+   <div class="cline">▸ ${LANG==='ar'?'نوع العينة':'Sample type'}: Serum / Plasma (barcoded)</div>
+   <div class="cfield"><label>Sample ID / رقم العينة</label>
+     <input id="fSid" value="${state.sampleId||'SMP-'+Math.floor(1000+Math.random()*9000)}"></div>
+   <div class="cfield"><label>${LANG==='ar'?'اسم المريض':'Patient name'}</label>
+     <input id="fName" value="${state.patient?state.patient.name:''}" placeholder="${LANG==='ar'?'مريض افتراضي':'Virtual patient'}"></div>
+   <div class="cfield"><label>${LANG==='ar'?'العمر / الجنس':'Age / Sex'}</label>
+     <input id="fAge" value="${state.patient?state.patient.age:''}" placeholder="35 / M"></div>
+   <button class="cbtn" id="regBtn">${LANG==='ar'?'تسجيل العينة':'Register Sample'}</button>
+   <div class="cline" style="margin-top:8px">${state.patient?
+     '✔ '+(LANG==='ar'?'مسجلة':'Registered')+': '+state.patient.name+' — '+state.sampleId :
+     '▸ '+(LANG==='ar'?'لا توجد عينة مسجلة':'No sample registered')}</div>`;
+  document.getElementById('regBtn').onclick = ()=>{
+    state.sampleId = document.getElementById('fSid').value;
+    const name = document.getElementById('fName').value||'Demo Patient';
+    const age = document.getElementById('fAge').value||'35/M';
+    state.patient = {name, age}; faults.resolve('noSample');
+    banner(LANG==='ar'?'تم تسجيل العينة ✔':'Sample registered ✔','ok');
+    beep(880,.1); renderConsole(); };
+}
+function renderTestsTab(){
+  consoleBody.innerHTML = `<div class="cline">▸ ${LANG==='ar'?'اختر الفحوصات':'Select requested tests'}</div>
+   <div class="testgrid">${TESTS.map(t=>`
+     <label class="${state.selected.includes(t.id)?'sel':''}" data-test="${t.id}">
+       <input type="checkbox" ${state.selected.includes(t.id)?'checked':''}>
+       <span>${t.en}<br><small style="color:#7fa8cf">${t.unit} ${t.lo}–${t.hi}</small></span>
+     </label>`).join('')}</div>
+   <button class="cbtn" id="saveTests">${LANG==='ar'?'حفظ الاختيار':'Save Selection'}</button>`;
+  consoleBody.querySelectorAll('[data-test]').forEach(l=>{
+    l.querySelector('input').onchange = e=>{
+      const id=l.dataset.test;
+      state.selected = e.target.checked? [...state.selected,id]
+        : state.selected.filter(x=>x!==id);
+      l.classList.toggle('sel', e.target.checked); }; });
+  document.getElementById('saveTests').onclick = ()=>{
+    banner(LANG==='ar'?'تم حفظ الفحوصات':'Tests saved','ok'); beep(700,.08); };
+}
+function renderReagentsTab(){
+  const rows = TESTS.map(t=>{ const v=state.reagents[t.reag];
+    const col = v<15?'var(--err)':v<40?'var(--warn)':'var(--ok)';
+    return `<div class="cfield"><label>${t.en} — ${v}%</label>
+      <div style="height:10px;background:#0a1f38;border-radius:5px;overflow:hidden">
+        <div style="height:100%;width:${v}%;background:${col}"></div></div>
+      ${v<15?`<button class="cbtn red" style="margin-top:4px" data-rep="${t.reag}">${LANG==='ar'?'استبدال العبوة':'Replace Pack'}</button>`:''}
+    </div>`; }).join('');
+  consoleBody.innerHTML = `<div class="cline">▸ ${LANG==='ar'?'حجرة الكواشف 2–8°':'Reagent compartment 2–8 °C'}</div>${rows}`;
+  consoleBody.querySelectorAll('[data-rep]').forEach(b=>{
+    b.onclick=()=>{ state.reagents[b.dataset.rep]=100;
+      faults.resolve('reagLow'); banner(LANG==='ar'?'تم استبدال العبوة ✔':'Pack replaced ✔','ok');
+      beep(880,.12); renderConsole(); }; });
+}
+function renderQCTab(){
+  consoleBody.innerHTML = `
+   <div class="cline">▸ ${LANG==='ar'?'المعايرة ثنائية النقاط (Cal 1 / Cal 2)':'2-point calibration (Cal1/Cal2)'}</div>
+   <div class="cresult"><span>Calibration</span><span class="flag ${state.calibrated?'N':'H'}">${state.calibrated?(LANG==='ar'?'ناجحة':'Passed'):(LANG==='ar'?'مطلوبة':'Required')}</span></div>
+   <button class="cbtn" id="calBtn">${LANG==='ar'?'تنفيذ المعايرة':'Run Calibration'}</button>
+   <div class="cresult" style="margin-top:8px"><span>Quality Control (QC1/QC2)</span>
+     <span class="flag ${state.qcOK?'N':'H'}">${state.qcOK?'✔':'—'}</span></div>
+   <button class="cbtn" id="qcBtn" ${state.calibrated?'':'disabled'}>${LANG==='ar'?'تنفيذ ضبط الجودة':'Run QC'}</button>`;
+  document.getElementById('calBtn').onclick = ()=>{
+    if(faults.active.includes('calFail')){ banner(LANG==='ar'?'فشل المعايرة: منحدر خارج النطاق — استخدم معاير جديداً':'Calibration failed: slope out of range — use fresh calibrator','err');
+      state.calibrated=false; exam.wrong('calFail'); }
+    else { state.calibrated=true; faults.resolve('calFail');
+      banner(LANG==='ar'?'نجحت المعايرة ✔':'Calibration passed ✔','ok'); beep(880,.15); }
+    renderConsole(); };
+  document.getElementById('qcBtn').onclick = ()=>{
+    if(faults.active.includes('qcFail')){ banner(LANG==='ar'?'QC خارج الحدود ±2SD — افحص الكواشف':'QC beyond ±2SD — check reagents','err'); exam.wrong('qcFail'); }
+    else { state.qcOK=true; faults.resolve('qcFail'); banner('QC ✔','ok'); }
+    renderConsole(); };
+}
+function renderRunTab(){
+  const ready = state.patient && state.selected.length && state.calibrated
+    && !faults.active.length && !state.running;
+  let prog = '';
+  if(state.running && seq.idx>=0){ const st=SEQ[Math.min(seq.idx,SEQ.length-1)];
+    prog = `<div class="cline">▸ ${LANG==='ar'?st.ar:st.en}</div>`; }
+  consoleBody.innerHTML = `
+   <div class="cline">▸ ${LANG==='ar'?'جاهزية الجهاز':'System readiness'}</div>
+   <div class="cresult"><span>${LANG==='ar'?'عينة':'Sample'}</span><span class="flag ${state.patient?'N':'H'}">${state.patient?'✔':'—'}</span></div>
+   <div class="cresult"><span>${LANG==='ar'?'فحوصات مختارة':'Tests selected'}</span><span class="flag ${state.selected.length?'N':'H'}">${state.selected.length||'—'}</span></div>
+   <div class="cresult"><span>${LANG==='ar'?'معايرة':'Calibration'}</span><span class="flag ${state.calibrated?'N':'H'}">${state.calibrated?'✔':'—'}</span></div>
+   ${prog}
+   <button class="cbtn green" id="startBtn" ${ready&&!state.running?'':'disabled'}>▶ ${LANG==='ar'?'بدء التحليل':'START RUN'}</button>
+   <button class="cbtn red" id="abortBtn" ${state.running?'':'disabled'}>${LANG==='ar'?'إيقاف':'ABORT'}</button>`;
+  const sb=document.getElementById('startBtn');
+  if(sb) sb.onclick = startRun;
+  const ab=document.getElementById('abortBtn');
+  if(ab) ab.onclick = ()=>{ state.running=false; seqPause(); banner(LANG==='ar'?'تم إيقاف التشغيل':'Run aborted','warn'); renderRunTab(); };
+}
+function renderResultsTab(){
+  const rows = state.results.map(r=>`
+   <div class="cresult"><span>${r.name} <small>(${r.unit})</small></span>
+     <span><b>${r.val}</b> <span class="flag ${r.flag}">${r.flag==='N'?'':r.flag}</span></span></div>`).join('');
+  consoleBody.innerHTML = `
+   <div class="cline">▸ ${LANG==='ar'?'النتائج التدريبية — ليست للتشخيص':'Training results — NOT for diagnosis'}</div>
+   ${rows||'<div class="cline">'+(LANG==='ar'?'لا نتائج بعد':'No results yet')+'</div>'}
+   ${state.results.length?`<button class="cbtn" id="printBtn">${LANG==='ar'?'🖨 طباعة التقرير':'🖨 Print Report'}</button>
+   <button class="cbtn" id="dlBtn">${LANG==='ar'?'⬇ حفظ (JSON)':'⬇ Save (JSON)'}</button>`:''}`;
+  const pb=document.getElementById('printBtn');
+  if(pb) pb.onclick=()=>window.print();
+  const db=document.getElementById('dlBtn');
+  if(db) db.onclick=()=>{ const blob=new Blob([JSON.stringify({patient:state.patient,
+      sample:state.sampleId, results:state.results, date:new Date().toISOString()},null,2)],
+      {type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download='cobas_e411_report.json'; a.click(); };
+}
+function startRun(){
+  if(faults.active.includes('clog')){ banner(LANG==='ar'?'انسداد في مجس العينة — نظّف المجس أولاً':'Sample probe clogged — clean the probe first','err');
+    exam.wrong('clog'); return; }
+  if(state.waste>=90){ faults.trigger('wasteFull'); return; }
+  state.running=true;
+  TESTS.filter(t=>state.selected.includes(t.id)).forEach(t=>{
+    state.reagents[t.reag]=Math.max(0,state.reagents[t.reag]-8); });
+  state.waste=Math.min(100,state.waste+12); state.water=Math.max(0,state.water-6);
+  seqReset(); seqPlay(); renderRunTab();
+  banner(LANG==='ar'?'التحليل قيد التنفيذ…':'Running…','warn');
+  if(currentMode==='operating') guideAdvance();
+}
+function finishRun(){
+  state.running=false;
+  state.results = state.selected.map(id=>{ const t=TESTS.find(x=>x.id===id);
+    const out = Math.random()<.75; const span=t.hi-t.lo;
+    let val, flag='N';
+    if(out){ flag=Math.random()<.5?'H':'L';
+      val = flag==='H'? t.hi+span*(.1+Math.random()*.5) : Math.max(0,t.lo-span*(.1+Math.random()*.4)); }
+    else val = t.lo+span*(.2+Math.random()*.6);
+    const dec = t.hi<1?3:1;
+    return {name:t[LANG==='ar'?'ar':'en']||t.en, unit:t.unit, val:+val.toFixed(dec), flag}; });
+  curTab='results';
+  document.querySelectorAll('#console .tab').forEach(x=>x.classList.toggle('active',x.dataset.tab==='results'));
+  renderConsole();
+  banner(LANG==='ar'?'اكتمل التحليل — النتائج جاهزة ✔':'Run complete — results ready ✔','ok');
+  beep(980,.2);
+}
+
+/* ================================================================
+   10. Fault simulation
+================================================================ */
+const FAULT_DEFS = {
+ noSample:{en:'No sample registered', ar:'لا توجد عينة مسجلة',
+   fixEn:'Register a sample (Sample tab)', fixAr:'سجّل عينة (تبويب العينة)'},
+ reagLow:{en:'Reagent pack low / expired', ar:'كاشف منخفض أو منتهي الصلاحية',
+   fixEn:'Replace the reagent pack', fixAr:'استبدل عبوة الكواشف'},
+ wasteFull:{en:'Waste container full', ar:'حاوية النفايات ممتلئة',
+   fixEn:'Empty the waste container (click it in 3D)', fixAr:'أفرغ حاوية النفايات (انقر عليها)'},
+ clog:{en:'Sample probe clogged', ar:'مجس العينة مسدود',
+   fixEn:'Clean probe at wash station (click wash station)', fixAr:'نظّف المجس في محطة الغسل'},
+ calFail:{en:'Calibration failure — slope drift', ar:'فشل معايرة — انحراف المنحدر',
+   fixEn:'Recalibrate with fresh calibrator', fixAr:'أعد المعايرة بمعاير جديد'},
+ qcFail:{en:'QC out of range (±2SD)', ar:'ضبط الجودة خارج ±2SD',
+   fixEn:'Investigate & re-run QC', fixAr:'افحص وأعد ضبط الجودة'},
+ temp:{en:'Reagent temperature out of 2–8 °C', ar:'حرارة الكواشف خارج 2–8°',
+   fixEn:'Check compartment cooling', fixAr:'افحص التبريد'},
+};
+const faults = {
+ active: [],
+ trigger(id){ if(this.active.includes(id)) return; this.active.push(id);
+   const f=FAULT_DEFS[id];
+   banner('⚠ '+(LANG==='ar'?f.ar:f.en), 'err', true);
+   renderStatus(); renderRunTab(); renderFaultPanel(); exam.onFault(id); },
+ resolve(id){ if(!this.active.includes(id)) return;
+   this.active = this.active.filter(x=>x!==id);
+   document.getElementById('alertBanner').style.display='none';
+   banner(LANG==='ar'?'تم حل المشكلة ✔':'Fault resolved ✔','ok');
+   renderStatus(); renderRunTab(); renderFaultPanel(); exam.onResolve(id); },
+ clearAll(){ this.active=[]; document.getElementById('alertBanner').style.display='none'; },
+};
+/* corrective actions triggered from 3D parts */
+const partFix = { waste:'wasteFull', washStation:'clog', probeNeedle:'clog',
+  reagentComp:'temp', reagentPack:'reagLow' };
+(function(){
+ const origSelect = selectPart;
+ selectPart = function(id){
+   origSelect(id);
+   const f = partFix[id];
+   if(f && faults.active.includes(f)) faults.resolve(f);
+   if(currentMode==='maintenance') guideAdvance();
+ };
+})();
+function openFaultPanel(){ setGuideTitle(LANG==='ar'?'سيناريوهات الأعطال':'Fault Scenarios');
+  document.getElementById('instruct').style.display='block'; renderFaultPanel(); }
+function setGuideTitle(t){ document.getElementById('instruct').querySelector('h4').textContent=t; }
+function renderFaultPanel(){
+  if(currentMode!=='trouble' && currentMode!=='exam') return;
+  setGuideTitle(LANG==='ar'?'سيناريوهات الأعطال':'Fault Scenarios');
+  document.getElementById('guideSteps').innerHTML =
+    Object.keys(FAULT_DEFS).map(id=>{ const f=FAULT_DEFS[id]; const on=faults.active.includes(id);
+      return `<div class="step ${on?'now':''}" style="cursor:pointer" data-fault="${id}">
+        <button class="btn ${on?'danger':''}" style="width:100%;text-align:left;margin:2px 0">
+        ${on?'🛑':'▸'} ${LANG==='ar'?f.ar:f.en}</button>
+        ${on?`<div style="font-size:11px;color:var(--warn);padding:2px 0 4px">→ ${LANG==='ar'?f.fixAr:f.fixEn}</div>`:''}
+      </div>`; }).join('');
+  document.querySelectorAll('[data-fault]').forEach(el=>{
+    el.querySelector('button').onclick = ()=>faults.trigger(el.dataset.fault); });
+}
+function closeFaultPanel(){ if(currentMode!=='exam') document.getElementById('instruct').style.display='none'; }
+
+/* ================================================================
+   11. Training & Exam
+================================================================ */
+const training = {
+ active:false, order:['powerBtn','coverMain','sampleDisk','reagentComp','washStation','measureUnit'], i:0,
+ start(){ this.active=true; this.i=0; this.render(); showConsole(true);
+   banner(LANG==='ar'?'وضع التدريب: انقر على المكونات بالترتيب':'Training: click the parts in order','warn'); },
+ stop(){ this.active=false; },
+ render(){ setGuideTitle(LANG==='ar'?'التدريب: انقر بالترتيب':'Training — click in order');
+   document.getElementById('instruct').style.display='block';
+   document.getElementById('guideSteps').innerHTML = this.order.map((id,i)=>
+     `<div class="step ${i<this.i?'done':''} ${i===this.i?'now':''}" data-n="${i+1}">
+       ${LANG==='ar'?PARTS[id].ar:PARTS[id].en}</div>`).join(''); },
+ onSelect(id){ if(!this.active) return;
+   if(id===this.order[this.i]){ this.i++; this.render(); beep(760,.07);
+     if(this.i>=this.order.length){ banner(LANG==='ar'?'أحسنت! اكتمل التدريب 🎓':'Well done! Training complete 🎓','ok');
+       this.active=false; } }
+   else if(this.order.includes(id)) beep(240,.1); },
+};
+const exam = {
+ active:false, score:0, wrongs:0,
+ start(){ this.active=true; this.score=0; this.wrongs=0; showConsole(true);
+   setGuideTitle(LANG==='ar'?'الاختبار':'Exam Mode');
+   document.getElementById('instruct').style.display='block';
+   document.getElementById('scoreBox').style.display='block';
+   this.renderScore();
+   const keys = Object.keys(FAULT_DEFS).filter(k=>k!=='noSample');
+  setTimeout(()=>faults.trigger(keys[Math.floor(Math.random()*keys.length)]), 1500);
+   banner(LANG==='ar'?'بدأ الاختبار: عالج العطل الذي سيظهر':'Exam started: resolve the incoming fault','warn'); },
+ renderScore(){ document.getElementById('scoreBox').innerHTML =
+   (LANG==='ar'?'النقاط':'Score')+': <b>'+this.score+'</b> · '+(LANG==='ar'?'أخطاء':'Wrong')+': <b>'+this.wrongs+'</b>'; },
+ onFault(){}, 
+ onResolve(id){ if(!this.active) return; this.score+=10; this.renderScore();
+   banner(LANG==='ar'?'✔ إجابة صحيحة (+10)':'✔ Correct (+10)','ok');
+   setTimeout(()=>{ if(this.active){ const keys=Object.keys(FAULT_DEFS).filter(k=>!faults.active.includes(k));
+     if(keys.length) faults.trigger(keys[Math.floor(Math.random()*keys.length)]); } }, 2500); },
+ wrong(){ if(!this.active) return; this.score=Math.max(0,this.score-5); this.wrongs++; this.renderScore(); },
+};
+
+/* ================================================================
+   12. 3D screen canvas texture
+================================================================ */
+function drawScreen(){
+  const c = screenCanvas.getContext('2d');
+  c.fillStyle='#0a2540'; c.fillRect(0,0,512,320);
+  c.fillStyle='#123f6d'; c.fillRect(0,0,512,44);
+  c.fillStyle='#fff'; c.font='bold 20px Segoe UI'; c.fillText('cobas e 411', 16, 29);
+  c.font='13px Segoe UI'; c.fillStyle='#9dc3e6';
+  c.fillText(new Date().toTimeString().slice(0,5), 450, 28);
+  c.font='14px Segoe UI';
+  const lines = [
+   'Mode: '+T(currentMode),
+   state.patient? 'Sample: '+state.sampleId+' — '+state.patient.name : 'No sample loaded',
+   state.selected.length? 'Tests: '+state.selected.join(', ') : 'No tests selected',
+   'Calibration: '+(state.calibrated?'✔ Passed':'Required'),
+   faults.active.length? '⚠ '+faults.active.map(f=>FAULT_DEFS[f].en).join(' | ') : 'System OK',
+   seq.playing&&seq.idx>=0? '▶ '+(LANG==='ar'?SEQ[seq.idx].ar:SEQ[seq.idx].en) : 'Standby',
+  ];
+  lines.forEach((t,i)=>{ c.fillStyle = i===4&&faults.active.length? '#ff8080':'#c9e2f7';
+    c.fillText(t.length>52?t.slice(0,52)+'…':t, 16, 76+i*30); });
+  c.fillStyle = state.running? '#2ea043':'#d29922';
+  c.beginPath(); c.arc(480, 290, 9, 0, 7); c.fill();
+  screenTex.needsUpdate = true;
+}
+setInterval(drawScreen, 400);
+
+/* ================================================================
+   13. Topbar actions & language
+================================================================ */
+document.getElementById('btnFull').onclick = ()=>{
+  if(!document.fullscreenElement) document.documentElement.requestFullscreen();
+  else document.exitFullscreen(); };
+document.getElementById('btnAbout').onclick = ()=>alert(T('aboutText'));
+document.getElementById('btnTheme').onclick = function(){
+  document.body.classList.toggle('light');
+  const l = document.body.classList.contains('light');
+  this.textContent = l?'☀️':'🌙';
+  scene.background.set(l?0xdfe7f0:0x06090f);
+  scene.fog.color.set(l?0xdfe7f0:0x06090f);
+  hemi.intensity = l?.85:.55; key.intensity = l?1.1:.95;
+};
+function applyLang(){
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = LANG==='ar'?'rtl':'ltr';
+  document.getElementById('btnLang').textContent = LANG==='ar'?'EN':'عربي';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent=T(el.dataset.i18n); });
+  document.querySelectorAll('.mode-btn').forEach(b=>{
+    b.querySelector('span:last-child').textContent = T(b.dataset.mode); });
+  document.querySelectorAll('.part-item').forEach(el=>{
+    const p=PARTS[el.dataset.part];
+    el.children[0].textContent = LANG==='ar'?p.ar:p.en;
+    el.children[1].textContent = LANG==='ar'?p.en:p.ar; });
+  if(selectedId) showHUD(selectedId);
+  if(training.active) training.render(); else if(currentMode==='maintenance'&&guideSteps.length) renderGuide();
+  renderFaultPanel(); renderStatus(); renderConsole(); ctitle();
+}
+document.getElementById('btnLang').onclick = ()=>{ LANG = LANG==='en'?'ar':'en'; applyLang(); };
+
+/* ================================================================
+   14. Main render loop
+================================================================ */
+const clock = new THREE.Clock();
+function tick(){
+  requestAnimationFrame(tick);
+  const dt = Math.min(clock.getDelta(), .05);
+  // camera tween
+  if(camTween){ camTween.t += dt*1.6;
+    camera.position.lerpVectors(camTween.from, camTween.to, ease(Math.min(camTween.t,1)));
+    if(camTween.t>=1) camTween=null; }
+  controls.update();
+  // covers
+  coverMainL.rotation.z = lerp(coverMainL.rotation.z, coverTargets.main*1.75, dt*4);
+  coverMainR.rotation.z = lerp(coverMainR.rotation.z, -coverTargets.main*1.5, dt*4);
+  coverReagentG.rotation.x = lerp(coverReagentG.rotation.x, -coverTargets.reag*1.5, dt*4);
+  // exploded view
+  PART_ORDER.forEach(id=>{ const g=partRoots[id]; if(!g||!explodeDirs[id]) return;
+    const tgt = explodedOn? explodeDirs[id] : homePos[id];
+    if(tgt) g.position.lerp(tgt, dt*4); });
+  seqTick(dt); photonTick(dt);
+  renderer.render(scene,camera);
+}
+window.addEventListener('resize', ()=>{
+  camera.aspect = viewport.clientWidth/viewport.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(viewport.clientWidth, viewport.clientHeight);
+});
+
+/* init */
+document.getElementById('loading').style.display='none';
+showConsole(true);
+applyLang(); ctitle(); renderStatus(); drawScreen();
+tick();
+</script>
+
+<script>
+/* zoom slider wiring */
+(function(){
+  const zs = document.getElementById('zoomSlider');
+  zs.addEventListener('input', ()=>{
+    const dist = +zs.value;
+    const dir = camera.position.clone().sub(controls.target).normalize();
+    camera.position.copy(controls.target.clone().add(dir.multiplyScalar(dist)));
+  });
+  controls.addEventListener('change', ()=>{
+    const d = camera.position.distanceTo(controls.target);
+    if(Math.abs(d - +zs.value) > .6) zs.value = Math.max(4, Math.min(16, d));
+  });
+})();
+</script>
+</body>
+</html>
