@@ -333,7 +333,7 @@ const height = 'height:clamp(160px,37vh,340px);height:clamp(160px,37dvh,340px);'
 const visual = (target, background = '#081827') => pin(target, `max-height:42vh;max-height:42dvh;overflow:hidden;background:${background};border-radius:12px;`)
 const visualPair = visual('main > .views') + 'main > .views{grid-template-columns:repeat(2,minmax(0,1fr))}main > .views .screen svg{max-height:32vh;max-height:32dvh}'
 const eyeLab = 'body,body.m{height:100%;overflow:hidden}body main,body.m main{display:flex;flex-direction:column;min-height:0;overflow:hidden}body #view,body.m #view{flex:0 0 48%;min-height:0;width:100%;overflow:hidden}body #side,body.m #side{flex:1;width:auto;min-height:0;overflow:auto;border-inline-start:0}'
-const strabismusLab = '.layout{grid-template-columns:minmax(0,1fr);align-items:start}.layout > section.card{overflow:visible}' + pin('.layout > section.card') + '#viewport{' + height + '}.layout > section.card .stagehead,.layout > section.card .head,.layout > section.card .stagefoot{padding-block:6px}'
+const strabismusLab = '.layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(125px,1fr);height:max(390px,96dvh);align-items:stretch}.layout > section.card{overflow:visible}.layout > aside{min-height:0;overflow:auto;overscroll-behavior:contain}' + '#viewport{' + height + '}.layout > section.card .stagehead,.layout > section.card .head,.layout > section.card .stagefoot{padding-block:6px}'
 const bagolini3d = 'main > .grid{grid-template-columns:minmax(0,1fr);align-items:start}' + pin('main > .grid > section:first-child') + '#c{' + height + '}'
 const rulesByFile = {
   'cobas-e411-simulator.html': '#main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr) minmax(0,1fr)}#viewport{grid-column:1/-1;grid-row:1;min-height:0}#main > .side{grid-row:2;width:auto;min-width:0;min-height:0;display:flex!important;overflow:auto}',
@@ -376,7 +376,7 @@ function LearningFrame({ title, file }) {
           if (!response.ok) throw new Error('Simulation file unavailable')
           const source = await response.text()
           if (!/<head(?:\s[^>]*)?>/i.test(source)) throw new Error('Missing simulation head')
-          const style = pin('[data-orbit-model]', 'max-height:46dvh;overflow:auto;') + (rulesByFile[file] ?? '')
+          const style = 'html{scroll-padding-top:48dvh}' + pin('[data-orbit-model]', 'max-height:46dvh;overflow:auto;') + (rulesByFile[file] ?? '')
           const base = new URL('.', new URL(url, window.location.href)).href
           const html = source.replace(/<head(?:\s[^>]*)?>/i, tag => tag + '<base href="' + base + '">')
             .replace(/<\/head>/i, tag => '<style id="orbit-model-layout">' + style + '</style>' + tag)
