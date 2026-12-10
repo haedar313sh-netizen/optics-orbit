@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { DesktopNotice } from './OrbitLanding.jsx'
 import { OrbitV2Home, OrbitV2Shell } from './OrbitV2.jsx'
 
@@ -327,13 +327,81 @@ const trialLensImages = [
   ['09_Subjective_Refraction_Workflow.png', 'خطوات قياس الانكسار الذاتي'],
 ]
 
-function LearningFrame({title, file}) {
+// Keep each live model in its original DOM so the simulator retains its controls.
+const pin = (target, extra = '') => `${target}{position:sticky;top:0;z-index:4;align-self:start;${extra}}`
+const height = 'height:clamp(160px,37vh,340px);height:clamp(160px,37dvh,340px);'
+const visual = (target, background = '#081827') => pin(target, `max-height:42vh;max-height:42dvh;overflow:hidden;background:${background};border-radius:12px;`)
+const visualPair = visual('main > .views') + 'main > .views{grid-template-columns:repeat(2,minmax(0,1fr))}main > .views .screen svg{max-height:32vh;max-height:32dvh}'
+const eyeLab = 'body,body.m{height:100%;overflow:hidden}body main,body.m main{display:flex;flex-direction:column;min-height:0;overflow:hidden}body #view,body.m #view{flex:0 0 48%;min-height:0;width:100%;overflow:hidden}body #side,body.m #side{flex:1;width:auto;min-height:0;overflow:auto;border-inline-start:0}'
+const strabismusLab = '.layout{grid-template-columns:minmax(0,1fr);align-items:start}.layout > section.card{overflow:visible}' + pin('.layout > section.card') + '#viewport{' + height + '}.layout > section.card .stagehead,.layout > section.card .head,.layout > section.card .stagefoot{padding-block:6px}'
+const bagolini3d = 'main > .grid{grid-template-columns:minmax(0,1fr);align-items:start}' + pin('main > .grid > section:first-child') + '#c{' + height + '}'
+const rulesByFile = {
+  'cobas-e411-simulator.html': '#main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr) minmax(0,1fr)}#viewport{grid-column:1/-1;grid-row:1;min-height:0}#main > .side{grid-row:2;width:auto;min-width:0;min-height:0;display:flex!important;overflow:auto}',
+  'roche_cobas_integra_400_plus_interactive_3d_medical_laboratory_simulator.html': 'main{grid-template-columns:minmax(0,1fr)!important}main > section,main > aside{grid-column:1!important}main > section:has(> #viewport-container){display:contents}'+pin('#viewport-container','grid-row:1;'+height),
+  'Esotropia_Lab_Pro_3D_4D.html': strabismusLab,
+  'Esotropia_Visual_Lab_Embedded_Diagrams.html': strabismusLab,
+  'esotropias_interactive_atlas.html': pin('#motility .sim-stage','max-height:52dvh;overflow:auto;')+'#motility .grid-2{grid-template-columns:minmax(0,1fr)}',
+  'esotropia-sim.html': visual('section.on > canvas:first-of-type','#f4f8fb')+'section.on > canvas:first-of-type{display:block;object-fit:contain;width:100%}',
+  'gradual_visual_loss_simulation.html': '.grid-main{grid-template-columns:minmax(0,1fr)}.grid-main > .panel:has(.vision-viewport){order:-1}'+pin('.grid-main > .panel:has(.vision-viewport)')+'.vision-viewport{max-height:35dvh}',
+  'acute_vision_loss_triage_hud.html': visual('.rapd-stage')+'.rapd-stage{min-height:0}',
+  'acute_vision_loss_atlas_pro.html': visual('#atlas .atlas-grid')+'#atlas .atlas-grid{max-height:39dvh;overflow:auto}',
+  'head-anatomy-lab.html': eyeLab,
+  'eye-anatomy-lab-v2.html': eyeLab,
+  'eye-lab.html': eyeLab,
+  'eye_anatomy_3d_studio.html': '.workspace{flex:1 1 54%;min-height:0}.bottom-dock{flex:0 1 46%;min-height:0;overflow:auto}',
+  'slit-lamp-simulation.html': visualPair,
+  'synoptophore-simulation.html': visualPair,
+  'tonometer-simulation (1).html': visualPair,
+  'Synoptophore_Interactive_AR.html': '#workspace{display:contents}main .grid{grid-template-columns:minmax(0,1fr)}'+pin('#workspace > section:has(> #machine)','grid-row:1;max-height:42dvh;overflow:auto;')+'#machine{max-height:30dvh}',
+  'synoptophore3d.html': 'body{flex-direction:column}#stage{flex:1;min-height:0;width:100%}body #panel{order:1;width:auto;max-height:48dvh;overflow:auto}',
+  'bagolini-simulation.html': pin('main > .card:has(svg[aria-label="ما يراه المريض"])','max-height:46dvh;overflow:auto;'),
+  'Bagolini_Interactive_Lecture.html': '.layout{grid-template-columns:minmax(0,1fr)}.layout > .panel:has(> #stage){display:contents}'+visual('#stage','var(--panel, #081827)'),
+  'Bagolini_Stage3_3D_Interactive.html': bagolini3d,
+  'Bagolini_Stage4_Optical_3D_Lab.html': bagolini3d+visual('#opticalCanvas'),
+}
+
+function LearningFrame({ title, file }) {
+  const frameRef = useRef(null)
+  const [document, setDocument] = useState(null)
+  const url = import.meta.env.BASE_URL + file
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      observer.disconnect()
+      const load = async () => {
+        try {
+          const response = await fetch(url, { signal: controller.signal })
+          if (!response.ok) throw new Error('Simulation file unavailable')
+          const source = await response.text()
+          if (!/<head(?:\s[^>]*)?>/i.test(source)) throw new Error('Missing simulation head')
+          const style = pin('[data-orbit-model]', 'max-height:46dvh;overflow:auto;') + (rulesByFile[file] ?? '')
+          const base = new URL('.', new URL(url, window.location.href)).href
+          const html = source.replace(/<head(?:\s[^>]*)?>/i, tag => tag + '<base href="' + base + '">')
+            .replace(/<\/head>/i, tag => '<style id="orbit-model-layout">' + style + '</style>' + tag)
+          if (!controller.signal.aborted) setDocument({ url, html })
+        } catch {
+          if (!controller.signal.aborted) setDocument({ url })
+        }
+      }
+      void load()
+    })
+    observer.observe(frameRef.current)
+    return () => {
+      observer.disconnect()
+      controller.abort()
+    }
+  }, [file, url])
+
+  const loaded = document?.url === url ? document : null
   return (
     <iframe
+      ref={frameRef}
       title={title}
-      src={`${import.meta.env.BASE_URL}${file}`}
+      src={loaded && !loaded.html ? url : undefined}
+      srcDoc={loaded?.html}
       sandbox="allow-scripts"
-      loading="lazy"
       style={{width: '100%', height: '78vh', border: 0, borderRadius: '12px'}}
     />
   )
