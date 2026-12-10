@@ -5,6 +5,8 @@ import { OrbitV2Home, OrbitV2Shell } from './OrbitV2.jsx'
 const englishLabels = new Map([
   ["تشريح الرأس والرقبة","Head and Neck Anatomy"],
   ["مبادئ الكيمياء","Principles of Chemistry"],
+  ["محاكاة جهاز cobas e 411 ثلاثية الأبعاد","cobas e 411 3D Simulation"],
+  ["محاكاة جهاز cobas integra 400 plus ثلاثية الأبعاد","cobas integra 400 plus 3D Simulation"],
   ["الفيزياء الطبية والبصرية","Medical and Optical Physics"],
   ["الأحياء","Biology"],
   ["مبادئ الحاسوب","Computer Fundamentals"],
@@ -393,6 +395,18 @@ function TrialLensCard({t}) {
 }
 
 function renderCourseActivity(subject, activity, grid, t) {
+  if (subject === 'مبادئ الكيمياء' && activity === 'المحاكاة العملية') {
+    return [
+      ['محاكاة جهاز cobas e 411 ثلاثية الأبعاد', 'cobas-e411-simulator.html'],
+      ['محاكاة جهاز cobas integra 400 plus ثلاثية الأبعاد', 'roche_cobas_integra_400_plus_interactive_3d_medical_laboratory_simulator.html'],
+    ].map(([title, file]) => (
+      <details key={file} name="chemistry-simulations">
+        <summary style={{cursor: 'pointer', padding: '12px'}}>{t(title)}</summary>
+        <LearningFrame title={t(title)} file={file} />
+      </details>
+    ))
+  }
+
   if (subject === 'الحول 1') {
     if (activity === 'المحاضرات النظرية') {
       return (
