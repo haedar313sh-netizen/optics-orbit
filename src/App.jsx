@@ -13,6 +13,8 @@ const englishLabels = new Map([
   ["حقوق الإنسان والديمقراطية","Human Rights and Democracy"],
   ["اللغة الإنجليزية","English Language"],
   ["تشريح العين","Eye Anatomy"],
+  ["فيديو تشريح العين 1","Eye Anatomy Video 1"],
+  ["فيديو تشريح العين 2","Eye Anatomy Video 2"],
   ["الكيمياء الحياتية","Biochemistry"],
   ["اللغة العربية","Arabic Language"],
   ["فسلجة العين والرؤيا","Physiology of the Eye and Vision"],
@@ -131,6 +133,7 @@ const curriculum = [
   [
     [
       'تشريح الرأس والرقبة',
+      'تشريح العين',
       'مبادئ الكيمياء',
       'الفيزياء الطبية والبصرية 1',
       'الأحياء 1',
@@ -462,7 +465,25 @@ function TrialLensCard({t}) {
   )
 }
 
-function renderCourseActivity(subject, activity, grid, t) {
+function renderCourseActivity(subject, activity, grid, t, semester) {
+  if (subject === 'تشريح العين' && semester === 0) {
+    return activity === 'الفيديوهات التعليمية' ? (
+      <div style={grid}>
+        {[
+          ['فيديو تشريح العين 1', 'IMG_4603.MP4'],
+          ['فيديو تشريح العين 2', 'IMG_4597.MP4'],
+        ].map(([title, file]) => (
+          <figure key={file} style={{margin: 0, minWidth: 0}}>
+            <figcaption>{t(title)}</figcaption>
+            <video aria-label={t(title)} controls playsInline preload="metadata" style={{width: '100%', maxHeight: '70vh'}}>
+              <source src={import.meta.env.BASE_URL + file} type="video/mp4" />
+            </video>
+          </figure>
+        ))}
+      </div>
+    ) : null
+  }
+
   if (subject === 'مبادئ الكيمياء' && activity === 'المحاكاة العملية') {
     return [
       ['محاكاة جهاز cobas e 411 ثلاثية الأبعاد', 'cobas-e411-simulator.html'],
@@ -777,7 +798,7 @@ export default function App() {
                   label: subject === 'النظارات الطبية 1' && name === 'المحاضرات النظرية' ? 'المحاضرة' : name,
                   disabled: subject === 'النظارات الطبية 1' && name === 'الفيديوهات التعليمية',
                   available: !(subject === 'النظارات الطبية 1' && name === 'الفيديوهات التعليمية')
-                    && renderCourseActivity(subject, name, grid, t) !== null,
+                    && renderCourseActivity(subject, name, grid, t, semester) !== null,
                 })),
               ]}
               panel={panel}
@@ -790,7 +811,7 @@ export default function App() {
         {activity !== null && (
           <div style={{...card, cursor: 'default'}}>
             <h2>{t(activity)}</h2>
-              {renderCourseActivity(subject, activity, grid, t) ?? (
+              {renderCourseActivity(subject, activity, grid, t, semester) ?? (
                 <p>{t("سيضاف المحتوى التعليمي الخاص بهذه المادة لاحقاً.")}</p>
               )}
           </div>
