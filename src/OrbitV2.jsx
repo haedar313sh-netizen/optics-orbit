@@ -40,8 +40,8 @@ export function OrbitV2Shell({ children, homeHref, language = 'ar', onLanguageCh
         <a href={homeHref} className="brand">
           <div className="brand-logo"><Icon path={sun} /></div>
           <div className="brand-text">
-            <h1 className="en-font">OPTICS ORBIT</h1>
-            <span>{en ? 'Medical Simulation and University Education' : 'منصة المحاكاة الطبية والتعليم الجامعي'}</span>
+            <h1>{en ? 'Al-Zahrawi University' : 'جامعة الزهراوي'}</h1>
+            <span>{en ? 'University Simulation Platform' : 'منصة المحاكاة الجامعية'}</span>
           </div>
         </a>
         <div className="nav-actions">
@@ -64,7 +64,7 @@ export function OrbitV2Shell({ children, homeHref, language = 'ar', onLanguageCh
         </div>
       </header>
       {children}
-      <footer className="v2-footer"><p className="en-font">OPTICS ORBIT © 2026 — {en ? 'Medical Simulation and University Education' : 'منصة المحاكاة الطبية والتعليم الجامعي'}</p></footer>
+      <footer className="v2-footer"><p className="en-font">{en ? 'Al-Zahrawi University' : 'جامعة الزهراوي'} © 2026</p></footer>
     </div>
   )
 }
