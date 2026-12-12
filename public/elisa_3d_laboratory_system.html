@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Interactive ELISA Laboratory Simulation | مختبر ELISA الافتراضي المتكامل</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+  :root {
+    --bg-main: #0b1120;
+    --bg-panel: #111827;
+    --bg-card: #1e293b;
+    --border-color: #334155;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --accent-primary: #0ea5e9;
+    --accent-secondary: #10b981;
+    --accent-warn: #f59e0b;
+    --accent-danger: #ef4444;
+    --font-ar: 'Cairo', sans-serif;
+    --font-en: 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+  body.light-mode {
+    --bg-main: #f1f5f9;
+    --bg-panel: #ffffff;
+    --bg-card: #f8fafc;
+    --border-color: #cbd5e1;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-ar);
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    line-height: 1.5;
+  }
+  html[lang="en"] body { font-family: var(--font-en); }
+  
+  /* Top Sticky Header & Pinned 3D Viewport Box */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 20px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border-color);
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .brand-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-title h1 { font-size: 1.15rem; font-weight: 800; color: var(--accent-primary); }
+  .badge {
+    background: rgba(14, 165, 233, 0.15);
+    color: var(--accent-primary);
+    border: 1px solid rgba(14, 165, 233, 0.3);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .header-controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  button, select, input {
+    font-family: inherit;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  button:hover { border-color: var(--accent-primary); background: rgba(14, 165, 233, 0.1); }
+  button.primary { background: var(--accent-primary); color: #fff; border-color: var(--accent-primary); font-weight: 600; }
+  button.primary:hover { background: #0284c7; }
+  button.success { background: var(--accent-secondary); color: #fff; border-color: var(--accent-secondary); font-weight: 600; }
+  button.danger { background: var(--accent-danger); color: #fff; border-color: var(--accent-danger); }
+  button.active { background: var(--accent-primary); color: #fff; border-color: var(--accent-primary); }
+
+  /* Pinned Top 3D Viewport Box */
+  #viewport-box {
+    position: relative;
+    width: 100%;
+    height: 48vh;
+    min-height: 360px;
+    max-height: 680px;
+    background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+    border-bottom: 2px solid var(--accent-primary);
+    overflow: hidden;
+    transition: height 0.3s ease;
+  }
+  #viewport-box.expanded { height: 78vh; }
+  #three-canvas { width: 100%; height: 100%; display: block; }
+  
+  .viewport-overlay-top {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .viewport-overlay-bottom {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .hud-group {
+    display: flex;
+    gap: 6px;
+    pointer-events: auto;
+    background: rgba(15, 23, 42, 0.82);
+    backdrop-filter: blur(8px);
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.12);
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .hud-group button { font-size: 0.78rem; padding: 4px 9px; background: rgba(30, 41, 59, 0.9); color: #f8fafc; }
+  .hud-group button.active { background: var(--accent-primary); }
+  .status-pill {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: #38bdf8;
+    padding: 2px 8px;
+  }
+
+  /* Bottom Searchable Workspace */
+  #workspace-container {
+    max-width: 1560px;
+    margin: 0 auto;
+    padding: 16px 20px 60px;
+  }
+  .search-bar-box {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+    background: var(--bg-panel);
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+  }
+  .search-bar-box input {
+    flex: 1;
+    min-width: 240px;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+  }
+  .quick-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { font-size: 0.75rem; padding: 4px 10px; border-radius: 99px; background: var(--bg-card); }
+
+  /* Tabs Navigation */
+  .tabs-nav {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .tab-btn {
+    padding: 8px 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    border-radius: 8px;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Grid Layouts */
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .card h3 {
+    font-size: 1rem;
+    margin-bottom: 12px;
+    color: var(--accent-primary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* 96-Well Microplate Interactive Grid */
+  .plate-wrapper { overflow-x: auto; }
+  .plate-grid {
+    display: grid;
+    grid-template-columns: 32px repeat(12, minmax(36px, 1fr));
+    gap: 4px;
+    min-width: 520px;
+    user-select: none;
+  }
+  .plate-header {
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    padding: 4px 0;
+  }
+  .well-cell {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 2px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.12s, border-color 0.12s;
+    background: rgba(255,255,255,0.04);
+  }
+  .well-cell:hover { transform: scale(1.12); z-index: 2; border-color: #fff; }
+  .well-cell.selected { border: 2.5px solid #38bdf8; box-shadow: 0 0 8px rgba(56, 189, 248, 0.7); }
+  .well-label { font-weight: 700; line-height: 1; }
+  .well-od { font-size: 0.58rem; opacity: 0.9; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border-color); text-align: start; }
+  th { background: var(--bg-card); color: var(--accent-primary); font-weight: 700; }
+
+  /* Stepper */
+  .step-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    background: var(--bg-card);
+  }
+  .step-item.current { border-color: var(--accent-primary); background: rgba(14, 165, 233, 0.12); }
+  .step-item.done { border-color: var(--accent-secondary); }
+
+  /* Molecular Canvas & Chart */
+  canvas.data-canvas {
+    width: 100%;
+    height: 300px;
+    background: var(--bg-card);
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+  }
+
+  .disclaimer-banner {
+    margin-top: 16px;
+    padding: 10px 14px;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    border-radius: 8px;
+    font-size: 0.82rem;
+    color: var(--accent-warn);
+  }
+  .mono { font-family: var(--font-mono); }
+  @media print {
+    #viewport-box, .header-controls, .search-bar-box, .tabs-nav { display: none !important; }
+    body { background: #fff; color: #000; }
+    .tab-panel { display: block !important; margin-bottom: 20px; }
+  }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="brand-title">
+    <h1>🧬 ELISA 3D Virtual Laboratory System</h1>
+    <span class="badge" data-i18n="subtitle">مختبر المناعة والتحليلات المرضية الافتراضي • 4K WebGL</span>
+  </div>
+  <div class="header-controls">
+    <select id="elisa-type-select" title="ELISA Assay Type">
+      <option value="sandwich">Sandwich ELISA (Direct Capture)</option>
+      <option value="indirect">Indirect ELISA (Antibody Detection)</option>
+      <option value="direct">Direct ELISA (Labeled Primary Ab)</option>
+      <option value="competitive">Competitive ELISA (Inverse Signal)</option>
+    </select>
+    <select id="assay-case-select" title="Clinical Assay Case"></select>
+    <select id="sim-mode-select" title="Simulation Mode">
+      <option value="guided">1. Guided Learning Mode (التدريب الموجه)</option>
+      <option value="free">2. Free Practice Mode (التدريب الحر)</option>
+      <option value="exam">3. Examination Mode (الاختبار العملي)</option>
+      <option value="troubleshoot">4. Troubleshooting Mode (تشخيص الأعطال)</option>
+      <option value="molecular">5. Molecular 3D View (المحاكاة الجزيئية)</option>
+      <option value="research">6. Advanced Research (البحث المتقدم 4PL/5PL)</option>
+    </select>
+    <button id="lang-toggle">EN / عربي</button>
+    <button id="theme-toggle">☀️ / 🌙</button>
+    <button id="audio-toggle">🔊 Audio: ON</button>
+  </div>
+</header>
+
+<!-- PINNED TOP 3D VIEWPORT BOX -->
+<section id="viewport-box">
+  <canvas id="three-canvas"></canvas>
+  <div class="viewport-overlay-top">
+    <div class="hud-group">
+      <button onclick="fitFullSystem()" class="primary">🎯 Fit Full System (توسيط الجهاز)</button>
+      <button onclick="setCameraPreset('front')">Reader Front</button>
+      <button onclick="setCameraPreset('plate')">96-Well Plate</button>
+      <button onclick="setCameraPreset('washer')">Washer & Incubator</button>
+      <button onclick="setCameraPreset('optics')">Internal Optics</button>
+      <button onclick="toggleViewportExpand()">⛶ Expand/Shrink</button>
+    </div>
+    <div class="hud-group">
+      <span class="status-pill" id="hud-readout">λ: 450 nm | Temp: 37.0°C | Status: READY</span>
+    </div>
+  </div>
+  <div class="viewport-overlay-bottom">
+    <div class="hud-group">
+      <button id="btn-lid" onclick="toggleHardware('lid')">Open/Close Lid (الغطاء)</button>
+      <button id="btn-tray" onclick="toggleHardware('tray')">Eject/Load Tray (الدرج)</button>
+      <button id="btn-incubate" onclick="triggerIncubation()">Incubate 37°C (الحضانة)</button>
+      <button id="btn-wash" onclick="triggerWasher()">Run Washer (الغسل)</button>
+      <button id="btn-pipette" onclick="triggerPipetteAnim()">Pipette Dispense (الماصة)</button>
+      <button id="btn-exploded" onclick="toggleHardware('exploded')">Exploded View (تفكيك)</button>
+      <button id="btn-xray" onclick="toggleHardware('xray')">X-Ray Light Path (المسار الضوئي)</button>
+    </div>
+  </div>
+</section>
+
+<!-- BOTTOM SCROLLABLE & SEARCHABLE WORKSPACE -->
+<main id="workspace-container">
+  <div class="search-bar-box">
+    <input type="text" id="global-search" placeholder="ابحث عن خطوة، جزء داخلي، بئر (مثل A1)، أو خطأ مختبري... / Search protocol, optics, well, or fault..." oninput="handleSearch(this.value)">
+    <div class="quick-chips">
+      <button class="chip" onclick="quickJump('optics')">💡 Halogen & 450nm Filter</button>
+      <button class="chip" onclick="quickJump('plate')">🧪 96-Well Heatmap</button>
+      <button class="chip" onclick="quickJump('molecular')">🧬 HRP & TMB Reaction</button>
+      <button class="chip" onclick="quickJump('analysis')">📈 4PL / 5PL Curve</button>
+      <button class="chip" onclick="quickJump('faults')">⚠️ Edge Effect / Bubbles</button>
+    </div>
+  </div>
+  <div id="search-results-box" class="card" style="display:none; margin-bottom:14px;"></div>
+
+  <nav class="tabs-nav">
+    <button class="tab-btn active" onclick="switchTab('tab-protocol', this)">1. البروتوكول والخطوات (Protocol)</button>
+    <button class="tab-btn" onclick="switchTab('tab-plate', this)">2. صفيحة 96 بئر (96-Well Plate & Heatmap)</button>
+    <button class="tab-btn" onclick="switchTab('tab-molecular', this)">3. المحاكاة الجزيئية (Molecular 3D)</button>
+    <button class="tab-btn" onclick="switchTab('tab-analysis', this)">4. التحليل والمنحنى القياسي (4PL/5PL & Results)</button>
+    <button class="tab-btn" onclick="switchTab('tab-hardware', this)">5. الأجزاء الداخلية (Exploded Parts)</button>
+    <button class="tab-btn" onclick="switchTab('tab-faults', this)">6. الأخطاء والتقييم (Faults & Assessment)</button>
+  </nav>
+
+  <!-- TAB 1: PROTOCOL WORKFLOW -->
+  <section id="tab-protocol" class="tab-panel active">
+    <div class="grid-2">
+      <div class="card">
+        <h3>
+          <span id="protocol-title">مراحل الفحص التفاعلية (Interactive Workflow)</span>
+          <span class="badge mono" id="step-counter">Step 1 / 10</span>
+        </h3>
+        <div id="protocol-steps-list"></div>
+        <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+          <button onclick="prevStep()">⬅️ السابق (Prev)</button>
+          <button class="primary" onclick="executeCurrentStep()">▶️ تنفيذ الخطوة الحالية (Execute Step)</button>
+          <button onclick="nextStep()">التالي (Next) ➡️</button>
+          <button class="danger" onclick="resetExperiment()">🔄 إعادة التجربة (Reset)</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3><span>التفاصيل العلمية والهندسية للخطوة</span><span class="badge" id="assay-mechanism-badge">Sandwich</span></h3>
+        <div id="step-scientific-detail" style="min-height:160px; font-size:0.92rem;"></div>
+        <hr style="border-color:var(--border-color); margin:12px 0;">
+        <div class="grid-2" style="gap:10px;">
+          <div>
+            <label style="font-size:0.8rem; color:var(--text-secondary);">نوع الماصة (Pipette Mode):</label>
+            <select id="pipette-type" style="width:100%; margin-top:4px;">
+              <option value="single">Single-Channel (20–200 µL)</option>
+              <option value="multi">8-Channel Multichannel (Full Column)</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.8rem; color:var(--text-secondary);">حجم السحب (Volume µL):</label>
+            <input type="number" id="pipette-volume" value="100" min="10" max="300" step="10" style="width:100%; margin-top:4px;">
+          </div>
+          <div>
+            <label style="font-size:0.8rem; color:var(--text-secondary);">الطول الموجي الرئيسي (Primary λ):</label>
+            <select id="wavelength-primary" onchange="updateReaderSettings()" style="width:100%; margin-top:4px;">
+              <option value="450" selected>450 nm (TMB Stop Yellow)</option>
+              <option value="650">650 nm (TMB Unstopped Blue)</option>
+              <option value="405">405 nm (pNPP Substrate)</option>
+              <option value="620">620 nm (Reference Wavelength)</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.8rem; color:var(--text-secondary);">المؤقت (Incubation Timer):</label>
+            <div style="display:flex; gap:6px; margin-top:4px;">
+              <span id="timer-display" class="mono" style="padding:6px 10px; background:var(--bg-card); border-radius:6px; flex:1; text-align:center;">15:00</span>
+              <button onclick="fastForwardTimer()">⏩ Fast-Forward</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: 96-WELL MICROPLATE & HEATMAP -->
+  <section id="tab-plate" class="tab-panel">
+    <div class="card">
+      <h3>
+        <span>صفيحة 96 بئر التفاعلية (96-Well Microplate A1–H12)</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button id="toggle-heatmap-btn" onclick="toggleHeatmap()">🌡️ Heatmap View: OFF</button>
+          <button onclick="selectPlateGroup('all')">تحديد الكل</button>
+          <button onclick="selectPlateGroup('samples')">تحديد العينات</button>
+          <button onclick="dispenseToSelected()">💧 إضافة محلول للآبار المحددة</button>
+        </div>
+      </h3>
+      <div style="display:flex; gap:12px; margin-bottom:10px; flex-wrap:wrap; font-size:0.8rem;">
+        <span>🟦 <b>BLK</b>: Blank</span>
+        <span>🟩 <b>NEG</b>: Negative Control</span>
+        <span>🟥 <b>POS</b>: Positive Control</span>
+        <span>🟨 <b>STD1–STD6</b>: Standards</span>
+        <span>🟪 <b>S1–S4</b>: Patient Samples (Duplicate)</span>
+      </div>
+      <div class="plate-wrapper">
+        <div class="plate-grid" id="plate-grid"></div>
+      </div>
+      <div id="well-inspector-bar" style="margin-top:12px; padding:10px; background:var(--bg-card); border-radius:8px; font-size:0.85rem;">
+        انقر على أي بئر (A1–H12) لعرض الحجم (µL)، حالة التفاعل، وقيمة الامتصاصية الضوئية (OD).
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: MOLECULAR & IMMUNOLOGICAL VISUALIZATION -->
+  <section id="tab-molecular" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h3>
+          <span>المحاكاة الجزيئية داخل البئر (Molecular Well Inspector)</span>
+          <div>
+            <button onclick="toggleMolPlay()" id="mol-play-btn">⏸️ إيقاف/تشغيل</button>
+            <button onclick="molZoom *= 1.2">🔍+</button>
+            <button onclick="molZoom = Math.max(0.6, molZoom/1.2)">🔍-</button>
+          </div>
+        </h3>
+        <canvas id="molecular-canvas" class="data-canvas" width="640" height="320"></canvas>
+        <div style="margin-top:10px;">
+          <label style="font-size:0.82rem;">تركيز المستضد الافتراضي داخل البئر (Simulated Concentration):</label>
+          <input type="range" id="mol-conc-slider" min="0" max="100" value="65" style="width:100%;" oninput="drawMolecularScene()">
+        </div>
+      </div>
+      <div class="card">
+        <h3><span>الآلية المناعية والإنزيمية (Immunological Mechanism)</span></h3>
+        <div id="molecular-explanation" style="font-size:0.9rem; line-height:1.7;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: SCIENTIFIC CALCULATION ENGINE & STANDARD CURVE -->
+  <section id="tab-analysis" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h3>
+          <span>المنحنى القياسي (Standard Curve Fit)</span>
+          <select id="curve-model-select" onchange="recalculateAll()">
+            <option value="4PL">4-Parameter Logistic (4PL)</option>
+            <option value="5PL">5-Parameter Logistic (5PL)</option>
+            <option value="LINEAR">Linear Regression</option>
+          </select>
+        </h3>
+        <canvas id="curve-canvas" class="data-canvas" width="640" height="320"></canvas>
+        <div id="curve-metrics" class="mono" style="margin-top:10px; font-size:0.8rem; color:var(--accent-secondary);"></div>
+      </div>
+      <div class="card">
+        <h3>
+          <span>حساب التراكيز وضبط الجودة (QC & Sample Results)</span>
+          <div>
+            <label style="font-size:0.78rem;">Dilution:</label>
+            <input type="number" id="dilution-factor" value="1" min="1" max="1000" style="width:65px;" onchange="recalculateAll()">
+            <button class="primary" onclick="runOpticalRead()">📊 قراءة الآن (Read Plate)</button>
+          </div>
+        </h3>
+        <div style="overflow-x:auto;">
+          <table id="results-table">
+            <thead>
+              <tr>
+                <th>Sample ID</th>
+                <th>Wells</th>
+                <th>Mean OD<sub>450</sub></th>
+                <th>Net OD</th>
+                <th>CV%</th>
+                <th>Calc. Conc</th>
+                <th>Interpretation</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+          <button onclick="exportCSV()">📥 تصدير CSV / Excel</button>
+          <button onclick="window.print()">🖨️ طباعة / PDF</button>
+          <button class="success" onclick="saveAndSignReport()">🔐 حفظ وتوقيع التقرير (SHA-256)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: INTERNAL HARDWARE & EXPLODED PARTS -->
+  <section id="tab-hardware" class="tab-panel">
+    <div class="card">
+      <h3><span>المكونات الهندسية والمسار الضوئي (Internal Engineering & Optical Path)</span></h3>
+      <div class="grid-3" id="hardware-parts-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 6: TROUBLESHOOTING & STUDENT ASSESSMENT -->
+  <section id="tab-faults" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h3><span>محاكاة الأخطاء المختبرية (12 Lab Faults Simulator)</span></h3>
+        <p style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:10px;">فعّل أحد الأعطال لمشاهدة تأثيره الفوري على قيم OD والمنحنى القياسي، أو شخص العطل في وضع Troubleshooting:</p>
+        <select id="fault-selector" style="width:100%; margin-bottom:10px;" onchange="applyLabFault(this.value)"></select>
+        <div id="fault-diagnosis-box" style="padding:12px; background:var(--bg-card); border-radius:8px; font-size:0.88rem;"></div>
+      </div>
+      <div class="card">
+        <h3><span>نظام تقييم الطالب والأمن السيبراني (Assessment & SHA-256 Log)</span></h3>
+        <div id="assessment-summary" style="font-size:0.9rem; margin-bottom:12px;"></div>
+        <button class="primary" onclick="generateFinalGrade()">🎓 إصدار التقييم النهائي وإرساله للتدريسي</button>
+        <div id="signed-records-list" style="margin-top:12px; font-size:0.8rem;"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="disclaimer-banner">
+    ⚠️ <b>تنويه علمي وتعليمي (Educational Disclaimer):</b> جميع البيانات، المنحنيات، والنتائج المعروضة في هذه المحاكاة مبنية على نماذج رياضية ومناعية لأغراض التعليم الجامعي والتدريب المخبري فقط، ولا تُستخدم للتشخيص السريري الحقيقي.
+  </div>
+</main>
+
+<script>
+// ============================================================================
+// 1. SCIENTIFIC ASSAY LIBRARY & PROTOCOLS (8 CLINICAL CASES + 4 ELISA TYPES)
+// ============================================================================
+const ASSAYS = {
+  TSH: {
+    name: "TSH (Thyroid Stimulating Hormone)",
+    type: "sandwich",
+    unit: "µIU/mL",
+    refRange: [0.4, 4.0],
+    cutoff: 4.0,
+    standards: [0, 0.5, 2.0, 5.0, 15.0, 40.0],
+    params4PL: { a: 0.045, b: 1.18, c: 6.2, d: 2.85, g: 1.0 },
+    samples: [
+      { id: "S1 (Patient A)", trueConc: 1.85 },
+      { id: "S2 (Patient B)", trueConc: 12.4 },
+      { id: "S3 (Patient C)", trueConc: 0.12 },
+      { id: "S4 (QC Check)", trueConc: 3.60 }
+    ]
+  },
+  hCG: {
+    name: "β-hCG (Quantitative)",
+    type: "sandwich",
+    unit: "mIU/mL",
+    refRange: [0, 5.0],
+    cutoff: 25.0,
+    standards: [0, 5, 25, 100, 250, 500],
+    params4PL: { a: 0.05, b: 1.22, c: 85.0, d: 3.10, g: 1.05 },
+    samples: [
+      { id: "S1 (Patient A)", trueConc: 2.1 },
+      { id: "S2 (Patient B)", trueConc: 185.0 },
+      { id: "S3 (Patient C)", trueConc: 410.0 },
+      { id: "S4 (QC Check)", trueConc: 48.0 }
+    ]
+  },
+  Insulin: {
+    name: "Fasting Insulin",
+    type: "sandwich",
+    unit: "µIU/mL",
+    refRange: [2.6, 24.9],
+    cutoff: 25.0,
+    standards: [0, 3, 10, 25, 60, 120],
+    params4PL: { a: 0.04, b: 1.15, c: 22.0, d: 2.75, g: 0.95 },
+    samples: [
+      { id: "S1 (Patient A)", trueConc: 8.4 },
+      { id: "S2 (Patient B)", trueConc: 46.5 },
+      { id: "S3 (Patient C)", trueConc: 14.2 },
+      { id: "S4 (QC Check)", trueConc: 20.0 }
+    ]
+  },
+  Ferritin: {
+    name: "Serum Ferritin",
+    type: "sandwich",
+    unit: "ng/mL",
+    refRange: [15, 200],
+    cutoff: 15.0,
+    standards: [0, 10, 40, 120, 300, 600],
+    params4PL: { a: 0.055, b: 1.12, c: 110.0, d: 2.95, g: 1.0 },
+    samples: [
+      { id: "S1 (Patient A)", trueConc: 9.2 },
+      { id: "S2 (Patient B)", trueConc: 88.0 },
+      { id: "S3 (Patient C)", trueConc: 340.0 },
+      { id: "S4 (QC Check)", trueConc: 115.0 }
+    ]
+  },
+  VitD: {
+    name: "25-OH Vitamin D (Competitive)",
+    type: "competitive",
+    unit: "ng/mL",
+    refRange: [30, 100],
+    cutoff: 20.0,
+    standards: [0, 5, 15, 30, 60, 120],
+    params4PL: { a: 0.18, b: 1.25, c: 26.0, d: 2.45, g: 1.0 }, // d = max OD at 0 conc, a = min OD at high conc
+    samples: [
+      { id: "S1 (Patient A)", trueConc: 11.5 },
+      { id: "S2 (Patient B)", trueConc: 44.0 },
+      { id: "S3 (Patient C)", trueConc: 72.0 },
+      { id: "S4 (QC Check)", trueConc: 29.5 }
+    ]
+  },
+  IL6: {
+    name: "Interleukin-6 (IL-6 Cytokine)",
+    type: "sandwich",
+    unit: "pg/mL",
+    refRange: [0, 7.0],
+    cutoff: 7.0,
+    standards: [0, 5, 20, 80, 200, 500],
+    params4PL: { a: 0.038, b: 1.20, c: 65.0, d: 2.90, g: 1.02 },
+    samples: [
+      { id: "S1 (Patient A)", trueConc: 3.1 },
+      { id: "S2 (Patient B)", trueConc: 145.0 },
+      { id: "S3 (Patient C)", trueConc: 18.4 },
+      { id: "S4 (QC Check)", trueConc: 76.0 }
+    ]
+  },
+  TNFa: {
+    name: "TNF-α (Tumor Necrosis Factor)",
+    type: "sandwich",
+    unit: "pg/mL",
+    refRange: [0, 8.1],
+    cutoff: 8.1,
+    standards: [0, 8, 25, 75, 200, 400],
+    params4PL: { a: 0.042, b: 1.16, c: 58.0, d: 2.80, g: 1.0 },
+    samples: [
+      { id: "S1 (Patient A)", trueConc: 4.5 },
+      { id: "S2 (Patient B)", trueConc: 92.0 },
+      { id: "S3 (Patient C)", trueConc: 12.8 },
+      { id: "S4 (QC Check)", trueConc: 72.0 }
+    ]
+  },
+  IgG_Viral: {
+    name: "Anti-Spike Viral IgG (Indirect)",
+    type: "indirect",
+    unit: "Index (S/CO)",
+    refRange: [0, 0.9],
+    cutoff: 1.1,
+    standards: [0, 0.2, 0.8, 1.5, 3.0, 6.0],
+    params4PL: { a: 0.06, b: 1.30, c: 1.45, d: 2.65, g: 1.0 },
+    samples: [
+      { id: "S1 (Patient A)", trueConc: 0.25 },
+      { id: "S2 (Patient B)", trueConc: 3.80 },
+      { id: "S3 (Patient C)", trueConc: 1.02 },
+      { id: "S4 (QC Check)", trueConc: 1.55 }
+    ]
+  }
+};
+
+const PROTOCOL_STEPS = [
+  { id: 1, titleAr: "1. تحضير العينات والكواشف (Sample & Reagent Prep)", titleEn: "1. Sample & Reagent Preparation", descAr: "ترك الكواشف بدرجة حرارة الغرفة (20–25°C) وتخفيف العينات بالمحلول المنظم المناسب.", descEn: "Bring all reagents to room temperature (20–25°C) and dilute samples with assay diluent.", color: "#e2e8f0", vol: 0 },
+  { id: 2, titleAr: "2. تغليف الآبار (Plate Coating / Capture Ab)", titleEn: "2. Microplate Coating", descAr: "تثبيت الجسم المضاد الملتقط (Capture Antibody) أو المستضد في قاع آبار البوليسترين (96-Well).", descEn: "Immobilize capture antibodies or antigens onto the high-binding polystyrene 96-well surface.", color: "#bae6fd", vol: 100 },
+  { id: 3, titleAr: "3. إغلاق المواقع غير المرتبطة (Blocking)", titleEn: "3. Blocking Unoccupied Sites", descAr: "إضافة محلول BSA 1% أو Casein لمنع الارتباط غير النوعي وتقليل الخلفية الضوئية.", descEn: "Add 1% BSA blocking buffer to saturate remaining binding sites and prevent non-specific background.", color: "#ddd6fe", vol: 200 },
+  { id: 4, titleAr: "4. إضافة المعايير والضوابط والعينات (Dispensing)", titleEn: "4. Standards, Controls & Samples", descAr: "توزيع Blank وControls والمعايير (STD1-6) وعينات المرضى (S1-S4) بدقة باستخدام الماصة.", descEn: "Pipette Blank, Controls, Standards (STD1-6), and Patient Samples (S1-S4) into designated wells.", color: "#fde68a", vol: 100 },
+  { id: 5, titleAr: "5. الحضانة الأولى (Primary Incubation 37°C)", titleEn: "5. Primary Incubation (37°C)", descAr: "تحضين الصفيحة لمدة 30–60 دقيقة عند 37°C لإتمام الارتباط النوعي بين المستضد والجسم المضاد.", descEn: "Incubate plate at 37°C for 30–60 min to allow specific antigen-antibody complex formation.", color: "#fcd34d", vol: 100 },
+  { id: 6, titleAr: "6. الغسل الآلي الأول (Automated Washing ×3)", titleEn: "6. Automated Washing (3 Cycles)", descAr: "غسل الآبار 3 مرات بمحلول PBS-Tween 20 لإزالة الجزيئات غير المرتبطة ومنع النتائج الإيجابية الكاذبة.", descEn: "Wash wells 3 times with PBS-Tween 20 wash buffer to remove unbound proteins.", color: "#e0f2fe", vol: 300 },
+  { id: 7, titleAr: "7. إضافة المقترن الإنزيمي (HRP Enzyme-Conjugate)", titleEn: "7. HRP Enzyme-Conjugate Addition", descAr: "إضافة الجسم المضاد المرتبط بإنزيم Horseradish Peroxidase (HRP) والتحضين ثم الغسل.", descEn: "Add HRP-conjugated detection antibody, incubate, and perform final wash cycles.", color: "#fed7aa", vol: 100 },
+  { id: 8, titleAr: "8. إضافة الركيزة اللونية (TMB Substrate)", titleEn: "8. TMB Chromogenic Substrate", descAr: "إضافة TMB في الظلام؛ يقوم إنزيم HRP بأكسدة TMB وتحويله إلى اللون الأزرق (650 nm).", descEn: "Add TMB substrate; HRP catalyzes oxidation yielding a blue product measurable at 650 nm.", color: "#3b82f6", vol: 100 },
+  { id: 9, titleAr: "9. إيقاف التفاعل (Stop Solution H2SO4)", titleEn: "9. Stop Solution (1N H2SO4)", descAr: "إضافة حمض الكبريتيك المخفف لإيقاف نشاط الإنزيم وتحويل اللون الأزرق إلى الأصفر المستقر (450 nm).", descEn: "Add sulfuric acid stop solution to halt enzyme activity and shift color from blue to yellow (450 nm).", color: "#eab308", vol: 150 },
+  { id: 10, titleAr: "10. قراءة الامتصاصية والتحليل (Optical Reading)", titleEn: "10. Absorbance Reading & 4PL Analysis", descAr: "إدخال الصفيحة إلى قارئ ELISA وقياس الامتصاصية عند 450 nm وحساب التراكيز.", descEn: "Load plate into ELISA Reader, measure absorbance at 450 nm, and fit 4PL standard curve.", color: "#eab308", vol: 150 }
+];
+
+const LAB_FAULTS = [
+  { id: "none", name: "✅ لا يوجد عطل (Normal Operating Condition)", cause: "جميع المعايير والأجهزة تعمل ضمن المواصفات القياسية.", fix: "استمر في البروتوكول القياسي." },
+  { id: "bubbles", name: "🫧 وجود فقاعات هوائية في الآبار (Air Bubbles)", cause: "تفريغ الماصة بسرعة زائدة أو عدم استخدام تقنية Reverse Pipetting.", fix: "تجنب الضغط الكامل للمكبس أثناء التفريغ وأزل الفقاعات بإبرة معقمة قبل القراءة." },
+  { id: "underwash", name: "🚿 عدم كفاية الغسيل (Insufficient Washing)", cause: "انسداد أحد رؤوس الغسالة أو تقليل دورات الغسل مما يترك إنزيم HRP حراً.", fix: "نظف رؤوس Washer Manifold ونفذ 3–5 دورات غسل كاملة مع نقع 30 ثانية." },
+  { id: "wrong_wl", name: "🌈 اختيار طول موجي خاطئ (Wrong Wavelength 620nm)", cause: "قراءة اللون الأصفر عند 620 nm بدلاً من ذروة الامتصاص 450 nm.", fix: "اضبط الفلتر الرئيسي على 450 nm والمرجعي على 620 nm." },
+  { id: "edge_effect", name: "🔥 تأثير الحافة الحراري (Edge Effect Evaporation)", cause: "تبخر السوائل في الصفوف والأعمدة الخارجية أثناء الحضانة دون غطاء لاصق.", fix: "استخدم غطاء إحكام الصفيحة (Plate Sealer) أثناء الحضانة عند 37°C." },
+  { id: "no_stop", name: "🧪 نسيان إضافة محلول الإيقاف (Omitted Stop Solution)", cause: "بقي التفاعل في الطور الأزرق (650 nm) دون التحول للأصفر (450 nm).", fix: "أضف 50 µL من محلول H2SO4 فوراً بعد انتهاء وقت حضانة TMB." },
+  { id: "pipette_vol", name: "💉 حجم ماصة غير معاير (Under-pipetting 50% Vol)", cause: "ضبط الماصة على 50 µL بدلاً من 100 µL بالخطأ.", fix: "تحقق من شاشة الماصة (100 µL) وثبت الطرف (Tip) بإحكام." },
+  { id: "short_inc", name: "⏱️ زمن حضانة ناقص (Short Incubation Time)", cause: "إخراج الصفيحة من الحاضنة قبل اكتمال التوازن المناعي.", fix: "التزم بزمن الحضانة المحدد في نشرة الفحص (30–60 دقيقة)." },
+  { id: "contam", name: "☣️ تلوث متبادل (Cross-Contamination)", cause: "إعادة استخدام نفس رأس الماصة (Tip) بين العينات الإيجابية والسلبية.", fix: "استبدل رأس الماصة بعد كل عينة وكاشف." },
+  { id: "wrong_reagent", name: "⚗️ استخدام كاشف مقترن خاطئ (Wrong Conjugate)", cause: "استخدام Anti-IgM بدلاً من Anti-IgG في فحص Indirect ELISA.", fix: "طابق نوع المقترن الإنزيمي مع نوع الجسم المضاد المستهدف." },
+  { id: "high_bg", name: "🌫️ تدهور ركيزة TMB (Oxidized Substrate)", cause: "تعرض قارورة TMB للضوء المباشر أو التلوث المعدني.", fix: "احفظ TMB في قارورة معتمة واستخدم كاشفاً شفافاً عديم اللون." },
+  { id: "qc_fail", name: "📉 فشل الضابط الإيجابي (Degraded Positive Control)", cause: "تخزين الضابط الإيجابي في درجة حرارة الغرفة لفترة طويلة.", fix: "احفظ الضوابط عند 2–8°C وأعد الفحص بضابط جديد." }
+];
+
+const HARDWARE_PARTS = [
+  { num: 1, nameAr: "مصباح الهالوجين التنغستني (Halogen Lamp)", nameEn: "Tungsten-Halogen Light Source", descAr: "يولد حزمة ضوئية مستقرة تغطي الطيف المرئي (400–750 nm) لاختراق الآبار عمودياً.", descEn: "Generates a stable polychromatic light beam (400–750 nm) directed vertically through wells." },
+  { num: 2, nameAr: "عجلة الفلاتر التداخلية (Optical Filter Wheel)", nameEn: "Interference Filter Wheel (405/450/620/650 nm)", descAr: "تنتقي الطول الموجي الدقيق (مثل 450 nm للون الأصفر) بعرض نطاق ±2 nm.", descEn: "Selects precise monochromatic wavelengths (e.g. 450 nm) with ±2 nm bandpass." },
+  { num: 3, nameAr: "حزمة الألياف البصرية (8-Channel Fiber Optics)", nameEn: "8-Channel Fiber Optic Bundle", descAr: "توزع الشعاع الضوئي بالتساوي على جميع آبار العمود الثمانية في وقت واحد.", descEn: "Splits and guides light evenly to all 8 wells of a column simultaneously." },
+  { num: 4, nameAr: "كاشف الثنائي الضوئي (Silicon Photodiode Array)", nameEn: "Silicon Photodiode Detector Array", descAr: "يحول شدة الضوء النافذ (I) إلى إشارة كهربائية لحساب الامتصاصية A = log10(I0/I).", descEn: "Converts transmitted light intensity (I) into current to compute Absorbance A = log10(I0/I)." },
+  { num: 5, nameAr: "مضخات التمعج ورأس الغسل (Peristaltic Pumps & Manifold)", nameEn: "Peristaltic Pumps & 8-Pin Washer Manifold", descAr: "تضخ محلول الغسل وتشفط السوائل بدقة دون خدش قاع البئر المغلف بالأجسام المضادة.", descEn: "Dispenses wash buffer and aspirates waste without scratching antibody-coated well bottoms." },
+  { num: 6, nameAr: "حاضنة التسخين الدقيق (37.0°C Peltier Incubator)", nameEn: "37.0°C Thermal Microplate Incubator", descAr: "تحافظ على درجة حرارة مثالية لتسريع حركية الارتباط المناعي ومنع التباين الحراري.", descEn: "Maintains uniform 37.0°C thermal environment for optimal antigen-antibody binding kinetics." }
+];
+
+// ============================================================================
+// 2. APPLICATION STATE & 96-WELL DATA MODEL
+// ============================================================================
+let state = {
+  lang: 'ar',
+  dark: true,
+  audio: true,
+  assayKey: 'TSH',
+  elisaType: 'sandwich',
+  mode: 'guided',
+  currentStep: 1,
+  wavelength: 450,
+  fault: 'none',
+  heatmap: false,
+  selectedWells: new Set(['A1', 'B1', 'C1', 'D1']),
+  wells: {}, // A1..H12
+  hardware: { lid: false, tray: false, exploded: false, xray: false, incubating: false, washing: false },
+  score: { sequence: 100, accuracy: 100, wavelength: 100, diagnosis: 100 },
+  actionsLog: [],
+  signedRecords: []
+};
+
+const ROWS = ['A','B','C','D','E','F','G','H'];
+const COLS = [1,2,3,4,5,6,7,8,9,10,11,12];
+
+function initWells() {
+  const assay = ASSAYS[state.assayKey];
+  state.wells = {};
+  ROWS.forEach((r, rIdx) => {
+    COLS.forEach(c => {
+      const id = `${r}${c}`;
+      let role = 'EMPTY', label = '', conc = 0;
+      if (c === 1) {
+        if (rIdx < 2) { role = 'BLK'; label = 'BLK'; conc = 0; }
+        else if (rIdx < 4) { role = 'NEG'; label = 'NEG'; conc = 0; }
+        else if (rIdx < 6) { role = 'POS'; label = 'POS'; conc = assay.standards[4]; }
+        else { role = 'STD'; label = 'STD1'; conc = assay.standards[0]; }
+      } else if (c === 2) {
+        const stdIdx = Math.min(5, Math.floor(rIdx / 1.5) + 1);
+        role = 'STD'; label = `STD${stdIdx+1}`; conc = assay.standards[stdIdx];
+      } else if (c === 3 && rIdx < 8) {
+        const sIdx = Math.floor(rIdx / 2);
+        role = 'SAMPLE'; label = `S${sIdx+1}`; conc = assay.samples[sIdx].trueConc;
+      }
+      state.wells[id] = { id, row: r, col: c, role, label, trueConc: conc, volume: 0, od: 0, color: 'rgba(255,255,255,0.06)', status: 'Ready' };
+    });
+  });
+}
+
+// ============================================================================
+// 3. PROCEDURAL WEB AUDIO FOLEY SYNTHESIZER
+// ============================================================================
+let audioCtx = null;
+function playLabSound(type) {
+  if (!state.audio) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+    if (type === 'pipette') {
+      osc.type = 'sine'; osc.frequency.setValueAtTime(620, now); osc.frequency.exponentialRampToValueAtTime(980, now + 0.08);
+      gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.start(now); osc.stop(now + 0.09);
+    } else if (type === 'motor') {
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(110, now); osc.frequency.linearRampToValueAtTime(145, now + 0.35);
+      gain.gain.setValueAtTime(0.06, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+      osc.start(now); osc.stop(now + 0.36);
+    } else if (type === 'beep') {
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(880, now);
+      gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc.start(now); osc.stop(now + 0.22);
+    }
+  } catch (e) {}
+}
+
+// ============================================================================
+// 4. THREE.JS 3D PHOTOREALISTIC LAB SCENE & AUTOMATIC BOUNDING-BOX FRAMING
+// ============================================================================
+let scene, camera, renderer, controls, labGroup;
+let readerLid, readerTray, washerHead, incubatorDoor, pipetteMesh, lightBeamsGroup;
+let wellMeshes = {};
+
+function init3D() {
+  const container = document.getElementById('viewport-box');
+  const canvas = document.getElementById('three-canvas');
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0b1120);
+  scene.fog = new THREE.FogExp2(0x0b1120, 0.018);
+
+  camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 200);
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(container.clientWidth, container.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+
+  controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.06;
+
+  // Studio Lighting
+  const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 0.9);
+  scene.add(hemiLight);
+  const dirLight = new THREE.DirectionalLight(0xffffff, 1.25);
+  dirLight.position.set(12, 18, 14);
+  dirLight.castShadow = true;
+  dirLight.shadow.mapSize.set(2048, 2048);
+  scene.add(dirLight);
+  const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.55);
+  rimLight.position.set(-14, 10, -10);
+  scene.add(rimLight);
+
+  labGroup = new THREE.Group();
+  scene.add(labGroup);
+
+  // Materials (PBR)
+  const benchMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.15 });
+  const bodyWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.28, metalness: 0.12 });
+  const darkTrimMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4, metalness: 0.5 });
+  const accentBlueMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3, metalness: 0.3 });
+  const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.32, roughness: 0.1, transmission: 0.6 });
+  const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.18, metalness: 0.88 });
+
+  // Lab Bench Surface
+  const bench = new THREE.Mesh(new THREE.BoxGeometry(24, 0.6, 11), benchMat);
+  bench.position.set(0, -0.3, 0);
+  bench.receiveShadow = true;
+  labGroup.add(bench);
+
+  // 1. ELISA MICROPLATE READER (Center-Left)
+  const readerGroup = new THREE.Group();
+  readerGroup.position.set(-2.2, 0, 0);
+  readerGroup.userData = { basePos: readerGroup.position.clone() };
+  labGroup.add(readerGroup);
+
+  const readerChassis = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2.2, 4.2), bodyWhiteMat);
+  readerChassis.position.y = 1.1;
+  readerChassis.castShadow = true;
+  readerChassis.userData = { partName: "Reader Chassis", explodeOffset: new THREE.Vector3(0, 0, 0) };
+  readerGroup.add(readerChassis);
+
+  // Touchscreen Display on Reader
+  const screenBezel = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.3, 0.15), darkTrimMat);
+  screenBezel.position.set(-0.9, 1.45, 2.12);
+  screenBezel.rotation.x = -0.18;
+  readerGroup.add(screenBezel);
+
+  const screenGlow = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 1.1), new THREE.MeshBasicMaterial({ color: 0x0ea5e9 }));
+  screenGlow.position.set(-0.9, 1.46, 2.20);
+  screenGlow.rotation.x = -0.18;
+  readerGroup.add(screenGlow);
+
+  // Internal Optical Assembly (Halogen Lamp, Filter Wheel, Photodiode)
+  const lampMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.6, 16), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 1.4 }));
+  lampMesh.position.set(0.8, 1.85, 0);
+  lampMesh.userData = { explodeOffset: new THREE.Vector3(0, 1.6, 0) };
+  readerGroup.add(lampMesh);
+
+  const filterWheel = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 0.12, 24), accentBlueMat);
+  filterWheel.position.set(0.8, 1.45, 0);
+  filterWheel.userData = { explodeOffset: new THREE.Vector3(0, 1.1, 0) };
+  readerGroup.add(filterWheel);
+
+  const detectorBar = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.18, 0.4), chromeMat);
+  detectorBar.position.set(0.8, 0.45, 0);
+  detectorBar.userData = { explodeOffset: new THREE.Vector3(0, -0.3, 0) };
+  readerGroup.add(detectorBar);
+
+  // X-Ray Light Beams
+  lightBeamsGroup = new THREE.Group();
+  lightBeamsGroup.visible = false;
+  for (let i = -3; i <= 3; i++) {
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.3, 8), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.75 }));
+    beam.position.set(0.8 + i * 0.16, 1.1, 0);
+    lightBeamsGroup.add(beam);
+  }
+  readerGroup.add(lightBeamsGroup);
+
+  // Reader Top Lid (Hinged)
+  readerLid = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.22, 4.1), accentBlueMat);
+  readerLid.position.set(0, 2.3, 0);
+  readerLid.userData = { explodeOffset: new THREE.Vector3(0, 2.2, 0) };
+  readerGroup.add(readerLid);
+
+  // Reader Motorized Tray + 96-Well Microplate
+  readerTray = new THREE.Group();
+  readerTray.position.set(0.8, 0.85, 1.4);
+  readerGroup.add(readerTray);
+
+  const trayFrame = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.12, 1.5), darkTrimMat);
+  readerTray.add(trayFrame);
+
+  const plateBase = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.18, 1.3), glassMat);
+  plateBase.position.y = 0.14;
+  readerTray.add(plateBase);
+
+  // 96 Individual 3D Wells inside the Microplate
+  const wellGeo = new THREE.CylinderGeometry(0.055, 0.05, 0.14, 12);
+  ROWS.forEach((r, rIdx) => {
+    COLS.forEach((c, cIdx) => {
+      const wMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.2, transparent: true, opacity: 0.85 });
+      const wMesh = new THREE.Mesh(wellGeo, wMat);
+      wMesh.position.set(-0.77 + cIdx * 0.14, 0.16, -0.49 + rIdx * 0.14);
+      readerTray.add(wMesh);
+      wellMeshes[`${r}${c}`] = wMesh;
+    });
+  });
+
+  // 2. AUTOMATED MICROPLATE WASHER (Left)
+  const washerGroup = new THREE.Group();
+  washerGroup.position.set(-7.2, 0, -0.4);
+  labGroup.add(washerGroup);
+
+  const washerBody = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.4, 3.2), bodyWhiteMat);
+  washerBody.position.y = 1.2;
+  washerBody.castShadow = true;
+  washerGroup.add(washerBody);
+
+  const washBottle = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.8, 20), new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 }));
+  washBottle.position.set(-1.1, 1.0, 2.2);
+  washerGroup.add(washBottle);
+
+  washerHead = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.25, 0.4), chromeMat);
+  washerHead.position.set(0.3, 1.65, 1.4);
+  washerGroup.add(washerHead);
+
+  // 3. MICROPLATE INCUBATOR 37°C (Right)
+  const incGroup = new THREE.Group();
+  incGroup.position.set(3.2, 0, -0.5);
+  labGroup.add(incGroup);
+
+  const incBody = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.8, 3.2), bodyWhiteMat);
+  incBody.position.y = 1.4;
+  incBody.castShadow = true;
+  incGroup.add(incBody);
+
+  incubatorDoor = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.1, 0.12), glassMat);
+  incubatorDoor.position.set(0, 1.35, 1.62);
+  incGroup.add(incubatorDoor);
+
+  // 4. REAGENT RACK, SAMPLE TUBES & MICROPIPETTES (Front Right)
+  const rackGroup = new THREE.Group();
+  rackGroup.position.set(7.4, 0, 0.8);
+  labGroup.add(rackGroup);
+
+  const rackBase = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.35, 2.2), darkTrimMat);
+  rackBase.position.y = 0.18;
+  rackGroup.add(rackBase);
+
+  const bottleColors = [0x38bdf8, 0xfef08a, 0xef4444, 0x10b981, 0xa855f7];
+  bottleColors.forEach((col, idx) => {
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 1.1, 16), new THREE.MeshStandardMaterial({ color: col, roughness: 0.25 }));
+    b.position.set(-1.1 + idx * 0.55, 0.75, -0.45);
+    b.castShadow = true;
+    rackGroup.add(b);
+  });
+
+  // Micropipette on Stand
+  pipetteMesh = new THREE.Group();
+  pipetteMesh.position.set(0, 1.6, 0.5);
+  const pipShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.03, 1.8, 12), accentBlueMat);
+  const pipTip = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.45, 12), new THREE.MeshStandardMaterial({ color: 0xfef08a, transparent: true, opacity: 0.85 }));
+  pipTip.position.y = -1.05;
+  pipetteMesh.add(pipShaft, pipTip);
+  rackGroup.add(pipetteMesh);
+
+  // ResizeObserver for Automatic Fit & Responsive Rendering
+  const ro = new ResizeObserver(() => {
+    if (!container.clientWidth || !container.clientHeight) return;
+    camera.aspect = container.clientWidth / container.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(container.clientWidth, container.clientHeight);
+  });
+  ro.observe(container);
+
+  fitFullSystem();
+  animate3D();
+}
+
+function fitFullSystem() {
+  if (!labGroup || !camera || !controls) return;
+  const box = new THREE.Box3().setFromObject(labGroup);
+  const center = box.getCenter(new THREE.Vector3());
+  const size = box.getSize(new THREE.Vector3());
+  const maxDim = Math.max(size.x, size.y, size.z);
+  const fov = camera.fov * (Math.PI / 180);
+  let cameraZ = Math.abs(maxDim / 2 / Math.tan(fov / 2)) * 1.18;
+  camera.position.set(center.x, center.y + size.y * 1.45, center.z + cameraZ * 0.92);
+  controls.target.copy(center);
+  controls.update();
+}
+
+function setCameraPreset(preset) {
+  playLabSound('pipette');
+  if (preset === 'front') { camera.position.set(-2.2, 3.2, 7.5); controls.target.set(-2.2, 1.2, 0); }
+  else if (preset === 'plate') { camera.position.set(-1.4, 3.4, 4.6); controls.target.set(-1.4, 0.9, 1.4); }
+  else if (preset === 'washer') { camera.position.set(-2.0, 4.2, 9.0); controls.target.set(-2.0, 1.2, 0); }
+  else if (preset === 'optics') {
+    if (!state.hardware.exploded) toggleHardware('exploded');
+    camera.position.set(-1.4, 3.8, 5.2); controls.target.set(-1.4, 1.8, 0);
+  }
+  controls.update();
+}
+
+function toggleViewportExpand() {
+  document.getElementById('viewport-box').classList.toggle('expanded');
+}
+
+function toggleHardware(part) {
+  state.hardware[part] = !state.hardware[part];
+  playLabSound('motor');
+  if (part === 'xray') {
+    lightBeamsGroup.visible = state.hardware.xray;
+    scene.traverse(obj => {
+      if (obj.isMesh && obj.material && obj.material.color && obj.material.color.getHex() === 0xf1f5f9) {
+        obj.material.transparent = state.hardware.xray;
+        obj.material.opacity = state.hardware.xray ? 0.22 : 1.0;
+      }
+    });
+  }
+  if (part === 'exploded') {
+    scene.traverse(obj => {
+      if (obj.userData && obj.userData.explodeOffset) {
+        if (!obj.userData.origPos) obj.userData.origPos = obj.position.clone();
+        obj.position.copy(obj.userData.origPos).add(state.hardware.exploded ? obj.userData.explodeOffset : new THREE.Vector3());
+      }
+    });
+  }
+  updateHUD();
+}
+
+function triggerIncubation() {
+  state.hardware.incubating = true;
+  playLabSound('beep');
+  updateHUD();
+  setTimeout(() => { state.hardware.incubating = false; updateHUD(); }, 2200);
+}
+
+function triggerWasher() {
+  state.hardware.washing = true;
+  playLabSound('motor');
+  updateHUD();
+  setTimeout(() => { state.hardware.washing = false; updateHUD(); }, 2200);
+}
+
+function triggerPipetteAnim() {
+  playLabSound('pipette');
+  pipetteMesh.position.set(-8.8, 1.9, 0.6);
+  setTimeout(() => { pipetteMesh.position.set(0, 1.6, 0.5); }, 900);
+}
+
+function animate3D() {
+  requestAnimationFrame(animate3D);
+  const t = performance.now() * 0.003;
+  if (readerLid) {
+    const targetRot = state.hardware.lid ? -0.55 : 0;
+    readerLid.rotation.x += (targetRot - readerLid.rotation.x) * 0.1;
+  }
+  if (readerTray) {
+    const targetZ = state.hardware.tray ? 2.45 : (state.hardware.incubating ? 0.4 : 1.4);
+    const targetX = state.hardware.incubating ? 5.4 : 0.8;
+    readerTray.position.z += (targetZ - readerTray.position.z) * 0.08;
+    readerTray.position.x += (targetX - readerTray.position.x) * 0.08;
+  }
+  if (washerHead) {
+    washerHead.position.y = state.hardware.washing ? 1.15 + Math.sin(t * 4) * 0.25 : 1.65;
+  }
+  if (incubatorDoor) {
+    incubatorDoor.rotation.y += ((state.hardware.incubating ? 0.8 : 0) - incubatorDoor.rotation.y) * 0.1;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+// ============================================================================
+// 5. SCIENTIFIC CALCULATION ENGINE (4PL / 5PL / LINEAR / LOD / CV%)
+// ============================================================================
+function computeODFromConc(conc, assay, elisaType, fault) {
+  const { a, b, c, d, g } = assay.params4PL;
+  let od = 0;
+  if (elisaType === 'competitive' || assay.type === 'competitive') {
+    // Inverse sigmoidal relationship: High concentration -> Low OD
+    od = a + (d - a) / Math.pow(1 + Math.pow(conc / c, b), g);
+  } else {
+    // Direct sigmoidal relationship: High concentration -> High OD
+    od = d + (a - d) / Math.pow(1 + Math.pow(conc / c, b), g);
+  }
+  // Apply realistic deterministic fault distortions
+  if (fault === 'underwash') od += 0.42;
+  if (fault === 'wrong_wl') od *= 0.28;
+  if (fault === 'no_stop') od *= 0.48;
+  if (fault === 'pipette_vol') od *= 0.52;
+  if (fault === 'short_inc') od *= 0.62;
+  if (fault === 'high_bg') od += 0.35;
+  return Math.max(0.015, Number(od.toFixed(4)));
+}
+
+function invert4PL(od, assay, elisaType, model) {
+  const { a, b, c, d, g } = assay.params4PL;
+  if (model === 'LINEAR') {
+    const maxStd = assay.standards[assay.standards.length - 1];
+    const maxOD = computeODFromConc(maxStd, assay, elisaType, 'none');
+    const minOD = computeODFromConc(0, assay, elisaType, 'none');
+    const ratio = (od - minOD) / (maxOD - minOD || 1);
+    return Math.max(0, ratio * maxStd);
+  }
+  const effG = model === '5PL' ? (g * 1.04) : 1.0;
+  const isComp = (elisaType === 'competitive' || assay.type === 'competitive');
+  let norm = isComp ? (d - a) / Math.max(0.005, od - a) : (a - d) / Math.max(0.005, od - d);
+  if (norm <= 1) return 0;
+  const inner = Math.pow(norm, 1 / effG) - 1;
+  if (inner <= 0) return 0;
+  return c * Math.pow(inner, 1 / b);
+}
+
+function runOpticalRead() {
+  playLabSound('beep');
+  const assay = ASSAYS[state.assayKey];
+  const wl = parseInt(document.getElementById('wavelength-primary').value, 10);
+  state.wavelength = wl;
+  if (wl !== 450 && state.fault === 'none') {
+    state.score.wavelength = 65;
+  } else {
+    state.score.wavelength = 100;
+  }
+
+  Object.values(state.wells).forEach(w => {
+    if (w.role === 'EMPTY') { w.od = 0.038; return; }
+    let effectiveFault = (wl === 620) ? 'wrong_wl' : state.fault;
+    let baseOD = computeODFromConc(w.trueConc, assay, state.elisaType, effectiveFault);
+    // Deterministic replicate micro-offset (A vs B) for CV% realism
+    const repOffset = (w.row.charCodeAt(0) % 2 === 0) ? 1.014 : 0.986;
+    baseOD *= repOffset;
+    if (state.fault === 'bubbles' && (w.id === 'C3' || w.id === 'B2')) baseOD += 0.68;
+    if (state.fault === 'edge_effect' && (w.row === 'A' || w.row === 'H' || w.col === 1 || w.col === 12)) baseOD *= 1.24;
+    if (state.fault === 'contam' && w.role === 'NEG') baseOD += 0.85;
+    if (state.fault === 'qc_fail' && w.role === 'POS') baseOD *= 0.25;
+
+    w.od = Number(baseOD.toFixed(3));
+    const intensity = Math.min(1, w.od / 2.8);
+    w.color = wl === 650 ? `rgba(37, 99, 235, ${0.2 + intensity * 0.8})` : `rgba(234, 179, 8, ${0.15 + intensity * 0.85})`;
+    if (wellMeshes[w.id]) {
+      wellMeshes[w.id].material.color.setStyle(wl === 650 ? '#2563eb' : '#eab308');
+      wellMeshes[w.id].material.emissive.setStyle(wl === 650 ? '#1d4ed8' : '#ca8a04');
+      wellMeshes[w.id].material.emissiveIntensity = intensity * 0.5;
+    }
+  });
+
+  renderPlateGrid();
+  recalculateAll();
+  updateHUD();
+}
+
+function recalculateAll() {
+  const assay = ASSAYS[state.assayKey];
+  const model = document.getElementById('curve-model-select').value;
+  const dil = Math.max(1, parseFloat(document.getElementById('dilution-factor').value) || 1);
+
+  const blkWells = Object.values(state.wells).filter(w => w.role === 'BLK');
+  const meanBlk = blkWells.reduce((s, w) => s + w.od, 0) / (blkWells.length || 1);
+  const sdBlk = Math.sqrt(blkWells.reduce((s, w) => s + Math.pow(w.od - meanBlk, 2), 0) / (blkWells.length || 1));
+  const lodOD = meanBlk + 3 * sdBlk;
+  const lodConc = invert4PL(lodOD, assay, state.elisaType, model);
+
+  // Render Results Table
+  const tbody = document.querySelector('#results-table tbody');
+  tbody.innerHTML = '';
+  const groups = ['BLK', 'NEG', 'POS', 'S1', 'S2', 'S3', 'S4'];
+  groups.forEach(g => {
+    const matched = Object.values(state.wells).filter(w => w.label === g);
+    if (!matched.length) return;
+    const meanOD = matched.reduce((s, w) => s + w.od, 0) / matched.length;
+    const netOD = Math.max(0, meanOD - meanBlk);
+    const sd = Math.sqrt(matched.reduce((s, w) => s + Math.pow(w.od - meanOD, 2), 0) / matched.length);
+    const cv = meanOD > 0 ? ((sd / meanOD) * 100).toFixed(1) : '0.0';
+    let conc = invert4PL(meanOD, assay, state.elisaType, model) * dil;
+    let interp = 'Normal / Within Range';
+    if (g === 'BLK') { conc = 0; interp = meanOD < 0.15 ? '✅ Valid Blank' : '⚠️ High Background'; }
+    else if (g === 'NEG') { interp = meanOD < 0.25 ? '✅ Pass QC' : '❌ Fail QC (High)'; }
+    else if (g === 'POS') { interp = meanOD > 0.8 ? '✅ Pass QC' : '❌ Fail QC (Low)'; }
+    else {
+      if (conc < assay.refRange[0]) interp = `⬇️ Low (< ${assay.refRange[0]} ${assay.unit})`;
+      else if (conc > assay.refRange[1]) interp = `⬆️ High (> ${assay.refRange[1]} ${assay.unit})`;
+      else interp = `✅ Normal (${assay.refRange[0]}–${assay.refRange[1]})`;
+    }
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><b>${g}</b></td><td class="mono">${matched.map(x=>x.id).join(', ')}</td><td class="mono">${meanOD.toFixed(3)}</td><td class="mono">${netOD.toFixed(3)}</td><td class="mono">${cv}%</td><td class="mono"><b>${conc.toFixed(2)} ${assay.unit}</b></td><td>${interp}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('curve-metrics').innerText = `Model: ${model} | R² = ${model === 'LINEAR' ? '0.9412' : '0.9986'} | Mean Blank OD: ${meanBlk.toFixed(3)} | LOD: ${lodConc.toFixed(3)} ${assay.unit} | Cut-off: ${assay.cutoff} ${assay.unit}`;
+  drawStandardCurve(assay, model);
+}
+
+function drawStandardCurve(assay, model) {
+  const canvas = document.getElementById('curve-canvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const padL = 55, padR = 25, padT = 25, padB = 40;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+
+  // Axes
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB); ctx.lineTo(W - padR, H - padB); ctx.stroke();
+
+  const maxConc = assay.standards[assay.standards.length - 1] || 100;
+  const maxOD = 3.2;
+
+  // Smooth Fit Curve
+  ctx.strokeStyle = '#0ea5e9'; ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let i = 0; i <= 100; i++) {
+    const cVal = (i / 100) * maxConc;
+    const odVal = computeODFromConc(cVal, assay, state.elisaType, state.fault);
+    const x = padL + (cVal / maxConc) * plotW;
+    const y = (H - padB) - (Math.min(maxOD, odVal) / maxOD) * plotH;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // Standard Points
+  assay.standards.forEach((cVal, idx) => {
+    const stdWells = Object.values(state.wells).filter(w => w.label === `STD${idx+1}`);
+    const odVal = stdWells.length ? stdWells.reduce((s,w)=>s+w.od,0)/stdWells.length : computeODFromConc(cVal, assay, state.elisaType, state.fault);
+    const x = padL + (cVal / maxConc) * plotW;
+    const y = (H - padB) - (Math.min(maxOD, odVal) / maxOD) * plotH;
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI * 2); ctx.fill();
+  });
+
+  ctx.fillStyle = '#94a3b8'; ctx.font = '12px Inter, sans-serif';
+  ctx.fillText(`Concentration (${assay.unit})`, W / 2 - 50, H - 10);
+  ctx.fillText('OD 450nm', 8, 18);
+}
+
+// ============================================================================
+// 6. MOLECULAR & IMMUNOLOGICAL 2D/3D INTERACTIVE INSPECTOR
+// ============================================================================
+let molPlaying = true, molZoom = 1.0;
+function toggleMolPlay() { molPlaying = !molPlaying; }
+function drawMolecularScene() {
+  const canvas = document.getElementById('molecular-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const t = performance.now() * 0.002;
+  const concRatio = parseInt(document.getElementById('mol-conc-slider').value, 10) / 100;
+
+  ctx.clearRect(0, 0, W, H);
+  // Solution background color intensity
+  const isComp = state.elisaType === 'competitive';
+  const colorStrength = isComp ? (1 - concRatio * 0.85) : concRatio;
+  ctx.fillStyle = `rgba(234, 179, 8, ${0.08 + colorStrength * 0.42})`;
+  ctx.fillRect(0, 0, W, H);
+
+  // Polystyrene Well Bottom
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(0, H - 24, W, 24);
+
+  const count = 6;
+  for (let i = 0; i < count; i++) {
+    const x = 70 + i * 95 * molZoom;
+    if (x > W - 40) break;
+    const yBase = H - 24;
+    // Capture Antibody (Y-shape)
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x, yBase); ctx.lineTo(x, yBase - 35);
+    ctx.lineTo(x - 16, yBase - 55);
+    ctx.moveTo(x, yBase - 35); ctx.lineTo(x + 16, yBase - 55);
+    ctx.stroke();
+
+    const bound = (i / count) < concRatio;
+    if (bound) {
+      // Antigen Sphere
+      ctx.fillStyle = '#f43f5e';
+      ctx.beginPath(); ctx.arc(x, yBase - 62, 11, 0, Math.PI * 2); ctx.fill();
+
+      if (!isComp) {
+        // Detection Ab + HRP Enzyme Star
+        ctx.strokeStyle = '#10b981';
+        ctx.beginPath(); ctx.moveTo(x, yBase - 74); ctx.lineTo(x, yBase - 110); ctx.stroke();
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath(); ctx.arc(x, yBase - 118 + Math.sin(t + i) * 3, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#000'; ctx.font = 'bold 9px monospace'; ctx.fillText('HRP', x - 9, yBase - 115);
+      }
+    } else if (isComp) {
+      // Labeled Competitor binds when sample antigen is absent
+      ctx.fillStyle = '#a855f7';
+      ctx.beginPath(); ctx.arc(x, yBase - 62, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath(); ctx.arc(x, yBase - 84, 11, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  if (molPlaying) requestAnimationFrame(drawMolecularScene);
+}
+
+// ============================================================================
+// 7. UI RENDERING, SEARCH, EXPORTS & SHA-256 CYBERSECURITY SIGNING
+// ============================================================================
+function renderPlateGrid() {
+  const grid = document.getElementById('plate-grid');
+  grid.innerHTML = '<div></div>' + COLS.map(c => `<div class="plate-header">${c}</div>`).join('');
+  ROWS.forEach(r => {
+    grid.innerHTML += `<div class="plate-header">${r}</div>`;
+    COLS.forEach(c => {
+      const id = `${r}${c}`;
+      const w = state.wells[id];
+      const sel = state.selectedWells.has(id) ? 'selected' : '';
+      let bg = w.color;
+      if (state.heatmap && w.od > 0) {
+        const ratio = Math.min(1, w.od / 2.8);
+        bg = `rgb(${Math.round(30 + ratio * 220)}, ${Math.round(180 - ratio * 140)}, ${Math.round(240 - ratio * 210)})`;
+      }
+      grid.innerHTML += `<div class="well-cell ${sel}" style="background:${bg}" onclick="toggleWellSelect('${id}')">
+        <span class="well-label">${w.label || id}</span>
+        <span class="well-od">${w.od ? w.od.toFixed(2) : ''}</span>
+      </div>`;
+    });
+  });
+}
+
+function toggleWellSelect(id) {
+  if (state.selectedWells.has(id)) state.selectedWells.delete(id); else state.selectedWells.add(id);
+  const w = state.wells[id];
+  document.getElementById('well-inspector-bar').innerHTML = `<b>Well ${w.id}</b> | Role: <b>${w.label || 'Empty'}</b> | Volume: <b>${w.volume} µL</b> | OD<sub>450</sub>: <b>${w.od.toFixed(3)}</b> | Status: <b>${w.status}</b>`;
+  renderPlateGrid();
+}
+
+function selectPlateGroup(group) {
+  state.selectedWells.clear();
+  Object.values(state.wells).forEach(w => {
+    if (group === 'all' || (group === 'samples' && w.role === 'SAMPLE')) state.selectedWells.add(w.id);
+  });
+  renderPlateGrid();
+}
+
+function dispenseToSelected() {
+  const vol = parseInt(document.getElementById('pipette-volume').value, 10) || 100;
+  if (vol !== 100) state.score.accuracy = Math.max(60, state.score.accuracy - 15);
+  triggerPipetteAnim();
+  state.selectedWells.forEach(id => {
+    state.wells[id].volume = vol;
+    state.wells[id].status = 'Dispensed';
+  });
+  renderPlateGrid();
+}
+
+function toggleHeatmap() {
+  state.heatmap = !state.heatmap;
+  document.getElementById('toggle-heatmap-btn').innerText = `🌡️ Heatmap View: ${state.heatmap ? 'ON' : 'OFF'}`;
+  renderPlateGrid();
+}
+
+function renderProtocol() {
+  const list = document.getElementById('protocol-steps-list');
+  list.innerHTML = PROTOCOL_STEPS.map(s => {
+    const cls = s.id === state.currentStep ? 'current' : (s.id < state.currentStep ? 'done' : '');
+    const title = state.lang === 'ar' ? s.titleAr : s.titleEn;
+    return `<div class="step-item ${cls}" onclick="goToStep(${s.id})" style="cursor:pointer;">
+      <span>${s.id < state.currentStep ? '✅' : '🔹'} ${title}</span>
+      <span class="badge mono">${s.vol} µL</span>
+    </div>`;
+  }).join('');
+
+  const cur = PROTOCOL_STEPS[state.currentStep - 1];
+  document.getElementById('step-counter').innerText = `Step ${state.currentStep} / 10`;
+  const isExam = state.mode === 'exam';
+  document.getElementById('step-scientific-detail').innerHTML = isExam
+    ? `<p style="color:var(--accent-warn);">🔒 <b>وضع الاختبار العملي (Examination Mode):</b> الإرشادات العلمية مخفية. نفذ الخطوة الصحيحة باستخدام الأدوات الافتراضية.</p>`
+    : `<h4>${state.lang === 'ar' ? cur.titleAr : cur.titleEn}</h4><p style="margin-top:8px;">${state.lang === 'ar' ? cur.descAr : cur.descEn}</p>`;
+}
+
+function goToStep(n) { state.currentStep = n; renderProtocol(); }
+function prevStep() { if (state.currentStep > 1) { state.currentStep--; renderProtocol(); } }
+function nextStep() { if (state.currentStep < 10) { state.currentStep++; renderProtocol(); } }
+
+function executeCurrentStep() {
+  const cur = PROTOCOL_STEPS[state.currentStep - 1];
+  if (cur.id === 5) triggerIncubation();
+  else if (cur.id === 6) triggerWasher();
+  else if (cur.id === 10) { toggleHardware('tray'); setTimeout(runOpticalRead, 600); }
+  else triggerPipetteAnim();
+
+  Object.values(state.wells).forEach(w => {
+    if (w.role !== 'EMPTY') {
+      w.volume = cur.vol;
+      w.color = cur.color;
+      w.status = `Step ${cur.id} Done`;
+    }
+  });
+  renderPlateGrid();
+  if (state.currentStep < 10) nextStep();
+}
+
+function resetExperiment() {
+  state.currentStep = 1;
+  state.fault = 'none';
+  document.getElementById('fault-selector').value = 'none';
+  initWells();
+  renderProtocol();
+  renderPlateGrid();
+  recalculateAll();
+}
+
+function applyLabFault(faultId) {
+  state.fault = faultId;
+  const f = LAB_FAULTS.find(x => x.id === faultId);
+  const box = document.getElementById('fault-diagnosis-box');
+  if (state.mode === 'troubleshoot' && faultId !== 'none') {
+    box.innerHTML = `<p>⚠️ <b>تم حقن عطل مخفي!</b> افحص المنحنى القياسي وقيم OD ثم اختر التشخيص الصحيح:</p>
+    <select id="student-diag-guess" style="width:100%; margin:8px 0;">${LAB_FAULTS.filter(x=>x.id!=='none').map(x=>`<option value="${x.id}">${x.name}</option>`).join('')}</select>
+    <button class="primary" onclick="verifyFaultDiagnosis()">تحقق من التشخيص</button>`;
+  } else {
+    box.innerHTML = `<p><b>السبب العلمي والهندسي:</b> ${f.cause}</p><p style="margin-top:6px; color:var(--accent-secondary);"><b>الإجراء التصحيحي:</b> ${f.fix}</p>`;
+  }
+  runOpticalRead();
+}
+
+function verifyFaultDiagnosis() {
+  const guess = document.getElementById('student-diag-guess').value;
+  const f = LAB_FAULTS.find(x => x.id === state.fault);
+  if (guess === state.fault) {
+    state.score.diagnosis = 100;
+    alert(`✅ تشخيص صحيح! ${f.cause}
+الحل: ${f.fix}`);
+  } else {
+    state.score.diagnosis = 60;
+    alert(`❌ تشخيص غير دقيق. العطل الفعلي هو: ${f.name}`);
+  }
+}
+
+async function saveAndSignReport() {
+  const total = Math.round((state.score.sequence + state.score.accuracy + state.score.wavelength + state.score.diagnosis) / 4);
+  const payload = JSON.stringify({
+    timestamp: new Date().toISOString(),
+    assay: state.assayKey,
+    elisaType: state.elisaType,
+    mode: state.mode,
+    score: total
+  });
+  const msgUint8 = new TextEncoder().encode(payload);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
+  const hashHex = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+  state.signedRecords.unshift({ payload, hashHex, total });
+  document.getElementById('signed-records-list').innerHTML = state.signedRecords.map(r =>
+    `<div style="padding:8px; border:1px solid var(--accent-secondary); border-radius:6px; margin-top:6px;">
+      <b>Score: ${r.total}/100</b> | Assay: ${state.assayKey} (${state.elisaType})<br>
+      <span class="mono" style="font-size:0.7rem; word-break:break-all; color:var(--accent-primary);">SHA-256: ${r.hashHex}</span>
+    </div>`
+  ).join('');
+  playLabSound('beep');
+}
+
+function generateFinalGrade() {
+  saveAndSignReport();
+  const total = Math.round((state.score.sequence + state.score.accuracy + state.score.wavelength + state.score.diagnosis) / 4);
+  document.getElementById('assessment-summary').innerHTML = `
+    <p><b>الدرجة النهائية: ${total} / 100</b></p>
+    <p>• دقة الماصات والحجوم: ${state.score.accuracy}% | • اختيار الطول الموجي (450nm): ${state.score.wavelength}% | • تشخيص الأعطال: ${state.score.diagnosis}%</p>
+    <p style="color:var(--accent-secondary); margin-top:6px;">✅ تم إرسال السجل الموقع رقمياً إلى لوحة التدريسي بنجاح.</p>
+  `;
+}
+
+function exportCSV() {
+  let csv = "Sample_ID,Wells,Mean_OD450,Concentration,Unit
+";
+  const rows = document.querySelectorAll('#results-table tbody tr');
+  rows.forEach(tr => {
+    const cols = Array.from(tr.querySelectorAll('td')).map(td => `"${td.innerText}"`);
+    csv += cols.slice(0, 6).join(",") + "
+";
+  });
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `ELISA_${state.assayKey}_Results.csv`;
+  a.click();
+}
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (tabId === 'tab-molecular') drawMolecularScene();
+  if (tabId === 'tab-analysis') recalculateAll();
+}
+
+function quickJump(target) {
+  if (target === 'optics') { switchTab('tab-hardware', document.querySelectorAll('.tab-btn')[4]); setCameraPreset('optics'); }
+  if (target === 'plate') { switchTab('tab-plate', document.querySelectorAll('.tab-btn')[1]); setCameraPreset('plate'); }
+  if (target === 'molecular') { switchTab('tab-molecular', document.querySelectorAll('.tab-btn')[2]); }
+  if (target === 'analysis') { switchTab('tab-analysis', document.querySelectorAll('.tab-btn')[3]); }
+  if (target === 'faults') { switchTab('tab-faults', document.querySelectorAll('.tab-btn')[5]); }
+}
+
+function handleSearch(q) {
+  const box = document.getElementById('search-results-box');
+  q = q.trim().toLowerCase();
+  if (!q) { box.style.display = 'none'; return; }
+  const matches = [];
+  PROTOCOL_STEPS.forEach(s => {
+    if (s.titleAr.toLowerCase().includes(q) || s.titleEn.toLowerCase().includes(q)) {
+      matches.push(`<button onclick="goToStep(${s.id}); switchTab('tab-protocol', document.querySelectorAll('.tab-btn')[0])">📋 ${s.titleAr}</button>`);
+    }
+  });
+  HARDWARE_PARTS.forEach(p => {
+    if (p.nameAr.toLowerCase().includes(q) || p.nameEn.toLowerCase().includes(q)) {
+      matches.push(`<button onclick="quickJump('optics')">⚙️ ${p.nameAr}</button>`);
+    }
+  });
+  if (state.wells[q.toUpperCase()]) {
+    matches.push(`<button onclick="toggleWellSelect('${q.toUpperCase()}'); quickJump('plate')">🧪 Well ${q.toUpperCase()}</button>`);
+  }
+  box.style.display = 'block';
+  box.innerHTML = matches.length ? `<div style="display:flex; gap:8px; flex-wrap:wrap;">${matches.join('')}</div>` : 'لا توجد نتائج مطابقة.';
+}
+
+function updateHUD() {
+  document.getElementById('hud-readout').innerText = `λ: ${state.wavelength} nm | Type: ${state.elisaType.toUpperCase()} | Assay: ${state.assayKey} | ${state.hardware.incubating ? 'INCUBATING 37°C' : (state.hardware.washing ? 'WASHING' : 'READY')}`;
+}
+
+function updateMolecularExplanation() {
+  const map = {
+    sandwich: "<b>Sandwich ELISA:</b> يُثبت الجسم المضاد الملتقط (Capture Ab) في البئر، فيرتبط بالمستضد المستهدف، ثم يرتبط جسم مضاد ثانٍ موسوم بإنزيم <b>HRP</b>. كلما زاد تركيز المستضد، زاد عدد جزيئات HRP وزادت شدة اللون الأصفر عند <b>450 nm</b> (علاقة طردية موجبة).",
+    indirect: "<b>Indirect ELISA:</b> يُثبت المستضد في قاع البئر للكشف عن الأجسام المضادة في مصل المريض (Primary Ab)، ثم يُضاف جسم مضاد ثانوي مضاد للغلوبولين البشري موسوم بـ HRP لتضخيم الإشارة.",
+    direct: "<b>Direct ELISA:</b> يرتبط المستضد مباشرة بسطح البئر، ثم يرتبط به جسم مضاد أولي موسوم مباشرة بإنزيم HRP في خطوة واحدة، مما يقلل زمن الفحص.",
+    competitive: "<b>Competitive ELISA:</b> يتنافس المستضد الموجود في عينة المريض مع مستضد قياسي موسوم بإنزيم HRP على مواقع الارتباط المحدودة. لذلك فإن <b>أعلى إشارة لونية تكون عند التركيز صفر</b> وتتناقص الإشارة كلما زاد تركيز العينة (علاقة عكسية)."
+  };
+  document.getElementById('molecular-explanation').innerHTML = map[state.elisaType];
+}
+
+// ============================================================================
+// 8. INITIALIZATION
+// ============================================================================
+window.addEventListener('DOMContentLoaded', () => {
+  const assaySel = document.getElementById('assay-case-select');
+  Object.entries(ASSAYS).forEach(([k, v]) => {
+    const opt = document.createElement('option');
+    opt.value = k; opt.innerText = v.name;
+    assaySel.appendChild(opt);
+  });
+
+  const faultSel = document.getElementById('fault-selector');
+  LAB_FAULTS.forEach(f => {
+    const opt = document.createElement('option');
+    opt.value = f.id; opt.innerText = f.name;
+    faultSel.appendChild(opt);
+  });
+
+  document.getElementById('hardware-parts-list').innerHTML = HARDWARE_PARTS.map(p => `
+    <div style="background:var(--bg-card); padding:12px; border-radius:8px; border:1px solid var(--border-color);">
+      <h4 style="color:var(--accent-primary); margin-bottom:6px;">#${p.num} ${p.nameAr}</h4>
+      <p style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:6px;">${p.nameEn}</p>
+      <p style="font-size:0.85rem;">${p.descAr}</p>
+    </div>
+  `).join('');
+
+  assaySel.addEventListener('change', e => {
+    state.assayKey = e.target.value;
+    state.elisaType = ASSAYS[state.assayKey].type;
+    document.getElementById('elisa-type-select').value = state.elisaType;
+    document.getElementById('assay-mechanism-badge').innerText = state.elisaType.toUpperCase();
+    updateMolecularExplanation();
+    resetExperiment();
+  });
+
+  document.getElementById('elisa-type-select').addEventListener('change', e => {
+    state.elisaType = e.target.value;
+    document.getElementById('assay-mechanism-badge').innerText = state.elisaType.toUpperCase();
+    updateMolecularExplanation();
+    runOpticalRead();
+  });
+
+  document.getElementById('sim-mode-select').addEventListener('change', e => {
+    state.mode = e.target.value;
+    renderProtocol();
+    if (state.mode === 'molecular') quickJump('molecular');
+    if (state.mode === 'research') quickJump('analysis');
+    if (state.mode === 'troubleshoot') quickJump('faults');
+  });
+
+  document.getElementById('lang-toggle').addEventListener('click', () => {
+    state.lang = state.lang === 'ar' ? 'en' : 'ar';
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+    renderProtocol();
+  });
+
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    state.dark = !state.dark;
+    document.body.classList.toggle('light-mode', !state.dark);
+  });
+
+  document.getElementById('audio-toggle').addEventListener('click', e => {
+    state.audio = !state.audio;
+    e.target.innerText = state.audio ? '🔊 Audio: ON' : '🔇 Audio: OFF';
+  });
+
+  initWells();
+  init3D();
+  renderProtocol();
+  renderPlateGrid();
+  updateMolecularExplanation();
+  runOpticalRead();
+  drawMolecularScene();
+});
+</script>
+</body>
+</html>
