@@ -5,6 +5,7 @@ import { OrbitV2Shell } from './OrbitV2.jsx'
 const englishLabels = new Map([
   ["تشريح الرأس والرقبة","Head and Neck Anatomy"],
   ["مبادئ الكيمياء","Principles of Chemistry"],
+  ["مختبر ELISA الافتراضي ثلاثي الأبعاد","Interactive 3D ELISA Laboratory"],
   ["محاكاة جهاز cobas e 411 ثلاثية الأبعاد","cobas e 411 3D Simulation"],
   ["محاكاة جهاز cobas integra 400 plus ثلاثية الأبعاد","cobas integra 400 plus 3D Simulation"],
   ["الفيزياء الطبية والبصرية","Medical and Optical Physics"],
@@ -339,6 +340,7 @@ const eyeLab = 'body,body.m{height:100%;overflow:hidden}body main,body.m main{di
 const strabismusLab = '.layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(125px,1fr);height:max(390px,96dvh);align-items:stretch}.layout > section.card{overflow:visible}.layout > aside{min-height:0;overflow:auto;overscroll-behavior:contain}' + '#viewport{' + height + '}.layout > section.card .stagehead,.layout > section.card .head,.layout > section.card .stagefoot{padding-block:6px}'
 const bagolini3d = 'main > .grid{grid-template-columns:minmax(0,1fr);align-items:start}' + pin('main > .grid > section:first-child') + '#c{' + height + '}'
 const rulesByFile = {
+  'elisa_3d_laboratory_system.html': pin('#viewport-box:not(.expanded)') + '#viewport-box:not(.expanded){height:clamp(180px,46dvh,390px)}',
   'cobas-e411-simulator.html': '#main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr) minmax(0,1fr)}#viewport{grid-column:1/-1;grid-row:1;min-height:0}#main > .side{grid-row:2;width:auto;min-width:0;min-height:0;display:flex!important;overflow:auto}',
   'roche_cobas_integra_400_plus_interactive_3d_medical_laboratory_simulator.html': 'main{grid-template-columns:minmax(0,1fr)!important}main > section,main > aside{grid-column:1!important}main > section:has(> #viewport-container){display:contents}'+pin('#viewport-container','grid-row:1;'+height),
   'Esotropia_Lab_Pro_3D_4D.html': strabismusLab,
@@ -487,6 +489,7 @@ function renderCourseActivity(subject, activity, grid, t, semester) {
   if (subject === 'مبادئ الكيمياء' && activity === 'المحاكاة العملية') {
     return [
       ['محاكاة جهاز cobas e 411 ثلاثية الأبعاد', 'cobas-e411-simulator.html'],
+      ['مختبر ELISA الافتراضي ثلاثي الأبعاد', 'elisa_3d_laboratory_system.html'],
       ['محاكاة جهاز cobas integra 400 plus ثلاثية الأبعاد', 'roche_cobas_integra_400_plus_interactive_3d_medical_laboratory_simulator.html'],
     ].map(([title, file]) => (
       <details key={file} name="chemistry-simulations">
