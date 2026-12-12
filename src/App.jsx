@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { DesktopNotice } from './OrbitLanding.jsx'
-import { OrbitV2Home, OrbitV2Shell } from './OrbitV2.jsx'
+import { OrbitV2Shell } from './OrbitV2.jsx'
 
 const englishLabels = new Map([
   ["تشريح الرأس والرقبة","Head and Neck Anatomy"],
@@ -644,6 +644,72 @@ function renderCourseActivity(subject, activity, grid, t, semester) {
   ) : null
 }
 
+const colleges = [
+  ['dentistry', 'كلية طب الأسنان', 'College of Dentistry', '🦷', []],
+  ['pharmacy', 'كلية الصيدلة', 'College of Pharmacy', '💊', []],
+  ['nursing', 'كلية التمريض', 'College of Nursing', '🩺', []],
+  ['health-tech', 'الكلية التقنية الطبية والصحية', 'Technical College of Medical and Health Techniques', '🔬', [3, 1, 2, 0]],
+  ['engineering', 'كلية الهندسة', 'College of Engineering', '⚙️', [
+    ['هندسة كيميائية وتكرير النفط والغاز', 'Chemical Engineering and Oil & Gas Refining'],
+    ['هندسة الأمن السيبراني', 'Cybersecurity Engineering'],
+  ]],
+  ['technical-engineering', 'الكلية التقنية الهندسية', 'Technical Engineering College', '🛠️', [
+    ['هندسة تقنيات الأجهزة الطبية', 'Medical Instrumentation Engineering Technology'],
+  ]],
+  ['science', 'كلية العلوم', 'College of Science', '🧪', [
+    ['علوم الفيزياء الطبية', 'Medical Physics'], ['علوم الأدلة الجنائية', 'Forensic Science'],
+    ['علوم الأمن السيبراني', 'Cybersecurity Science'], ['علوم الذكاء الاصطناعي', 'Artificial Intelligence Science'],
+  ]],
+  ['education', 'كلية التربية', 'College of Education', '📚', [
+    ['اللغة الإنجليزية', 'English Language'], ['الرياضيات', 'Mathematics'], ['الكيمياء', 'Chemistry'],
+  ]],
+  ['sports', 'كلية التربية البدنية وعلوم الرياضة', 'College of Physical Education and Sport Sciences', '🏃', []],
+]
+
+function UniversityHome({ college, language }) {
+  const english = language === 'en'
+  const university = english ? 'Al-Zahrawi University' : 'جامعة الزهراوي'
+  const platform = english ? 'University Simulation Platform' : 'منصة المحاكاة الجامعية'
+  const names = college?.[4]
+  const cardStyle = {textDecoration: 'none', display: 'flex', flexDirection: 'column', gap: '10px', textAlign: 'start'}
+  return (
+    <main className="v2-home-content v2-course-content" style={{padding: '24px 16px 40px'}}>
+      <section className="hero-section">
+        {college && <a href={routeLink([])}>{english ? 'All colleges' : 'جميع الكليات'}</a>}
+        <h2>{college ? college[english ? 2 : 1] : university}</h2>
+        <p>{college ? (english ? 'Simulation library' : 'مكتبة المحاكاة') : platform}</p>
+      </section>
+      {college ? (
+        names.length === 0 ? <p role="status">{english ? 'No simulations have been published for this college yet.' : 'لم تُنشر محاكاة لهذه الكلية بعد.'}</p> : (
+          <section className="departments-grid" aria-label={english ? 'Departments' : 'الأقسام'}>
+            {names.map(item => {
+              if (typeof item === 'number') {
+                const { name, en, icon } = departments[item]
+                return <a key={item} className="dept-card" style={cardStyle} href={routeLink([item])}>
+                  <span aria-hidden="true">{icon}</span><h3>{english ? en : name}</h3>
+                  <p>{item === 0 ? (english ? 'Open the curriculum' : 'فتح المنهج والمحاكاة') : (english ? 'Curriculum coming later' : 'سيضاف المنهج لاحقاً')}</p>
+                </a>
+              }
+              return <article key={item[0]} className="dept-card" style={cardStyle}>
+                <h3>{item[english ? 1 : 0]}</h3><p>{english ? 'Simulations coming later' : 'ستُضاف المحاكاة لاحقاً'}</p>
+              </article>
+            })}
+          </section>
+        )
+      ) : (
+        <section className="departments-grid" aria-label={english ? 'University colleges' : 'كليات الجامعة'}>
+          {colleges.map(([id, arabic, englishName, icon]) => (
+            <a key={id} className="dept-card" style={cardStyle} href={routeLink(['college', id])}>
+              <span aria-hidden="true" style={{fontSize: '1.7rem'}}>{icon}</span>
+              <h3>{english ? englishName : arabic}</h3>
+            </a>
+          ))}
+        </section>
+      )}
+    </main>
+  )
+}
+
 export default function App() {
   const [language, setLanguage] = useState(() => localStorage.getItem('orbit-language') === 'en' ? 'en' : 'ar')
   const t = language === 'en' ? englishLabel : label => label
@@ -660,6 +726,7 @@ export default function App() {
 
   const hash = useSyncExternalStore(subscribeToRoute, readRoute)
   const route = parseRoute(hash)
+  const selectedCollege = colleges.find(([id]) => hash === routeLink(['college', id]))
   const [department = null, stage = null, semester = null, subject = null, activity = null] = route
   const routeLabels = [language === 'en' ? departments[department]?.en : departments[department]?.name,
     t(stages[stage]), t(semesters[semester]), t(subject), t(activity)]
@@ -688,7 +755,7 @@ export default function App() {
   }
 
   function goBack() {
-    navigate(route.slice(0, -1))
+    navigate(route.length === 1 ? ['college', 'health-tech'] : route.slice(0, -1))
   }
 
   const homeHref = routeLink([])
@@ -825,7 +892,7 @@ export default function App() {
       <DesktopNotice />
       <OrbitV2Shell homeHref={homeHref} language={language} onLanguageChange={changeLanguage}>
         {department === null ? (
-          <OrbitV2Home departments={departments} language={language} onOpen={index => navigate([index])} />
+          <UniversityHome college={selectedCollege} language={language} />
         ) : (
           <main key={hash} style={{textAlign: 'center'}}>{courseContent}</main>
         )}
