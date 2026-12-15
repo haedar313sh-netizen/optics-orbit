@@ -23,6 +23,7 @@ const englishLabels = new Map([
   ["الأجهزة البصرية","Optical Instruments"],
   ["الصحة العينية","Ocular Health"],
   ["أخطاء الانكسار","Refractive Errors"],
+  ["محاكاة منظار الشبكية","Ophthalmoscope Simulation"],
   ["التطبيقات الإحصائية","Applied Statistics"],
   ["المصطلحات الطبية","Medical Terminology"],
   ["جرائم نظام البعث في العراق","Crimes of the Baath Regime in Iraq"],
@@ -486,6 +487,10 @@ function renderCourseActivity(subject, activity, grid, t, semester) {
         ))}
       </div>
     ) : null
+  }
+
+  if (subject === 'أخطاء الانكسار 1' && activity === 'المحاكاة العملية') {
+    return <LearningFrame title={t('محاكاة منظار الشبكية')} file="ophthalmoscope.html" />
   }
 
   if (subject === 'مبادئ الكيمياء' && activity === 'المحاكاة العملية') {
