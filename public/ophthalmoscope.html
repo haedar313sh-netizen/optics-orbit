@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تعلّم منظار الشبكية</title>
+<meta name="claude:search" content="محاكاة تفاعلية لمنظار الشبكية (Ophthalmoscope). يحرّك المستخدم عجلة العدسات وشدة الضوء ويختار عيب الانكسار ليرى وضوح قاع العين، ويعرض حالات مرضية (جلوكوما، وذمة الحليمة، اعتلال الشبكية السكري) مع خمسة دروس متدرجة وشريط تقدم. تصميم تعليمي يشبه مواقع تعلّم Arduino التفاعلية.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f3ec;--card:#fffdf8;--ink:#14323a;--mut:#6b7c80;--acc:#0b8f7e;--line:#d9d4c7;--pill:#14323a;--pillt:#fff;--red:#c8382f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1d;--card:#17262a;--ink:#e6f0ef;--mut:#92a8ab;--acc:#2fc7b2;--line:#2b4146;--pill:#e6f0ef;--pillt:#0f1a1d}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,system-ui,sans-serif;padding:14px}
+h1{margin:0 0 2px;font-size:22px}
+.sub{color:var(--mut);font-size:13px;margin-bottom:12px}
+.stage{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:820px){.stage{grid-template-columns:270px 1fr 250px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h2{margin:0 0 6px;font-size:16px}
+.card p{margin:0 0 10px;color:var(--mut);font-size:13px;line-height:1.6}
+label{display:flex;justify-content:space-between;font-size:13px;margin:12px 0 4px}
+label b{color:var(--acc);direction:ltr}
+input[type=range]{width:100%;accent-color:var(--acc)}
+select{width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+button{margin-top:12px;width:100%;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.view{overflow-x:auto}
+svg{display:block;width:100%;height:auto}
+.pillr{fill:var(--pill)}.pillt{fill:var(--pillt);font-size:12px;font-weight:600}
+.fund{text-align:center}
+.fund svg{max-width:220px;margin:0 auto}
+#st{margin-top:8px;font-weight:700;font-size:14px}
+.lessons{display:flex;gap:8px;margin-top:12px;overflow-x:auto}
+.lessons div{flex:0 0 auto;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:13px;white-space:nowrap}
+.lessons .on{border-color:var(--acc);color:var(--acc);font-weight:700}
+.lessons div{cursor:pointer}.lessons .done::after{content:" ✓";color:var(--acc)}
+.prog{height:6px;background:var(--line);border-radius:4px;margin:10px 0 0}.prog i{display:block;height:100%;background:var(--acc);border-radius:4px;width:0;transition:width .4s}
+#task{margin-top:12px;border-style:dashed;font-size:14px;line-height:1.7}#task b{color:var(--acc)}
+.stage{grid-template-columns:minmax(0,1fr)}
+.stage > .view{grid-row:1;position:sticky;top:0;z-index:2}
+.stage > .view svg{max-height:35vh;max-height:35dvh}
+#fsvg{touch-action:none}
+</style>
+</head>
+<body>
+<h1>تعلّم منظار الشبكية</h1>
+<div class="sub">استكشف · افهم · افحص</div>
+
+<div class="stage">
+  <div class="card">
+    <h2>عجلة العدسات</h2>
+    <p>حرّك المؤشر لتغيير قوة العدسة من −10 إلى +10 ديوبتر حتى يصبح قاع العين واضحًا.</p>
+    <label>قوة العدسة <b id="vL">0.0 D</b></label>
+    <input id="lens" type="range" min="-10" max="10" step="0.5" value="0">
+    <label>شدة الضوء <b id="vI">70%</b></label>
+    <input id="int" type="range" min="10" max="100" step="5" value="70">
+    <label>عيب الانكسار عند المريض</label>
+    <select id="err">
+      <option value="0">سليمة (0 D)</option>
+      <option value="-4">قصر نظر (−4 D)</option>
+      <option value="3">طول نظر (+3 D)</option>
+      <option value="-1.5">قصر نظر خفيف (−1.5 D)</option>
+    </select>
+    <label>حالة قاع العين</label>
+    <select id="path">
+      <option value="none">طبيعي</option>
+      <option value="gl">جلوكوما (تجويف القرص)</option>
+      <option value="pa">وذمة الحليمة (انتفاخ القرص)</option>
+      <option value="dr">اعتلال الشبكية السكري</option>
+    </select>
+    <label>تكبير الصورة <b id="vZ">1.0×</b></label><input id="zm" type="range" min="1" max="2.5" step="0.1" value="1">
+    <label>حجم الحدقة <b id="vP">65%</b></label><input id="pu" type="range" min="40" max="100" step="5" value="65">
+    <button id="quiz">🔍 اختبر نفسك: شخّص الحالة</button>
+    <button id="auto">ضبط تلقائي للعدسة</button>
+  </div>
+
+  <div class="card view">
+    <svg viewBox="0 0 640 360" role="img" aria-label="رسم توضيحي لمنظار الشبكية والعين">
+      <defs>
+        <linearGradient id="bm" x1="0" x2="1"><stop offset="0" stop-color="#ffd966" stop-opacity=".95"/><stop offset="1" stop-color="#ffd966" stop-opacity=".25"/></linearGradient>
+      </defs>
+      <!-- scope -->
+      <rect x="20" y="215" width="90" height="120" rx="14" fill="#2c4d57"/>
+      <rect x="40" y="150" width="140" height="80" rx="16" fill="#14323a"/>
+      <circle cx="110" cy="190" r="26" fill="#0b8f7e"/>
+      <g id="wheel" style="transform-origin:110px 190px"><circle cx="110" cy="190" r="16" fill="#0f1a1d"/><line x1="110" y1="176" x2="110" y2="184" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="110" cy="190" r="22" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="2 5" opacity=".6"/></g>
+      <rect x="168" y="172" width="22" height="36" rx="5" fill="#6b7c80"/>
+      <!-- eye (cornea side faces left) -->
+      <ellipse cx="450" cy="190" rx="130" ry="125" fill="#f4efe6" stroke="#8d8a80" stroke-width="3"/>
+      <path d="M320 190 Q300 190 304 158 Q322 190 304 222 Q300 190 320 190Z" fill="#cfe9f1" stroke="#7aa7b8" stroke-width="2"/>
+      <ellipse cx="352" cy="190" rx="14" ry="40" fill="#bcd9e3" stroke="#6f97a8" stroke-width="2"/>
+      <path d="M338 148 Q324 190 338 232" fill="none" stroke="#6b4b2e" stroke-width="9" stroke-linecap="round" opacity=".7"/>
+      <path d="M538 90 A130 125 0 0 1 538 290" fill="none" stroke="#c8382f" stroke-width="7" stroke-linecap="round" transform="translate(41 0)"/>
+      <circle cx="568" cy="190" r="9" fill="#e9b872"/>
+      <!-- beam -->
+      <polygon id="beam" points="" fill="url(#bm)"/>
+      <!-- labels -->
+      <g><rect class="pillr" x="22" y="118" width="124" height="26" rx="13"/><text class="pillt" x="84" y="135" text-anchor="middle">منظار الشبكية</text></g>
+      <g><rect class="pillr" x="250" y="92" width="70" height="26" rx="13"/><text class="pillt" x="285" y="109" text-anchor="middle">القرنية</text></g>
+      <g><rect class="pillr" x="318" y="258" width="70" height="26" rx="13"/><text class="pillt" x="353" y="275" text-anchor="middle">العدسة</text></g>
+      <g><rect class="pillr" x="520" y="48" width="86" height="26" rx="13"/><text class="pillt" x="563" y="65" text-anchor="middle">الشبكية</text></g>
+      <g><rect class="pillr" x="236" y="316" width="130" height="26" rx="13"/><text id="tL" class="pillt" x="301" y="333" text-anchor="middle" direction="ltr">0.0 → 0.0 D</text></g>
+      <g><rect x="470" y="312" width="130" height="26" rx="13" fill="#c8382f"/><text id="tB" class="pillt" x="535" y="329" text-anchor="middle" style="fill:#fff">ضبابية 0%</text></g>
+    </svg>
+  </div>
+
+  <div class="card fund">
+    <h2>ما تراه في المنظار</h2>
+    <svg viewBox="0 0 200 200" id="fsvg">
+      <defs>
+        <clipPath id="cp"><circle cx="100" cy="100" r="92"/></clipPath>
+        <radialGradient id="rg" cx=".5" cy=".5" r=".55"><stop offset="0" stop-color="#f08a3c"/><stop offset=".7" stop-color="#d9531e"/><stop offset="1" stop-color="#8c2a12"/></radialGradient>
+        <radialGradient id="dg"><stop offset="0" stop-color="#fff2b8"/><stop offset="1" stop-color="#f3b45a"/></radialGradient>
+      </defs>
+      <rect width="200" height="200" fill="#000"/>
+      <g clip-path="url(#cp)"><g id="fg">
+        <circle cx="100" cy="100" r="92" fill="url(#rg)"/>
+        <g fill="none" stroke="#8e1417" stroke-width="3" stroke-linecap="round">
+          <path d="M70 100 Q40 60 20 40"/><path d="M70 100 Q50 90 15 85"/><path d="M70 100 Q50 120 20 150"/><path d="M70 100 Q95 50 130 30"/><path d="M70 100 Q100 150 135 170"/>
+        </g>
+        <circle cx="70" cy="100" r="17" fill="url(#dg)"/><circle cx="70" cy="100" r="8" fill="#fff6d6" opacity=".8"/>
+        <circle cx="135" cy="102" r="11" fill="#9d3516" opacity=".8"/><circle cx="135" cy="102" r="4" fill="#6e210d"/>
+        <g id="p-gl" style="display:none"><circle cx="70" cy="100" r="12" fill="#fffbe8"/><path d="M58 100 Q70 112 82 100" stroke="#c9a24a" stroke-width="2" fill="none"/></g>
+        <g id="p-pa" style="display:none"><circle cx="70" cy="100" r="28" fill="#e0662a" opacity=".85"/><circle cx="70" cy="100" r="21" fill="#f3a04a" opacity=".8"/><path d="M52 88 L58 92 M84 112 L90 108" stroke="#8e1417" stroke-width="3"/></g>
+        <g id="p-dr" style="display:none"><g fill="#6e0f12"><circle cx="110" cy="70" r="4"/><circle cx="120" cy="128" r="5"/><circle cx="100" cy="140" r="3"/><circle cx="150" cy="80" r="4"/><circle cx="95" cy="60" r="3"/></g><g fill="#f6e27a"><ellipse cx="125" cy="90" rx="6" ry="4"/><ellipse cx="148" cy="125" rx="7" ry="4"/><ellipse cx="112" cy="108" rx="4" ry="3"/></g></g>
+      </g></g>
+      <circle id="ring" cx="100" cy="100" r="92" fill="none" stroke="#222" stroke-width="3"/>
+    </svg>
+    <div id="st">—</div><div id="qz"></div>
+    <p style="margin-top:6px">القرص البصري (يسار) والبقعة (يمين). اسحب الصورة لتحريك المنظار، وصغّر الحدقة لترى مجالًا أضيق.</p>
+  </div>
+</div>
+
+<div class="card" id="task"></div>
+<div class="prog"><i id="pg"></i></div>
+<div class="lessons" id="ls">
+  <div class="on">1. تعرّف على المنظار</div><div>2. أدر عجلة العدسات</div><div>3. اضبط الضوء</div><div>4. افحص القرص البصري</div><div>5. قارن العيوب</div><div>6. شخّص الحالة</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+function upd(){
+  const L=+$('lens').value, E=+$('err').value, I=+$('int').value;
+  const diff=Math.abs(L+E);
+  const blur=Math.min(100,Math.round(diff*14));
+  $('vL').textContent=(L>0?'+':'')+L.toFixed(1)+' D';
+  $('vI').textContent=I+'%';
+  $('tL').textContent=L.toFixed(1)+' → '+(L+E).toFixed(1)+' D';
+  $('tB').textContent='ضبابية '+blur+'%';
+  $('fg').style.filter='blur('+(diff*2.4).toFixed(1)+'px) brightness('+(0.35+I/100*0.85).toFixed(2)+')';
+  const s=$('st');
+  s.textContent=diff<0.5?'✓ الصورة واضحة':(diff<2?'الصورة شبه واضحة':'الصورة ضبابية');
+  s.style.color=diff<0.5?'#0b8f7e':(diff<2?'#c28a00':'#c8382f');
+  // beam: narrow focus at retina when clear
+  const w=6+diff*9, y=190, x0=190, xr=578;
+  $('beam').setAttribute('points',`${x0},180 ${xr},${y-w} ${xr},${y+w} ${x0},200`);
+  $('beam').style.opacity=0.25+I/100*0.75;
+}
+['lens','int','err'].forEach(i=>$(i).addEventListener('input',upd));
+$('auto').addEventListener('click',()=>{$('lens').value=-(+$('err').value);upd();ex()});
+let cur=0,done=[0,0,0,0,0,0],mv=0,mi=0,tap=0,qa=null,qok=0,px=0,py=0;
+const T=[
+['تعرّف على المنظار','المس الرسم لاستكشاف مسار الضوء: فتحة المنظار ← القرنية ← العدسة ← الشبكية.',s=>tap],
+['أدر عجلة العدسات','حرّك قوة العدسة ثم اجعل الصورة <b>واضحة</b>. جرّب عيب الانكسار أولًا لترى الفرق.',s=>mv&&s.d<.5],
+['اضبط الضوء','اجعل شدة الضوء بين <b>50% و80%</b>: القليل يُظلم الصورة والكثير يُزعج المريض.',s=>mi&&s.I>=50&&s.I<=80],
+['افحص القرص البصري','اختر حالة مرضية ثم وضّح الصورة وقارن شكل القرص والأوعية.',s=>s.p!=='none'&&s.d<.5],
+['قارن العيوب','اختر قصر النظر أو طول النظر ثم وضّح الصورة بالعدسة المناسبة.',s=>s.e!==0&&s.d<.5],
+['شخّص الحالة','اضغط «اختبر نفسك» ليظهر قاع عين مجهول: وضّح الصورة بالعدسة، حرّكها لتفحص القرص والأوعية، ثم اختر التشخيص.',s=>qok]];
+function ex(){
+  const L=+$('lens').value,E=+$('err').value,I=+$('int').value,p=qa||$('path').value,d=Math.abs(L+E);
+  $('wheel').style.transform='rotate('+L*12+'deg)';
+  const z=+$('zm').value,pu=92*(+$('pu').value)/100;
+  $('vZ').textContent=z.toFixed(1)+'×';$('vP').textContent=$('pu').value+'%';
+  $('fg').style.transformOrigin='100px 100px';
+  $('fg').style.transform='translate('+px+'px,'+py+'px) scale('+z+')';
+  document.querySelector('#cp circle').setAttribute('r',pu);$('ring').setAttribute('r',pu);
+  ['gl','pa','dr'].forEach(k=>$('p-'+k).style.display=(p===k)?'':'none');
+  const s={L,e:E,I,p,d};
+  T.forEach((t,i)=>{if(t[2](s))done[i]=1});
+  const n=done.reduce((a,b)=>a+b,0);
+  $('pg').style.width=n/6*100+'%';
+  $('task').innerHTML='<b>الدرس '+(cur+1)+': '+T[cur][0]+'</b> '+(done[cur]?'✓ أحسنت!':'')+'<br>'+T[cur][1];
+  [...$('ls').children].forEach((c,i)=>{c.className=(i===cur?'on ':'')+(done[i]?'done':'')});
+}
+$('lens').addEventListener('input',()=>{mv=1;ex()});
+$('int').addEventListener('input',()=>{mi=1;ex()});
+$('err').addEventListener('input',ex);$('path').addEventListener('input',ex);
+document.querySelector('.view').addEventListener('click',()=>{tap=1;ex()});
+[...$('ls').children].forEach((c,i)=>c.addEventListener('click',()=>{cur=i;ex()}));
+const fs=$('fsvg');let dr=null;fs.style.touchAction='none';fs.style.cursor='grab';
+fs.addEventListener('pointerdown',e=>{dr={x:e.clientX,y:e.clientY,px,py};fs.setPointerCapture(e.pointerId)});
+fs.addEventListener('pointermove',e=>{if(!dr)return;const k=200/fs.getBoundingClientRect().width,m=60*(+$('zm').value);px=Math.max(-m,Math.min(m,dr.px+(e.clientX-dr.x)*k));py=Math.max(-m,Math.min(m,dr.py+(e.clientY-dr.y)*k));ex()});
+fs.addEventListener('lostpointercapture',()=>{dr=null});
+['zm','pu'].forEach(i=>$(i).addEventListener('input',ex));
+const N={gl:'جلوكوما',pa:'وذمة الحليمة',dr:'اعتلال الشبكية السكري',none:'طبيعي'};
+$('quiz').addEventListener('click',()=>{const k=['gl','pa','dr'],es=[-4,3,-1.5];qa=k[Math.random()*3|0];$('err').value=es[Math.random()*3|0];$('lens').value=0;$('path').disabled=$('err').disabled=true;cur=5;px=py=0;
+$('qz').innerHTML='<p id="qm">ما التشخيص؟</p>'+Object.keys(N).map(x=>'<button data-k="'+x+'">'+N[x]+'</button>').join('');upd();ex()});
+$('qz').addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k||!qa)return;
+if(k===qa){qok=1;$('path').value=qa;$('path').disabled=$('err').disabled=false;qa=null;$('qz').innerHTML='<p style="color:#0b8f7e;font-weight:700">✓ تشخيص صحيح: '+N[k]+'</p>'}
+else{$('qm').textContent='✗ ليس '+N[k]+'، حاول مرة أخرى';$('qm').style.color='#c8382f'}ex()});
+upd();ex();
+</script>
+</body>
+</html>
