@@ -6,6 +6,7 @@ const englishLabels = new Map([
   ["تشريح الرأس والرقبة","Head and Neck Anatomy"],
   ["مبادئ الكيمياء","Principles of Chemistry"],
   ["مختبر ELISA الافتراضي ثلاثي الأبعاد","Interactive 3D ELISA Laboratory"],
+  ["مختبر ELISA التفاعلي — الإصدار الرابع (V4)","ELISA Interactive Laboratory — Version 4"],
   ["محاكاة جهاز cobas e 411 ثلاثية الأبعاد","cobas e 411 3D Simulation"],
   ["محاكاة جهاز cobas integra 400 plus ثلاثية الأبعاد","cobas integra 400 plus 3D Simulation"],
   ["الفيزياء الطبية والبصرية","Medical and Optical Physics"],
@@ -406,6 +407,7 @@ function LearningFrame({ title, file }) {
       title={title}
       src={loaded && !loaded.html ? url : undefined}
       srcDoc={loaded?.html}
+      allowFullScreen={file === 'elisa-lab-v4.html'}
       sandbox="allow-scripts"
       style={{width: '100%', height: '78vh', border: 0, borderRadius: '12px'}}
     />
@@ -490,6 +492,7 @@ function renderCourseActivity(subject, activity, grid, t, semester) {
     return [
       ['محاكاة جهاز cobas e 411 ثلاثية الأبعاد', 'cobas-e411-simulator.html'],
       ['مختبر ELISA الافتراضي ثلاثي الأبعاد', 'elisa_3d_laboratory_system.html'],
+      ['مختبر ELISA التفاعلي — الإصدار الرابع (V4)', 'elisa-lab-v4.html'],
       ['محاكاة جهاز cobas integra 400 plus ثلاثية الأبعاد', 'roche_cobas_integra_400_plus_interactive_3d_medical_laboratory_simulator.html'],
     ].map(([title, file]) => (
       <details key={file} name="chemistry-simulations">
