@@ -1497,13 +1497,11 @@ function generateFinalGrade() {
 }
 
 function exportCSV() {
-  let csv = "Sample_ID,Wells,Mean_OD450,Concentration,Unit
-";
+  let csv = "Sample_ID,Wells,Mean_OD450,Concentration,Unit\r\n";
   const rows = document.querySelectorAll('#results-table tbody tr');
   rows.forEach(tr => {
     const cols = Array.from(tr.querySelectorAll('td')).map(td => `"${td.innerText}"`);
-    csv += cols.slice(0, 6).join(",") + "
-";
+    csv += cols.slice(0, 6).join(",") + "\r\n";
   });
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
