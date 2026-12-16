@@ -11,6 +11,7 @@ const englishLabels = new Map([
   ["محاكاة جهاز cobas integra 400 plus ثلاثية الأبعاد","cobas integra 400 plus 3D Simulation"],
   ["الفيزياء الطبية والبصرية","Medical and Optical Physics"],
   ["الأحياء","Biology"],
+  ["أطلس جسم الإنسان ثلاثي الأبعاد (Astra AI)","3D Human Body Atlas (Astra AI)"],
   ["أطلس جسم الإنسان ثلاثي الأبعاد","3D Human Body Atlas"],
   ["محاكاة التشريح وجهاز التحليل المخبري","Anatomy and Laboratory Analyzer Simulation"],
   ["مبادئ الحاسوب","Computer Fundamentals"],
@@ -495,16 +496,23 @@ function renderCourseActivity(subject, activity, grid, t, semester) {
     return <LearningFrame title={t('محاكاة منظار الشبكية')} file="ophthalmoscope.html" />
   }
 
-  if (subject === 'الأحياء 1' && activity === 'المحاكاة العملية') {
-    return [
-      ['أطلس جسم الإنسان ثلاثي الأبعاد', 'human_body_3d_atlas_pro.html'],
-      ['محاكاة التشريح وجهاز التحليل المخبري', 'integrated_body_and_lab_simulation.html'],
-    ].map(([title, file]) => (
-      <details key={file} name="biology-simulations">
-        <summary style={{cursor: 'pointer', padding: '12px'}}>{t(title)}</summary>
-        <LearningFrame title={t(title)} file={file} />
-      </details>
-    ))
+  if ((subject === 'الأحياء 1' || subject === 'الأحياء 2') && activity === 'المحاكاة العملية') {
+    return (
+      <>
+        <a href="https://app.astra-ai.co/en-US/lab/human-body-3d" target="_blank" rel="noopener noreferrer">
+          {t('أطلس جسم الإنسان ثلاثي الأبعاد (Astra AI)')}
+        </a>
+        {subject === 'الأحياء 1' && [
+          ['أطلس جسم الإنسان ثلاثي الأبعاد', 'human_body_3d_atlas_pro.html'],
+          ['محاكاة التشريح وجهاز التحليل المخبري', 'integrated_body_and_lab_simulation.html'],
+        ].map(([title, file]) => (
+          <details key={file} name="biology-simulations">
+            <summary style={{cursor: 'pointer', padding: '12px'}}>{t(title)}</summary>
+            <LearningFrame title={t(title)} file={file} />
+          </details>
+        ))}
+      </>
+    )
   }
 
   if (subject === 'مبادئ الكيمياء' && activity === 'المحاكاة العملية') {
