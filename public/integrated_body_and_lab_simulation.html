@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>محاكاة المحاضرة التفاعلية: التشريح ثلاثي الأبعاد وجهاز التحليل المخبري</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+  :root { --bg:#090d16; --card:#111827; --border:#1e293b; --accent:#0ea5e9; --success:#10b981; --danger:#ef4444; --warn:#f59e0b; --text:#f8fafc; --muted:#94a3b8; }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',Tahoma,sans-serif; }
+  body { background:var(--bg); color:var(--text); min-height:100vh; display:flex; flex-direction:column; }
+  header { background:var(--card); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+  .brand { font-size:1.05rem; font-weight:700; color:var(--accent); }
+  .stepper { display:flex; gap:6px; flex-wrap:wrap; }
+  .step-btn { background:#1e293b; color:var(--muted); border:1px solid #334155; padding:7px 13px; border-radius:8px; cursor:pointer; font-size:0.83rem; }
+  .step-btn.active { background:var(--accent); color:#0f172a; font-weight:700; border-color:var(--accent); }
+  .step-btn.done { border-color:var(--success); color:var(--success); }
+  main { flex:1; max-width:1280px; width:100%; margin:0 auto; padding:18px; }
+  .stage { display:none; animation:fadeIn 0.3s ease; }
+  .stage.active { display:block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:16px; }
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .viewport-3d { width:100%; height:430px; background:#050811; border-radius:12px; border:1px solid #334155; position:relative; overflow:hidden; touch-action:none; }
+  .btn { background:var(--accent); color:#0f172a; border:none; padding:9px 16px; border-radius:8px; font-weight:700; cursor:pointer; font-size:0.88rem; transition:0.2s; }
+  .btn:hover { opacity:0.9; }
+  .btn-outline { background:transparent; color:var(--text); border:1px solid #475569; }
+  .btn-success { background:var(--success); color:#052e16; }
+  .btn-danger { background:var(--danger); color:#fff; }
+  .vitals { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:12px 0; }
+  .vital-box { background:#0f172a; border:1px solid #1e293b; border-radius:10px; padding:10px; text-align:center; }
+  .vital-val { font-size:1.25rem; font-weight:700; color:var(--accent); }
+  .alert-box { padding:12px; border-radius:10px; margin-top:10px; font-size:0.9rem; display:none; }
+  .alert-ok { background:rgba(16,185,129,0.15); border:1px solid var(--success); color:#6ee7b7; }
+  .alert-err { background:rgba(239,68,68,0.15); border:1px solid var(--danger); color:#fca5a5; }
+  table { width:100%; border-collapse:collapse; margin-top:10px; font-size:0.88rem; }
+  th, td { border:1px solid #334155; padding:9px; text-align:right; }
+  th { background:#1e293b; color:var(--accent); }
+  .crit { color:#f87171; font-weight:700; }
+  .norm { color:#34d399; }
+  canvas#ecgCanvas { width:100%; height:180px; background:#020617; border-radius:10px; border:1px solid #1e293b; }
+  .quiz-q { background:#0f172a; padding:14px; border-radius:10px; margin-bottom:12px; border:1px solid #1e293b; }
+  .quiz-q label { display:block; padding:6px 0; cursor:pointer; }
+  @media (max-width:850px) { .grid-2 { grid-template-columns:1fr; } .vitals { grid-template-columns:repeat(2,1fr); } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">🎓 محاكاة المحاضرة التفاعلية: التشريح ثلاثي الأبعاد والمختبر السريري</div>
+  <div class="stepper">
+    <button class="step-btn active" onclick="goStage(1)">1. الحالة السريرية</button>
+    <button class="step-btn" onclick="goStage(2)">2. أطلس الجسم 3D</button>
+    <button class="step-btn" onclick="goStage(3)">3. جهاز التحليل الآلي 3D</button>
+    <button class="step-btn" onclick="goStage(4)">4. تخطيط القلب ECG</button>
+    <button class="step-btn" onclick="goStage(5)">5. الاختبار والشهادة</button>
+    <button class="step-btn" onclick="toggleFS()">⛶ ملء الشاشة</button>
+  </div>
+</header>
+
+<main>
+  <!-- STAGE 1 -->
+  <section id="stage1" class="stage active">
+    <div class="panel">
+      <h2 style="color:var(--accent);margin-bottom:8px">🎯 أهداف المحاضرة التفاعلية ودليل الاستخدام</h2>
+      <p style="color:var(--muted);line-height:1.6;margin-bottom:12px">تجمع هذه المحاكاة بين استكشاف <b>أطلس جسم الإنسان ثلاثي الأبعاد</b> وتشغيل <b>جهاز التحليل الكيميائي والمناعي الآلي (COBAS INTEGRA 400 plus & ELISA)</b> لتتبع حالة مريض طوارئ من الأعراض السريرية حتى التشخيص المخبري.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <input type="text" id="studentName" placeholder="أدخل اسم المتدرب لإصدار الشهادة..." style="padding:9px 12px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;min-width:260px">
+        <span style="font-size:0.82rem;color:var(--muted)">💡 تلميح: يمكنك التدوير باللمس أو الفأرة، والتقريب بالإصبعين أو العجلة.</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom:10px">🩺 السيناريو السريري: غرفة الطوارئ</h3>
+      <p style="background:#0f172a;padding:12px;border-radius:10px;border-right:4px solid var(--warn);line-height:1.6">
+        <b>المريض (أحمد، 54 عاماً):</b> وصل إلى الطوارئ يشكو من ألم ضاغط خلف القص يمتد إلى الذراع اليسرى منذ 45 دقيقة، مصحوباً بتعرق بارد وضيق في التنفس.
+      </p>
+      <div class="vitals">
+        <div class="vital-box"><div>ضغط الدم BP</div><div class="vital-val">155/95</div></div>
+        <div class="vital-box"><div>النبض HR</div><div class="vital-val" style="color:var(--danger)">112 bpm</div></div>
+        <div class="vital-box"><div>الأكسجة SpO2</div><div class="vital-val" style="color:var(--warn)">92%</div></div>
+        <div class="vital-box"><div>التنفس RR</div><div class="vital-val">24 /min</div></div>
+      </div>
+      <h4 style="margin:12px 0 8px">ما هو الإجراء التشخيصي الفوري الأنسب بعد التقييم الأولي؟</h4>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-outline" onclick="checkStage1(true)">أ) فحص الأطلس القلبي وسحب عينة Troponin I على جهاز التحليل الآلي</button>
+        <button class="btn btn-outline" onclick="checkStage1(false)">ب) إعطاء مسكن بسيط ومغادرة المستشفى فوراً</button>
+      </div>
+      <div id="s1Feedback" class="alert-box"></div>
+      <div style="margin-top:14px;text-align:left">
+        <button class="btn" onclick="goStage(2)">الانتقال إلى أطلس الجسم 3D ⬅️</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 2: 3D HUMAN BODY -->
+  <section id="stage2" class="stage">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+        <h3 style="color:var(--accent)">🧬 المرحلة 2: أطلس جسم الإنسان ثلاثي الأبعاد (3D Human Body Atlas)</h3>
+        <div style="display:flex;gap:8px;align-items:center">
+          <label style="font-size:0.83rem">تفكيك الأعضاء: <input type="range" id="bodyExplode" min="0" max="100" value="0" oninput="setBodyExplode(this.value)"></label>
+          <button class="btn btn-outline" onclick="toggleBodyXray()">🩻 X-Ray</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div id="bodyViewport" class="viewport-3d"></div>
+        <div style="display:flex;flex-direction:column;justify-content:space-between">
+          <div style="background:#0f172a;padding:14px;border-radius:10px;border:1px solid #1e293b">
+            <h4 id="bOrganName" style="color:var(--accent);margin-bottom:6px">اضغط على أي عضو في المجسم ثلاثي الأبعاد</h4>
+            <p id="bOrganInfo" style="color:var(--muted);font-size:0.9rem;line-height:1.6">يتضمن النموذج: الدماغ، القلب النابض، الرئتين، الكبد، المعدة، الأمعاء، والعمود الفقري. انقر على <b>القلب</b> لفحص التروية التاجية.</p>
+          </div>
+          <div style="background:rgba(14,165,233,0.1);border:1px solid var(--accent);padding:12px;border-radius:10px;font-size:0.88rem">
+            <b>📌 ملاحظة سريرية:</b> انسداد الشريان التاجي الأمامي النازل (LAD) يؤدي إلى نقص تروية عضلة البطين الأيسر، مما يطلق بروتين <b>Troponin I</b> إلى مجرى الدم.
+          </div>
+          <button class="btn" onclick="goStage(3)">الانتقال إلى المختبر وجهاز التحليل الآلي 3D ⬅️</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 3: 3D LAB ANALYZER -->
+  <section id="stage3" class="stage">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+        <h3 style="color:var(--accent)">🔬 المرحلة 3: محاكي جهاز التحليل الآلي ثلاثي الأبعاد (COBAS INTEGRA 400 plus & ELISA)</h3>
+        <span id="analyzerStatus" style="background:#1e293b;padding:5px 12px;border-radius:20px;font-size:0.82rem;color:#fbbf24">الحالة: في وضع الاستعداد (Standby)</span>
+      </div>
+      <div class="grid-2">
+        <div id="labViewport" class="viewport-3d"></div>
+        <div>
+          <p style="font-size:0.88rem;color:var(--muted);margin-bottom:10px">نفذ خطوات تشغيل الجهاز بالترتيب الصحيح لتحليل عينة المريض:</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+            <button class="btn btn-outline" id="stepLid" onclick="labStep1()">1. فتح غطاء الجهاز</button>
+            <button class="btn btn-outline" id="stepSample" onclick="labStep2()">2. تحميل عينة المصل</button>
+            <button class="btn btn-success" id="stepRun" onclick="labStep3()">3. تشغيل التحليل الآلي ▶</button>
+          </div>
+          <div id="labErrorAlert" class="alert-box alert-err"></div>
+          <div id="labResultsBox" style="display:none">
+            <h4 style="color:var(--success);margin-bottom:6px">📊 تقرير نتائج الجهاز الآلي (Validated Results):</h4>
+            <table>
+              <thead><tr><th>الفحص</th><th>النتيجة</th><th>المدى المرجعي</th><th>الحالة</th></tr></thead>
+              <tbody>
+                <tr><td>Troponin I (hs-cTnI)</td><td class="crit">4.85 ng/mL</td><td>&lt; 0.04 ng/mL</td><td class="crit">⚠️ حرج مرتفع</td></tr>
+                <tr><td>CK-MB</td><td class="crit">68 U/L</td><td>0 - 25 U/L</td><td class="crit">⚠️ مرتفع</td></tr>
+                <tr><td>AST (SGOT)</td><td class="crit">92 U/L</td><td>10 - 40 U/L</td><td class="crit">⚠️ مرتفع</td></tr>
+                <tr><td>BNP</td><td>310 pg/mL</td><td>&lt; 100 pg/mL</td><td class="crit">⚠️ مرتفع</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top:14px;text-align:left">
+            <button class="btn" onclick="goStage(4)">الانتقال إلى تخطيط القلب ECG ⬅️</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 4: ECG -->
+  <section id="stage4" class="stage">
+    <div class="panel">
+      <h3 style="color:var(--accent);margin-bottom:8px">📈 المرحلة 4: الربط الفسيولوجي وتخطيط القلب الكهربائي (ECG Monitor)</h3>
+      <p style="font-size:0.88rem;color:var(--muted);margin-bottom:10px">قارن بين النظم الجيبي الطبيعي وحالة المريض الحالية التي تُظهر ارتفاع قطعة <b>ST-Segment Elevation</b>:</p>
+      <div style="display:flex;gap:10px;margin-bottom:10px">
+        <button class="btn btn-outline" onclick="ecgMode='normal'">إيقاع طبيعي (Normal Sinus)</button>
+        <button class="btn btn-danger" onclick="ecgMode='stemi'">حالة المريض (Acute STEMI)</button>
+      </div>
+      <canvas id="ecgCanvas" width="900" height="180"></canvas>
+      <div style="margin-top:14px;text-align:left">
+        <button class="btn" onclick="goStage(5)">الانتقال إلى التقييم النهائي والشهادة ⬅️</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 5: QUIZ & CERTIFICATE -->
+  <section id="stage5" class="stage">
+    <div class="panel">
+      <h3 style="color:var(--accent);margin-bottom:12px">🏆 المرحلة 5: التقييم النهائي وإصدار الشهادة</h3>
+      <div class="quiz-q">
+        <p><b>1. ما هو المؤشر المخبري الأكثر نوعية لتشخيص احتشاء عضلة القلب الحاد؟</b></p>
+        <label><input type="radio" name="q1" value="1"> Troponin I (hs-cTnI)</label>
+        <label><input type="radio" name="q1" value="0"> Albumin</label>
+      </div>
+      <div class="quiz-q">
+        <p><b>2. في جهاز التحليل الآلي COBAS INTEGRA 400 plus، ما الخطوة الإلزامية قبل تحميل العينة؟</b></p>
+        <label><input type="radio" name="q2" value="1"> فتح الغطاء العلوي وتهيئة قرص العينات</label>
+        <label><input type="radio" name="q2" value="0"> إطفاء وحدة التبريد</label>
+      </div>
+      <div class="quiz-q">
+        <p><b>3. ما التغير الظاهر في تخطيط القلب (ECG) المرافق لانسداد الشريان التاجي الحاد؟</b></p>
+        <label><input type="radio" name="q3" value="1"> ارتفاع قطعة ST (ST-Segment Elevation)</label>
+        <label><input type="radio" name="q3" value="0"> اختفاء موجة P تماماً في جميع الحالات</label>
+      </div>
+      <button class="btn btn-success" onclick="gradeQuiz()">اعتماد الإجابات وإصدار الشهادة</button>
+
+      <div id="certBox" style="display:none;margin-top:18px;background:#0f172a;border:2px solid var(--accent);border-radius:14px;padding:22px;text-align:center">
+        <h2 style="color:var(--accent);margin-bottom:6px">شهادة إتمام محاكاة تدريبية</h2>
+        <p style="color:var(--muted)">يُشهد بأن المتدرب/ة:</p>
+        <h3 id="certStudent" style="font-size:1.4rem;margin:8px 0;color:#fbbf24">متدرب متميز</h3>
+        <p>قد أتم بنجاح محاكاة <b>التشريح ثلاثي الأبعاد وجهاز التحليل المخبري الآلي</b></p>
+        <p style="margin:10px 0;font-weight:700;color:var(--success)">النتيجة المحققة: <span id="certScore"></span></p>
+        <button class="btn" onclick="window.print()">🖨️ طباعة / حفظ الشهادة PDF</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+function goStage(n) {
+  document.querySelectorAll('.stage').forEach((s,i) => s.classList.toggle('active', i+1===n));
+  document.querySelectorAll('.step-btn').forEach((b,i) => { if(i<5) b.classList.toggle('active', i+1===n); });
+  if(n===2) resizeBody();
+  if(n===3) resizeLab();
+}
+function toggleFS() { if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+
+function checkStage1(ok) {
+  const fb = document.getElementById('s1Feedback');
+  fb.style.display = 'block';
+  fb.className = 'alert-box ' + (ok ? 'alert-ok' : 'alert-err');
+  fb.innerText = ok ? '✅ قرار سريري سليم! الفحص القلبي وقياس Troponin I ضروريان فوراً.' : '❌ قرار غير آمن! الأعراض تشير إلى متلازمة الشريان التاجي الحادة.';
+}
+
+// --- 3D BODY SCENE ---
+const bodyCont = document.getElementById('bodyViewport');
+const bScene = new THREE.Scene();
+bScene.background = new THREE.Color(0x050811);
+const bCam = new THREE.PerspectiveCamera(45, 1.5, 0.1, 100);
+bCam.position.set(0, 1.2, 5.2);
+const bRen = new THREE.WebGLRenderer({ antialias: true });
+bodyCont.appendChild(bRen.domElement);
+const bCtrl = new THREE.OrbitControls(bCam, bRen.domElement);
+bCtrl.target.set(0, 1.1, 0);
+bScene.add(new THREE.AmbientLight(0xffffff, 0.7));
+const bLight = new THREE.DirectionalLight(0xffffff, 0.9); bLight.position.set(3,6,5); bScene.add(bLight);
+
+const bParts = [
+  { name:'القلب (Heart)', info:'عضو عضلي يضخ الدم؛ تظهر هنا منطقة نقص تروية في البطين الأيسر.', pos:[0.08,1.5,0.12], exp:[0.5,0.2,1.0], geo:new THREE.SphereGeometry(0.22,20,20), color:0xef4444, isHeart:true },
+  { name:'الرئة اليمنى واليسرى (Lungs)', info:'مسؤولتان عن تبادل الغازات وأكسجة الدم.', pos:[0,1.52,0], exp:[0,0.4,-0.5], geo:new THREE.CylinderGeometry(0.45,0.42,0.65,20), color:0xfb7185 },
+  { name:'الدماغ (Brain)', info:'المركز الرئيسي للجهاز العصبي.', pos:[0,2.45,0], exp:[0,0.8,0], geo:new THREE.SphereGeometry(0.32,20,20), color:0xf472b6 },
+  { name:'الكبد والمعدة (Liver & Stomach)', info:'أعضاء الجهاز الهضمي والاستقلاب في أعلى البطن.', pos:[0,0.95,0.08], exp:[0,-0.3,0.8], geo:new THREE.CylinderGeometry(0.42,0.38,0.45,20), color:0xd97706 },
+  { name:'العمود الفقري (Spine)', info:'الدعامة المحورية للجسم.', pos:[0,1.25,-0.22], exp:[0,0,-0.9], geo:new THREE.CylinderGeometry(0.08,0.1,1.9,14), color:0xe2e8f0 }
+];
+const bMeshes = [];
+bParts.forEach(p => {
+  const m = new THREE.Mesh(p.geo, new THREE.MeshStandardMaterial({ color:p.color, transparent:true, opacity:0.9 }));
+  m.position.set(...p.pos);
+  m.userData = { ...p, base:new THREE.Vector3(...p.pos), exp:new THREE.Vector3(...p.exp) };
+  bScene.add(m); bMeshes.push(m);
+});
+let bXray = false;
+function toggleBodyXray() { bXray = !bXray; bMeshes.forEach(m => m.material.opacity = bXray ? 0.35 : 0.9); }
+function setBodyExplode(v) { const f=v/100; bMeshes.forEach(m => m.position.copy(m.userData.base).addScaledVector(m.userData.exp, f)); }
+
+const bRay = new THREE.Raycaster(), bPtr = new THREE.Vector2();
+bRen.domElement.addEventListener('pointerdown', e => {
+  const r = bRen.domElement.getBoundingClientRect();
+  bPtr.x = ((e.clientX-r.left)/r.width)*2-1; bPtr.y = -((e.clientY-r.top)/r.height)*2+1;
+  bRay.setFromCamera(bPtr, bCam);
+  const h = bRay.intersectObjects(bMeshes);
+  if(h.length){ document.getElementById('bOrganName').innerText = h[0].object.userData.name; document.getElementById('bOrganInfo').innerText = h[0].object.userData.info; }
+});
+function resizeBody() { const w=bodyCont.clientWidth||500, h=bodyCont.clientHeight||430; bCam.aspect=w/h; bCam.updateProjectionMatrix(); bRen.setSize(w,h); }
+
+// --- 3D LAB ANALYZER SCENE (COBAS INTEGRA 400 plus) ---
+const labCont = document.getElementById('labViewport');
+const lScene = new THREE.Scene();
+lScene.background = new THREE.Color(0x060b14);
+const lCam = new THREE.PerspectiveCamera(45, 1.5, 0.1, 100);
+lCam.position.set(2.8, 2.4, 3.8);
+const lRen = new THREE.WebGLRenderer({ antialias: true });
+labCont.appendChild(lRen.domElement);
+const lCtrl = new THREE.OrbitControls(lCam, lRen.domElement);
+lScene.add(new THREE.AmbientLight(0xffffff, 0.75));
+const lLight = new THREE.DirectionalLight(0xffffff, 0.9); lLight.position.set(4,7,5); lScene.add(lLight);
+
+// Analyzer Chassis
+const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.2, 1.6), new THREE.MeshStandardMaterial({ color:0xe2e8f0, roughness:0.3 }));
+chassis.position.y = 0.6; lScene.add(chassis);
+// Blue Roche Accent Trim
+const trim = new THREE.Mesh(new THREE.BoxGeometry(2.64, 0.18, 1.64), new THREE.MeshStandardMaterial({ color:0x0284c7 }));
+trim.position.y = 1.15; lScene.add(trim);
+// Side Touchscreen Monitor
+const monitor = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.75, 0.95), new THREE.MeshStandardMaterial({ color:0x0f172a }));
+monitor.position.set(1.55, 1.35, 0.2); monitor.rotation.y = -0.3; lScene.add(monitor);
+const screenGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 0.65), new THREE.MeshBasicMaterial({ color:0x38bdf8 }));
+screenGlow.position.set(1.61, 1.35, 0.2); screenGlow.rotation.y = Math.PI/2 - 0.3; lScene.add(screenGlow);
+// Sample Rotor Disk
+const rotor = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.08, 24), new THREE.MeshStandardMaterial({ color:0x334155 }));
+rotor.position.set(-0.4, 1.25, 0); lScene.add(rotor);
+// Sample Tube
+const sampleTube = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.32, 16), new THREE.MeshStandardMaterial({ color:0xef4444 }));
+sampleTube.position.set(-0.4, 1.4, 0.35); sampleTube.visible = false; lScene.add(sampleTube);
+// Pipette Arm
+const arm = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.45, 0.7), new THREE.MeshStandardMaterial({ color:0x0ea5e9 }));
+arm.position.set(0.3, 1.45, 0); lScene.add(arm);
+// Hinged Cover Lid
+const lid = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.08, 1.45), new THREE.MeshStandardMaterial({ color:0x94a3b8, transparent:true, opacity:0.75 }));
+lid.position.set(-0.4, 1.28, 0); lScene.add(lid);
+
+let lidOpen = false, sampleLoaded = false, running = false;
+function labStep1() {
+  lidOpen = true; lid.position.y = 1.75; lid.rotation.z = 0.35;
+  document.getElementById('stepLid').classList.add('btn-success');
+  document.getElementById('analyzerStatus').innerText = 'الحالة: الغطاء مفتوح — جاهز لتحميل العينة';
+  document.getElementById('labErrorAlert').style.display = 'none';
+}
+function labStep2() {
+  if(!lidOpen) { showLabErr('⚠️ تنبيه تشغيل: يجب فتح غطاء الجهاز أولاً قبل تحميل أنبوب العينة!'); return; }
+  sampleLoaded = true; sampleTube.visible = true;
+  document.getElementById('stepSample').classList.add('btn-success');
+  document.getElementById('analyzerStatus').innerText = 'الحالة: تم تحميل عينة المصل (Barcode #4092)';
+  document.getElementById('labErrorAlert').style.display = 'none';
+}
+function labStep3() {
+  if(!sampleLoaded) { showLabErr('⚠️ خطأ: لم يتم تحميل عينة المريض في القرص الدوار!'); return; }
+  lidOpen = false; lid.position.y = 1.28; lid.rotation.z = 0;
+  running = true;
+  document.getElementById('analyzerStatus').innerText = 'الحالة: جاري السحب والقياس الضوئي والمناعي...';
+  setTimeout(() => {
+    running = false;
+    document.getElementById('analyzerStatus').innerText = 'الحالة: اكتمل التحليل — تم رصد قيم حرجة!';
+    document.getElementById('labResultsBox').style.display = 'block';
+    screenGlow.material.color.setHex(0xef4444);
+  }, 1600);
+}
+function showLabErr(msg) { const el=document.getElementById('labErrorAlert'); el.innerText=msg; el.style.display='block'; }
+function resizeLab() { const w=labCont.clientWidth||500, h=labCont.clientHeight||430; lCam.aspect=w/h; lCam.updateProjectionMatrix(); lRen.setSize(w,h); }
+
+// --- ECG CANVAS ---
+let ecgMode = 'stemi', ecgX = 0;
+const ecgCtx = document.getElementById('ecgCanvas').getContext('2d');
+function drawECG() {
+  ecgCtx.fillStyle = 'rgba(2,6,23,0.12)';
+  ecgCtx.fillRect(0, 0, 900, 180);
+  ecgCtx.strokeStyle = ecgMode === 'stemi' ? '#ef4444' : '#10b981';
+  ecgCtx.lineWidth = 2.5;
+  ecgCtx.beginPath();
+  const phase = ecgX % 150;
+  let y = 100;
+  if(phase > 20 && phase < 32) y = 88;
+  else if(phase >= 45 && phase < 50) y = 112;
+  else if(phase >= 50 && phase < 56) y = 30;
+  else if(phase >= 56 && phase < 62) y = 125;
+  else if(phase >= 62 && phase < 95) y = ecgMode === 'stemi' ? 62 : 98;
+  else if(phase >= 95 && phase < 115) y = 72;
+  ecgCtx.moveTo(ecgX, y);
+  ecgX = (ecgX + 3) % 900;
+  ecgCtx.lineTo(ecgX, y);
+  ecgCtx.stroke();
+}
+
+function gradeQuiz() {
+  let score = 0;
+  ['q1','q2','q3'].forEach(q => { const sel=document.querySelector(`input[name="${q}"]:checked`); if(sel && sel.value==='1') score++; });
+  document.getElementById('certStudent').innerText = document.getElementById('studentName').value.trim() || 'متدرب متميز';
+  document.getElementById('certScore').innerText = `${score} / 3 (${Math.round((score/3)*100)}%)`;
+  document.getElementById('certBox').style.display = 'block';
+}
+
+const clk = new THREE.Clock();
+function loop() {
+  requestAnimationFrame(loop);
+  const t = clk.getElapsedTime();
+  bMeshes.forEach(m => { if(m.userData.isHeart) { const s = 1 + 0.08*Math.sin(t*7); m.scale.set(s,s,s); } });
+  if(running) { rotor.rotation.y += 0.08; arm.position.x = -0.2 + 0.4*Math.sin(t*6); }
+  bCtrl.update(); bRen.render(bScene, bCam);
+  lCtrl.update(); lRen.render(lScene, lCam);
+  drawECG();
+}
+loop();
+</script>
+</body>
+</html>

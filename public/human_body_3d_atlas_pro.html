@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>3D Human Body Atlas Pro | أطلس جسم الإنسان ثلاثي الأبعاد</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+  :root { --bg:#0b1120; --panel:rgba(15,23,42,0.88); --border:rgba(56,189,248,0.25); --accent:#38bdf8; --text:#f1f5f9; --muted:#94a3b8; }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',Tahoma,sans-serif; touch-action:none; }
+  body { background:var(--bg); color:var(--text); overflow:hidden; height:100vh; width:100vw; }
+  #canvas-container { position:fixed; inset:0; z-index:1; }
+  .hud-top { position:fixed; top:12px; left:12px; right:12px; z-index:10; display:flex; justify-content:space-between; align-items:center; pointer-events:none; gap:8px; flex-wrap:wrap; }
+  .card { background:var(--panel); backdrop-filter:blur(12px); border:1px solid var(--border); border-radius:14px; padding:10px 14px; pointer-events:auto; box-shadow:0 8px 32px rgba(0,0,0,0.4); }
+  .title { font-size:1rem; font-weight:700; color:var(--accent); display:flex; align-items:center; gap:8px; }
+  .controls-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  button, select, input[type="text"] { background:rgba(30,41,59,0.9); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:7px 12px; cursor:pointer; font-size:0.85rem; transition:0.2s; }
+  button:hover, button.active { background:var(--accent); color:#0f172a; font-weight:700; }
+  .sidebar-right { position:fixed; top:74px; right:12px; width:270px; max-height:calc(100vh - 170px); overflow-y:auto; z-index:10; display:flex; flex-direction:column; gap:10px; }
+  .sidebar-left { position:fixed; top:74px; left:12px; width:290px; max-height:calc(100vh - 170px); overflow-y:auto; z-index:10; display:none; }
+  .sys-btn { width:100%; text-align:right; display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+  .hud-bottom { position:fixed; bottom:12px; left:12px; right:12px; z-index:10; display:flex; justify-content:center; pointer-events:none; }
+  .sliders-bar { pointer-events:auto; display:flex; gap:16px; align-items:center; flex-wrap:wrap; width:100%; max-width:960px; justify-content:space-around; }
+  .slider-group { display:flex; flex-direction:column; gap:4px; min-width:150px; }
+  .slider-group label { font-size:0.78rem; color:var(--muted); display:flex; justify-content:space-between; }
+  input[type="range"] { accent-color:var(--accent); cursor:pointer; }
+  .badge { background:rgba(56,189,248,0.15); color:var(--accent); padding:2px 8px; border-radius:20px; font-size:0.75rem; }
+  .lab-box { background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.35); border-radius:8px; padding:8px; margin-top:8px; font-size:0.82rem; }
+  .label-3d { position:fixed; background:rgba(15,23,42,0.9); color:#38bdf8; border:1px solid #38bdf8; padding:2px 7px; border-radius:6px; font-size:0.72rem; pointer-events:none; z-index:5; transform:translate(-50%,-50%); white-space:nowrap; }
+  @media (max-width:768px) { .sidebar-right, .sidebar-left { width:220px; font-size:0.8rem; } }
+</style>
+</head>
+<body>
+<div id="canvas-container"></div>
+<div id="labels-layer"></div>
+
+<div class="hud-top">
+  <div class="card">
+    <div class="title">🧬 <span data-ar="أطلس جسم الإنسان 3D الاحترافي" data-en="3D Human Body Atlas Pro">أطلس جسم الإنسان 3D الاحترافي</span></div>
+  </div>
+  <div class="card controls-row">
+    <input type="text" id="searchInput" placeholder="ابحث عن عضو... / Search organ" oninput="searchOrgan(this.value)">
+    <button id="btnLabels" onclick="toggleLabels()">🏷️ التسميات 3D</button>
+    <button id="btnXray" onclick="toggleXray()">🩻 أشعة X-Ray</button>
+    <button id="btnExam" onclick="toggleExamMode()">📝 وضع الاختبار</button>
+    <button onclick="resetView()">🔄 إعادة ضبط</button>
+    <button onclick="toggleLang()" id="langBtn">EN</button>
+    <button onclick="toggleFullscreen()">⛶ ملء الشاشة</button>
+  </div>
+</div>
+
+<div class="sidebar-right card">
+  <h4 style="margin-bottom:8px;color:var(--accent)">الأجهزة الحيوية / Body Systems</h4>
+  <button class="sys-btn active" onclick="toggleSystem('skeletal',this)"><span>🦴 الجهاز الهيكلي</span><span class="badge">ON</span></button>
+  <button class="sys-btn active" onclick="toggleSystem('cardio',this)"><span>❤️ القلبي الوعائي</span><span class="badge">ON</span></button>
+  <button class="sys-btn active" onclick="toggleSystem('respiratory',this)"><span>🫁 الجهاز التنفسي</span><span class="badge">ON</span></button>
+  <button class="sys-btn active" onclick="toggleSystem('digestive',this)"><span>🧪 الجهاز الهضمي</span><span class="badge">ON</span></button>
+  <button class="sys-btn active" onclick="toggleSystem('nervous',this)"><span>🧠 الجهاز العصبي</span><span class="badge">ON</span></button>
+  <button class="sys-btn active" onclick="toggleSystem('muscular',this)"><span>💪 الجهاز العضلي</span><span class="badge">ON</span></button>
+  <hr style="border-color:var(--border);margin:8px 0">
+  <div id="examPanel" style="display:none">
+    <h4 style="color:#fbbf24;margin-bottom:6px">🎯 الاختبار العملي</h4>
+    <p id="examPrompt" style="font-size:0.85rem;margin-bottom:8px">اضغط على: <b>القلب</b></p>
+    <p style="font-size:0.8rem;color:var(--muted)">النتيجة: <span id="examScore">0</span> / <span id="examTotal">0</span></p>
+  </div>
+</div>
+
+<div class="sidebar-left card" id="inspectorCard">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <h3 id="organTitle" style="color:var(--accent)">العضو</h3>
+    <button onclick="document.getElementById('inspectorCard').style.display='none'">✕</button>
+  </div>
+  <p id="organLatin" style="font-size:0.78rem;color:var(--muted);font-style:italic;margin-bottom:8px"></p>
+  <p id="organDesc" style="font-size:0.85rem;line-height:1.5;margin-bottom:10px"></p>
+  <div class="lab-box">
+    <strong style="color:#34d399">🔬 الفحوصات المخبرية المرتبطة:</strong>
+    <p id="organLabs" style="margin-top:4px;line-height:1.4"></p>
+  </div>
+  <div style="display:flex;gap:6px;margin-top:10px">
+    <button onclick="isolateSelected()" style="flex:1">🔍 عزل العضو</button>
+    <button onclick="showAllOrgans()" style="flex:1">👁️ إظهار الكل</button>
+  </div>
+</div>
+
+<div class="hud-bottom">
+  <div class="card sliders-bar">
+    <div class="slider-group">
+      <label><span>💥 تفكيك الأعضاء (Exploded)</span><span id="expVal">0%</span></label>
+      <input type="range" id="explodeSlider" min="0" max="100" value="0" oninput="updateExplode(this.value)">
+    </div>
+    <div class="slider-group">
+      <label><span>🔪 القطع التشريحي (Cross-Section)</span><span id="clipVal">100%</span></label>
+      <input type="range" id="clipSlider" min="-100" max="100" value="100" oninput="updateClip(this.value)">
+    </div>
+    <div class="slider-group">
+      <label><span>💓 معدل النبض والتنفس (BPM)</span><span id="bpmVal">75</span></label>
+      <input type="range" id="bpmSlider" min="0" max="160" value="75" oninput="document.getElementById('bpmVal').innerText=this.value">
+    </div>
+  </div>
+</div>
+
+<script>
+let lang = 'ar', xray = false, showLabels = false, examMode = false;
+let examTarget = null, examScore = 0, examTotal = 0, selectedMesh = null;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b1120);
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 100);
+camera.position.set(0, 1.2, 6.2);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.localClippingEnabled = true;
+document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.target.set(0, 1.0, 0);
+
+const clipPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 2.0);
+scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+dirLight.position.set(4, 8, 6);
+scene.add(dirLight);
+const rimLight = new THREE.PointLight(0x38bdf8, 0.7, 15);
+rimLight.position.set(-4, 3, -3);
+scene.add(rimLight);
+
+const organsData = [
+  { id:'brain', ar:'الدماغ', en:'Brain', latin:'Encephalon', sys:'nervous', pos:[0,2.55,0], exp:[0,0.9,0], geo:new THREE.SphereGeometry(0.36,24,24), scale:[0.95,0.85,1.1], color:0xf472b6, descAr:'مركز التحكم الرئيسي في الجهاز العصبي المسؤول عن الإدراك والحركة والتنظيم الحيوي.', descEn:'Central control organ of the nervous system.', labs:'CSF Glucose/Protein, S100B, Ammonia' },
+  { id:'skull', ar:'الجمجمة', en:'Skull', latin:'Cranium', sys:'skeletal', pos:[0,2.55,0.02], exp:[0,1.4,0.5], geo:new THREE.SphereGeometry(0.42,24,24), scale:[1,1.05,1.15], color:0xe2e8f0, opacity:0.35, descAr:'تحمي الدماغ وتدعم تراكيب الوجه.', descEn:'Protects the brain and supports facial structures.', labs:'Calcium, Phosphorus, ALP' },
+  { id:'heart', ar:'القلب', en:'Heart', latin:'Cor', sys:'cardio', pos:[0.08,1.52,0.14], exp:[0.5,0.2,1.1], geo:new THREE.SphereGeometry(0.22,24,24), scale:[0.9,1.15,0.85], color:0xef4444, descAr:'مضخة عضلية ذات أربع حجرات تدفع الدم المؤكسج وغير المؤكسج عبر الدورة الدموية.', descEn:'Four-chambered muscular pump driving systemic and pulmonary circulation.', labs:'Troponin I/T, CK-MB, BNP, NT-proBNP' },
+  { id:'lung_r', ar:'الرئة اليمنى', en:'Right Lung', latin:'Pulmo dexter', sys:'respiratory', pos:[-0.32,1.55,0], exp:[-1.1,0.2,0.3], geo:new THREE.SphereGeometry(0.28,20,20), scale:[0.75,1.45,0.85], color:0xfb7185, descAr:'عضو التنفس الرئيسي لتبادل الأكسجين وثاني أكسيد الكربون (3 فصوص).', descEn:'Primary respiratory organ for gas exchange (3 lobes).', labs:'ABG (pO2, pCO2, pH), D-Dimer' },
+  { id:'lung_l', ar:'الرئة اليسرى', en:'Left Lung', latin:'Pulmo sinister', sys:'respiratory', pos:[0.32,1.55,0], exp:[1.1,0.2,0.3], geo:new THREE.SphereGeometry(0.27,20,20), scale:[0.72,1.4,0.85], color:0xfb7185, descAr:'تتكون من فصين وتحتوي على الثلمة القلبية لاستيعاب القلب.', descEn:'Consists of two lobes with cardiac notch.', labs:'ABG (pO2, pCO2, pH), Lactate' },
+  { id:'liver', ar:'الكبد', en:'Liver', latin:'Hepar', sys:'digestive', pos:[-0.16,1.02,0.12], exp:[-0.9,-0.2,0.8], geo:new THREE.SphereGeometry(0.28,20,20), scale:[1.35,0.65,0.8], color:0xb45309, descAr:'أكبر غدة في الجسم؛ يقوم بإزالة السموم وتصنيع البروتينات وإنتاج العصارة الصفراوية.', descEn:'Largest internal gland; performs detoxification, protein synthesis, and bile production.', labs:'ALT, AST, ALP, Total/Direct Bilirubin, Albumin' },
+  { id:'stomach', ar:'المعدة', en:'Stomach', latin:'Gaster', sys:'digestive', pos:[0.22,0.98,0.08], exp:[0.9,-0.2,0.8], geo:new THREE.SphereGeometry(0.22,20,20), scale:[0.85,1.15,0.75], color:0xf59e0b, descAr:'تهضم الطعام ميكانيكياً وكيميائياً عبر حمض الهيدروكلوريك وإنزيم البيبسين.', descEn:'Digests food via HCl and pepsin.', labs:'Gastrin, Pepsinogen, H. pylori Antigen' },
+  { id:'intestines', ar:'الأمعاء', en:'Intestines', latin:'Intestinum', sys:'digestive', pos:[0,0.52,0.08], exp:[0,-0.6,0.9], geo:new THREE.CylinderGeometry(0.32,0.28,0.52,20), scale:[1.1,1,0.75], color:0xfbbf24, descAr:'الأمعاء الدقيقة والغليظة المسؤولة عن امتصاص المغذيات والماء.', descEn:'Small and large intestines responsible for nutrient and water absorption.', labs:'Fecal Calprotectin, Occult Blood, Electrolytes' },
+  { id:'spine', ar:'العمود الفقري', en:'Spine', latin:'Columna vertebralis', sys:'skeletal', pos:[0,1.25,-0.22], exp:[0,0,-1.1], geo:new THREE.CylinderGeometry(0.09,0.11,2.0,16), scale:[1,1,1], color:0xcbd5e1, descAr:'الدعامة المحورية للجسم ويحمي الحبل الشوكي بداخله.', descEn:'Axial skeleton support housing the spinal cord.', labs:'Vitamin D, PTH, Calcium' },
+  { id:'muscles', ar:'الكتلة العضلية الهيكلية', en:'Skeletal Muscles', latin:'Musculi skeleti', sys:'muscular', pos:[0,1.15,0], exp:[0,0,-0.5], geo:new THREE.CylinderGeometry(0.55,0.42,1.95,24), scale:[1.15,1,0.7], color:0xdc2626, opacity:0.22, descAr:'تولد الحركة وتحافظ على وضعية الجسم وتنتج الحرارة.', descEn:'Generates movement, posture, and thermogenesis.', labs:'Total CK, Myoglobin, Aldolase, Potassium' }
+];
+
+const meshes = [];
+const labelEls = {};
+organsData.forEach(o => {
+  const mat = new THREE.MeshStandardMaterial({
+    color: o.color, roughness: 0.38, metalness: 0.1,
+    transparent: true, opacity: o.opacity || 0.92,
+    clippingPlanes: [clipPlane], clipShadows: true
+  });
+  const mesh = new THREE.Mesh(o.geo, mat);
+  mesh.position.set(...o.pos);
+  mesh.scale.set(...o.scale);
+  mesh.userData = { ...o, basePos: new THREE.Vector3(...o.pos), expOffset: new THREE.Vector3(...o.exp), baseScale: new THREE.Vector3(...o.scale), baseOpacity: o.opacity || 0.92 };
+  scene.add(mesh);
+  meshes.push(mesh);
+
+  const lbl = document.createElement('div');
+  lbl.className = 'label-3d';
+  lbl.innerText = o.ar;
+  lbl.style.display = 'none';
+  document.getElementById('labels-layer').appendChild(lbl);
+  labelEls[o.id] = lbl;
+});
+
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+renderer.domElement.addEventListener('pointerdown', e => {
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(meshes.filter(m => m.visible));
+  if (hits.length > 0) handleSelect(hits[0].object);
+});
+
+function handleSelect(mesh) {
+  selectedMesh = mesh;
+  const d = mesh.userData;
+  if (examMode && examTarget) {
+    examTotal++;
+    if (d.id === examTarget.id) { examScore++; alert('✅ إجابة صحيحة! / Correct!'); }
+    else { alert('❌ خطأ! العضو المختار هو: ' + d.ar); }
+    document.getElementById('examScore').innerText = examScore;
+    document.getElementById('examTotal').innerText = examTotal;
+    nextExamQuestion();
+    return;
+  }
+  document.getElementById('inspectorCard').style.display = 'block';
+  document.getElementById('organTitle').innerText = lang === 'ar' ? d.ar : d.en;
+  document.getElementById('organLatin').innerText = d.latin;
+  document.getElementById('organDesc').innerText = lang === 'ar' ? d.descAr : d.descEn;
+  document.getElementById('organLabs').innerText = d.labs;
+}
+
+function updateExplode(v) {
+  document.getElementById('expVal').innerText = v + '%';
+  const f = v / 100;
+  meshes.forEach(m => m.position.copy(m.userData.basePos).addScaledVector(m.userData.expOffset, f));
+}
+
+function updateClip(v) {
+  document.getElementById('clipVal').innerText = v + '%';
+  clipPlane.constant = (v / 100) * 1.5;
+}
+
+function toggleSystem(sys, btn) {
+  btn.classList.toggle('active');
+  const on = btn.classList.contains('active');
+  btn.querySelector('.badge').innerText = on ? 'ON' : 'OFF';
+  meshes.forEach(m => { if (m.userData.sys === sys) m.visible = on; });
+}
+
+function toggleXray() {
+  xray = !xray;
+  document.getElementById('btnXray').classList.toggle('active', xray);
+  meshes.forEach(m => { m.material.opacity = xray ? 0.25 : m.userData.baseOpacity; });
+}
+
+function toggleLabels() {
+  showLabels = !showLabels;
+  document.getElementById('btnLabels').classList.toggle('active', showLabels);
+  Object.values(labelEls).forEach(el => el.style.display = showLabels ? 'block' : 'none');
+}
+
+function isolateSelected() {
+  if (!selectedMesh) return;
+  meshes.forEach(m => m.visible = (m === selectedMesh));
+}
+function showAllOrgans() { meshes.forEach(m => m.visible = true); }
+function resetView() { camera.position.set(0, 1.2, 6.2); controls.target.set(0, 1.0, 0); updateExplode(0); document.getElementById('explodeSlider').value = 0; showAllOrgans(); }
+function toggleFullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+
+function searchOrgan(q) {
+  if (!q.trim()) return;
+  const found = meshes.find(m => m.userData.ar.includes(q) || m.userData.en.toLowerCase().includes(q.toLowerCase()));
+  if (found) { handleSelect(found); controls.target.copy(found.position); }
+}
+
+function toggleExamMode() {
+  examMode = !examMode;
+  document.getElementById('btnExam').classList.toggle('active', examMode);
+  document.getElementById('examPanel').style.display = examMode ? 'block' : 'none';
+  if (examMode) { examScore = 0; examTotal = 0; nextExamQuestion(); }
+}
+function nextExamQuestion() {
+  const testable = organsData.filter(o => o.id !== 'muscles');
+  examTarget = testable[Math.floor(Math.random() * testable.length)];
+  document.getElementById('examPrompt').innerHTML = 'اضغط على: <b>' + (lang==='ar' ? examTarget.ar : examTarget.en) + '</b>';
+}
+
+function toggleLang() {
+  lang = lang === 'ar' ? 'en' : 'ar';
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.getElementById('langBtn').innerText = lang === 'ar' ? 'EN' : 'عربي';
+  document.querySelectorAll('[data-ar]').forEach(el => el.innerText = el.getAttribute('data-' + lang));
+  meshes.forEach(m => labelEls[m.userData.id].innerText = lang === 'ar' ? m.userData.ar : m.userData.en);
+}
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+  const bpm = parseFloat(document.getElementById('bpmSlider').value);
+  const freq = (bpm / 60) * Math.PI * 2;
+  meshes.forEach(m => {
+    if (m.userData.id === 'heart' && bpm > 0) {
+      const pulse = 1 + 0.09 * Math.pow(Math.sin(t * freq * 0.5), 4);
+      m.scale.copy(m.userData.baseScale).multiplyScalar(pulse);
+    }
+    if ((m.userData.id === 'lung_r' || m.userData.id === 'lung_l') && bpm > 0) {
+      const breath = 1 + 0.05 * Math.sin(t * freq * 0.22);
+      m.scale.set(m.userData.baseScale.x * breath, m.userData.baseScale.y, m.userData.baseScale.z * breath);
+    }
+    if (showLabels && m.visible) {
+      const v = m.position.clone().project(camera);
+      const x = (v.x * 0.5 + 0.5) * window.innerWidth;
+      const y = (-(v.y * 0.5) + 0.5) * window.innerHeight;
+      labelEls[m.userData.id].style.left = x + 'px';
+      labelEls[m.userData.id].style.top = y + 'px';
+    }
+  });
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+window.addEventListener('resize', () => { camera.aspect = window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+</script>
+</body>
+</html>
