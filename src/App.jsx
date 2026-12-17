@@ -11,6 +11,8 @@ const englishLabels = new Map([
   ["محاكاة جهاز cobas integra 400 plus ثلاثية الأبعاد","cobas integra 400 plus 3D Simulation"],
   ["الفيزياء الطبية والبصرية","Medical and Optical Physics"],
   ["الأحياء","Biology"],
+  ["أطلس الدماغ ثلاثي الأبعاد","3D Brain Atlas"],
+  ["أطلس تشريح العين ووظائفها","Functional Eye Anatomy Atlas"],
   ["أطلس جسم الإنسان ثلاثي الأبعاد (Astra AI)","3D Human Body Atlas (Astra AI)"],
   ["أطلس جسم الإنسان ثلاثي الأبعاد","3D Human Body Atlas"],
   ["محاكاة التشريح وجهاز التحليل المخبري","Anatomy and Laboratory Analyzer Simulation"],
@@ -411,7 +413,7 @@ function LearningFrame({ title, file }) {
       title={title}
       src={loaded && !loaded.html ? url : undefined}
       srcDoc={loaded?.html}
-      allowFullScreen={file === 'elisa-lab-v4.html'}
+      allowFullScreen={file === 'elisa-lab-v4.html' || file === 'atlas-brain.html'}
       sandbox="allow-scripts"
       style={{width: '100%', height: '78vh', border: 0, borderRadius: '12px'}}
     />
@@ -475,6 +477,9 @@ function TrialLensCard({t}) {
 
 function renderCourseActivity(subject, activity, grid, t, semester) {
   if (subject === 'تشريح العين' && semester === 0) {
+    if (activity === 'المحاكاة العملية') {
+      return <LearningFrame title={t('أطلس تشريح العين ووظائفها')} file="atlas-eye.html" />
+    }
     return activity === 'الفيديوهات التعليمية' ? (
       <div style={grid}>
         {[
@@ -504,6 +509,7 @@ function renderCourseActivity(subject, activity, grid, t, semester) {
         </a>
         {subject === 'الأحياء 1' && [
           ['أطلس جسم الإنسان ثلاثي الأبعاد', 'human_body_3d_atlas_pro.html'],
+          ['أطلس الدماغ ثلاثي الأبعاد', 'atlas-brain.html'],
           ['محاكاة التشريح وجهاز التحليل المخبري', 'integrated_body_and_lab_simulation.html'],
         ].map(([title, file]) => (
           <details key={file} name="biology-simulations">
