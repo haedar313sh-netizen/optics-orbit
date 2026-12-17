@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أطلس الزهراوي | تشريح الدماغ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1422;color:#edf4ff;font:16px system-ui,sans-serif}header{padding:20px 25px;border-bottom:1px solid #293a50;display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font-size:clamp(1.1rem,2vw,1.6rem);margin:0}main{padding:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,320px);gap:16px}.viewport{position:relative;height:76vh;min-height:380px;overflow:hidden;background:radial-gradient(ellipse at 50% 43%,#283b54,#101c2c 75%);border:1px solid #34465e;border-radius:18px;direction:ltr}.viewport canvas{display:block;touch-action:none}.toolbar{position:absolute;bottom:12px;left:12px;right:12px;display:flex;gap:5px;flex-wrap:wrap;direction:rtl}#status{position:absolute;top:14px;left:14px;right:14px;text-align:center;direction:rtl;pointer-events:none}aside{min-width:0;padding:15px;background:#131f30;border:1px solid #34465e;border-radius:18px}label{display:block;margin:0 0 6px}input,button{font:inherit;color:inherit;background:#1c2d42;border:1px solid #48637f;border-radius:9px;padding:8px 11px}button{cursor:pointer}button:hover,button[aria-pressed=true]{background:#28617b}button:disabled{opacity:.5;cursor:default}input{width:100%}#selection{min-height:2.5em;color:#8ce4e4;overflow-wrap:anywhere}#list{display:grid;gap:5px;max-height:42vh;overflow:auto;margin-top:12px}#list button{text-align:start}footer{padding:0 20px 20px;color:#adc0d5;font-size:.83rem}a{color:#9be4ff}.viewport:fullscreen{height:100vh;border:0;border-radius:0}@media(max-width:720px){main{grid-template-columns:1fr;padding:9px}.viewport{height:57dvh;min-height:300px}#list{max-height:250px}}
+fieldset{border:1px solid #34465e;border-radius:9px;margin:12px 0;padding:7px}fieldset label{display:grid;grid-template-columns:4em 1fr;gap:5px}fieldset input{padding:0}#layers{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}#layers button{font-size:.82rem}#layers button::before{content:"";display:inline-block;width:.7em;height:.7em;background:var(--color);border-radius:50%;margin-inline-end:5px}#list{max-height:28vh}
+#activity{padding:9px;margin-block:8px;border:1px solid #34465e;border-radius:10px}
+#activity h2{font-size:1rem;margin:0 0 5px}
+#activity p{font-size:.85rem;margin:0 0 6px}
+#activity svg{width:100%;height:40px;display:block;margin-bottom:6px;direction:ltr}
+#activity .channel{stroke:var(--activity-color);stroke-opacity:.4;stroke-width:13;fill:none;stroke-linecap:round}
+#activity .flow{stroke:var(--activity-color);stroke-width:5;fill:none;stroke-dasharray:7 17;animation:flow 1.25s linear infinite}
+#activity[data-kind=veins] .flow{animation-direction:reverse;animation-duration:2s}
+#activity[data-kind=brain] .channel,#activity[data-kind=other] .channel{stroke-width:3}
+#activity[data-kind=brain] .flow,#activity[data-kind=other] .flow{stroke-dasharray:none;animation:glow 1.6s ease-in-out infinite alternate}
+#activity[data-playing=false] .flow{animation-play-state:paused}
+@keyframes flow{to{stroke-dashoffset:-24}}
+@keyframes glow{from{opacity:.24}to{opacity:1}}
+</style>
+<header><h1>أطلس الزهراوي <span>· تشريح الدماغ</span></h1><button id="full">ملء الشاشة</button></header>
+<main>
+<section class="viewport" id="scene" aria-label="نموذج الدماغ ثلاثي الأبعاد">
+<p id="status" role="status">جارٍ تحميل النموذج التشريحي…</p>
+<div class="toolbar">
+<button data-view="front">أمامي</button><button data-view="side">جانبي</button><button data-view="top">علوي</button><button data-view="bottom">سفلي</button><button id="reset">إعادة العرض</button>
+</div>
+</section>
+<aside>
+<label for="search">البحث عن بنية تشريحية</label>
+<input id="search" type="search" placeholder="مثل المخيخ أو Cerebellum">
+<p id="selection" dir="auto">اختر بنية من النموذج أو من القائمة.</p>
+<section id="activity" hidden data-playing="false">
+<h2 id="functionTitle"></h2>
+<p id="functionText"></p>
+<svg viewBox="0 0 224 40" aria-hidden="true">
+<path class="channel" /><path class="flow" />
+</svg>
+<p>رسم توضيحي للوظيفة</p>
+<button id="playActivity" type="button">إيقاف الحركة</button>
+</section>
+<button id="isolate" disabled>عزل البنية</button> <button id="restore" disabled>إظهار الكل</button>
+<div id="layers" aria-label="الطبقات التشريحية">
+<button data-layer="brain" style="--color:#e49b83">الدماغ</button>
+<button data-layer="arteries" style="--color:#ff3e58">الشرايين</button>
+<button data-layer="veins" style="--color:#4a88ff">الأوردة والجيوب</button>
+<button data-layer="other" style="--color:#e6c174">بنى أخرى</button>
+</div>
+<fieldset id="motion" disabled><legend>تحريك البنية المحددة</legend>
+<label>أفقيًا <input type="range" data-axis="x" min="-100" max="100" value="0"></label>
+<label>عموديًا <input type="range" data-axis="y" min="-100" max="100" value="0"></label>
+<label>في العمق <input type="range" data-axis="z" min="-100" max="100" value="0"></label>
+<button id="resetPart">إرجاع البنية</button></fieldset>
+<div id="list"></div>
+</aside>
+</main>
+<footer>النموذج التشريحي من <a href="https://github.com/itayinbarr/brainproject/blob/main/LICENSE">Brain Project، مشتق من Z-Anatomy وBodyParts3D / DBCLS</a>، بترخيص <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</footer>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
+<script type="module">
+const get = id => document.getElementById(id);
+const panel = get('scene');
+const status = get('status');
+let model, selected, selectionBox;
+try {
+  const [T, {OrbitControls}, {GLTFLoader}, {DRACOLoader}] = await Promise.all([
+    import('three'), import('three/addons/controls/OrbitControls.js'),
+    import('three/addons/loaders/GLTFLoader.js'), import('three/addons/loaders/DRACOLoader.js')
+  ]);
+  const scene = new T.Scene();
+  const renderer = new T.WebGLRenderer({antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  panel.prepend(renderer.domElement);
+  const camera = new T.PerspectiveCamera(39, 1, 0.02, 100);
+  camera.up.set(0, 1, 0);
+  const orbit = new OrbitControls(camera, renderer.domElement);
+  orbit.enableDamping = true;
+  scene.add(new T.HemisphereLight(0xffffff, 0x8098ba, 1.25));
+  const key = new T.DirectionalLight(0xffefe0, 1.2);
+  key.position.set(3, 5, 6);
+  scene.add(key);
+  new ResizeObserver(() => {
+    camera.aspect = panel.clientWidth / panel.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(panel.clientWidth, panel.clientHeight);
+  }).observe(panel);
+  const decoder = new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/libs/draco/gltf/');
+  const modelUrl = 'https://raw.githubusercontent.com/itayinbarr/brainproject/main/brain-atlas/models/brain.glb';
+  const gltf = await new GLTFLoader().setDRACOLoader(decoder).loadAsync(modelUrl);
+  decoder.dispose();
+  model = new T.Group();
+  model.add(gltf.scene);
+  scene.add(model);
+  const parts = [];
+  model.traverse(part => {if (part.isMesh) parts.push(part);});
+  const colors = {brain:0xe49b83, arteries:0xff3e58, veins:0x4a88ff, other:0xe6c174};
+  const defaults = ['brain', 'arteries', 'veins'];
+  const layers = new Set(defaults);
+  const layerButtons = [...document.querySelectorAll('[data-layer]')];
+  const sliders = [...get('motion').querySelectorAll('input')];
+  const states = new Map();
+  const box = new T.Box3();
+  for (const part of parts) {
+    const label = part.userData.name || part.name;
+    const materials = [part.material].flat().map(material => material.name).join(' ');
+    let layer = 'other';
+    if (/vein|venous|venule|cavernous sinus|sagittal sinus|petrosal sinus|straight sinus|transverse sinus|sigmoid sinus|occipital sinus/i.test(label)) layer = 'veins';
+    else if (/arter(y|ies|ial)|arteriole/i.test(label + ' ' + materials)) layer = 'arteries';
+    else if (/brain|cerebellum|temporal lobe|nucleus|white matter/i.test(materials)) layer = 'brain';
+    if (layer === 'brain') box.expandByObject(part);
+    states.set(part, {layer, origin:part.position.clone(), offsets:{x:0,y:0,z:0}});
+    part.material = new T.MeshStandardMaterial({color:colors[layer], roughness:.78, side:T.DoubleSide});
+  }
+  if (box.isEmpty()) box.setFromObject(gltf.scene);
+  gltf.scene.position.sub(box.getCenter(new T.Vector3()));
+  const radius = box.getBoundingSphere(new T.Sphere()).radius;
+  model.scale.setScalar(1 / radius);
+  model.updateMatrixWorld(true);
+  let isolated = false;
+  function refreshLayers() {
+    for (const [part,state] of states) part.visible = isolated ? part === selected : layers.has(state.layer);
+    for (const button of layerButtons) button.setAttribute('aria-pressed',String(layers.has(button.dataset.layer)));
+    if (selectionBox) selectionBox.visible = selected.visible;
+    get('restore').disabled = !isolated && layers.size === layerButtons.length;
+  }
+  for (const button of layerButtons) button.onclick = () => {
+    isolated = false;
+    const layer = button.dataset.layer;
+    if (layers.has(layer)) layers.delete(layer);
+    else layers.add(layer);
+    refreshLayers();
+  };
+  function movePart() {
+    const state = states.get(selected);
+    for (const slider of sliders) state.offsets[slider.dataset.axis] = Number(slider.value);
+    const {x,y,z} = state.offsets;
+    selected.position.copy(state.origin).add(new T.Vector3(x,y,z).multiplyScalar(radius / 125));
+    selected.updateWorldMatrix(true,false);
+    selectionBox.update();
+  }
+  for (const slider of sliders) slider.oninput = movePart;
+  get('resetPart').onclick = () => {
+    for (const slider of sliders) slider.value = 0;
+    movePart();
+  };
+  const translations = {cerebellum:'المخيخ', artery:'شريان', pons:'الجسر', thalamus:'المهاد', hippocampus:'الحُصين', nerve:'عصب', medulla:'النخاع المستطيل', cortex:'القشرة', lobe:'الفص'};
+  const name = part => (part.userData.name || part.name)
+    .replace(/\.l$/, ' (Left)').replace(/\.r$/, ' (Right)').replaceAll('_', ' ');
+  const alias = part => Object.entries(translations).filter(([term])=>name(part).toLowerCase().includes(term)).map(([,ar])=>ar).join(' ');
+  const activity = get('activity');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const vesselPath = 'M8 25 Q65 5 112 23 T216 16';
+  const tissuePath = 'M8 24 H68 L85 16 L96 28 L110 8 L125 32 L137 21 H216';
+  const examples = [
+    [/cerebell|vermis|flocculus/i, 'يسهم المخيخ في تنسيق الحركة والتوازن.'],
+    [/medulla oblongata/i, 'يساهم النخاع المستطيل في تنظيم التنفس ومعدل ضربات القلب.'],
+    [/optic tract|optic chiasm/i, 'تنقل هذه البنية إشارات الإبصار ضمن المسار البصري.'],
+    [/occipital|calcarine/i, 'تشارك المناطق القذالية في معالجة المعلومات البصرية.'],
+    [/^pons/i, 'الجسر جزء من جذع الدماغ ويشارك في وظائف منها تنظيم النوم.'],
+  ];
+
+  function setPlayback(playing) {
+    activity.dataset.playing = String(playing);
+    get('playActivity').textContent = playing ? 'إيقاف الحركة' : 'تشغيل الحركة';
+    if (selected) selected.material.emissiveIntensity = 0;
+  }
+  get('playActivity').onclick = () => setPlayback(activity.dataset.playing !== 'true');
+  function describe(part) {
+    const {layer} = states.get(part);
+    const artery = layer === 'arteries';
+    const vein = layer === 'veins';
+    const vessel = artery || vein;
+    const example = examples.find(([match]) => match.test(name(part)));
+    get('functionTitle').textContent = artery ? 'جريان الدم الشرياني' : vein ? 'التصريف الوريدي' : 'عرض البنية المختارة';
+    get('functionText').textContent = artery ? 'ينقل الشريان الدم إلى الأنسجة.'
+      : vein ? 'تجمع الأوردة والجيوب الوريدية الدم وتصرّفه بعيدًا عن أنسجة الدماغ.'
+      : example?.[1] ?? 'الإضاءة المتغيّرة تبيّن موضع البنية في النموذج.';
+    activity.dataset.kind = layer;
+    activity.style.setProperty('--activity-color', '#' + colors[layer].toString(16).padStart(6, '0'));
+    for (const path of activity.querySelectorAll('path')) path.setAttribute('d', vessel ? vesselPath : tissuePath);
+    activity.hidden = false;
+    setPlayback(!reducedMotion.matches);
+  }
+
+  function select(part) {
+    if (selected) selected.material.emissiveIntensity = 0;
+    selected = part;
+    describe(part);
+    if(selectionBox) {
+      selectionBox.removeFromParent();
+      selectionBox.geometry.dispose();
+      selectionBox.material.dispose();
+    }
+    selectionBox = new T.BoxHelper(part, 0x7fffe7);
+    scene.add(selectionBox);
+    get('selection').textContent = name(part);
+    get('isolate').disabled = false;
+    get('motion').disabled = false;
+    for (const slider of sliders) slider.value = states.get(part).offsets[slider.dataset.axis];
+    refreshLayers();
+    for(const button of get('list').children) button.setAttribute('aria-pressed',String(button.dataset.part === part.uuid));
+  }
+  function results() {
+    const query = get('search').value.trim().toLowerCase();
+    const matches = parts.filter(part => (name(part)+' '+alias(part)).toLowerCase().includes(query));
+    get('list').replaceChildren(...matches.map(part => {
+      const button = document.createElement('button');
+      button.textContent = name(part);
+      button.dir = 'ltr';
+      button.dataset.part = part.uuid;
+      button.setAttribute('aria-pressed',String(part === selected));
+      button.addEventListener('click',()=> {
+        if (!part.visible) { isolated = false; layers.add(states.get(part).layer); }
+        select(part);
+      });
+      return button;
+    }));
+    if(!matches.length) get('list').textContent = 'لا توجد نتائج.';
+  }
+  get('search').addEventListener('input',results);
+  get('isolate').onclick=()=> { isolated = true; refreshLayers(); };
+  get('restore').onclick=()=> {
+    isolated = false;
+    for (const button of layerButtons) layers.add(button.dataset.layer);
+    refreshLayers();
+  };
+  const angles = {front:[0,0,3.15],side:[3.15,0,0],top:[0,3.15,0.001],bottom:[0,-3.15,0.001]};
+  function view(angle) {
+    camera.position.set(...angles[angle]);
+    orbit.target.set(0,0,0);
+    orbit.update();
+  }
+  document.querySelectorAll('[data-view]').forEach(button=>button.onclick=()=>view(button.dataset.view));
+  get('reset').onclick=()=> {
+    isolated = false;
+    layers.clear();
+    for (const layer of defaults) layers.add(layer);
+    for (const [part,state] of states) {
+      state.offsets = {x:0,y:0,z:0};
+      part.position.copy(state.origin);
+    }
+    if (selected) get('resetPart').click();
+    refreshLayers();
+    view('front');
+  };
+  get('full').onclick=async ()=> {
+    try {
+      if(document.fullscreenElement) await document.exitFullscreen();
+      else await panel.requestFullscreen();
+    } catch {
+      status.hidden=false;
+      status.textContent='تعذّر تشغيل ملء الشاشة في هذا المتصفح.';
+    }
+  };
+  const ray = new T.Raycaster();
+  let start;
+  renderer.domElement.addEventListener('pointerdown',e=>{start=[e.clientX,e.clientY];});
+  renderer.domElement.addEventListener('pointercancel',()=>{start=null;});
+  renderer.domElement.addEventListener('pointerup',e=>{
+    if(!start || Math.hypot(e.clientX-start[0],e.clientY-start[1])>5) return;
+    const rect=renderer.domElement.getBoundingClientRect();
+    ray.setFromCamera(new T.Vector2((e.clientX-rect.left)*2/rect.width-1,1-(e.clientY-rect.top)*2/rect.height),camera);
+    const hit=ray.intersectObjects(parts.filter(part=>part.visible),false)[0];
+    if(hit) select(hit.object);
+  });
+  results();
+  refreshLayers();
+  view('front');
+  status.hidden = true;
+  renderer.setAnimationLoop(time => {
+    if (selected && activity.dataset.playing === 'true') {
+      const layer = states.get(selected).layer;
+      const period = layer === 'arteries' ? 900 : 1600;
+      selected.material.emissive.setHex(colors[layer]);
+      selected.material.emissiveIntensity = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(time * Math.PI * 2 / period));
+    }
+    orbit.update();
+    renderer.render(scene,camera);
+  });
+} catch(error) {
+  status.textContent = 'تعذّر فتح النموذج. تحقق من الاتصال بالإنترنت ودعم العرض ثلاثي الأبعاد في المتصفح.';
+  console.error(error);
+}
+</script>
+</html>
