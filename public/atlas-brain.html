@@ -62,11 +62,16 @@ const get = id => document.getElementById(id);
 const panel = get('scene');
 const status = get('status');
 let model, selected, selectionBox;
+function withDeadline(promise, ms) {
+  let timer;
+  const timeout = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Loading timed out')), ms); });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
 try {
-  const [T, {OrbitControls}, {GLTFLoader}, {DRACOLoader}] = await Promise.all([
+  const [T, {OrbitControls}, {GLTFLoader}, {DRACOLoader}] = await withDeadline(Promise.all([
     import('three'), import('three/addons/controls/OrbitControls.js'),
     import('three/addons/loaders/GLTFLoader.js'), import('three/addons/loaders/DRACOLoader.js')
-  ]);
+  ]), 12000);
   const scene = new T.Scene();
   const renderer = new T.WebGLRenderer({antialias:true, alpha:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -86,9 +91,23 @@ try {
     renderer.setSize(panel.clientWidth, panel.clientHeight);
   }).observe(panel);
   const decoder = new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/libs/draco/gltf/');
-  const modelUrl = 'https://raw.githubusercontent.com/itayinbarr/brainproject/main/brain-atlas/models/brain.glb';
-  const gltf = await new GLTFLoader().setDRACOLoader(decoder).loadAsync(modelUrl);
-  decoder.dispose();
+  const urls = [
+    'https://cdn.jsdelivr.net/gh/itayinbarr/brainproject@main/brain-atlas/models/brain.glb',
+    'https://raw.githubusercontent.com/itayinbarr/brainproject/main/brain-atlas/models/brain.glb',
+  ];
+  const modelData = await Promise.any(urls.map(async url => {
+    const response = await fetch(url, {signal:AbortSignal.timeout(12000)});
+    if (!response.ok) throw new Error('Model file unavailable');
+    const data = await response.arrayBuffer();
+    if (new TextDecoder().decode(data.slice(0, 4)) !== 'glTF') throw new Error('Invalid model');
+    return data;
+  }));
+  let gltf;
+  try {
+    gltf = await withDeadline(new GLTFLoader().setDRACOLoader(decoder).parseAsync(modelData, ''), 15000);
+  } finally {
+    decoder.dispose();
+  }
   model = new T.Group();
   model.add(gltf.scene);
   scene.add(model);
@@ -280,6 +299,11 @@ try {
   });
 } catch(error) {
   status.textContent = 'تعذّر فتح النموذج. تحقق من الاتصال بالإنترنت ودعم العرض ثلاثي الأبعاد في المتصفح.';
+  const retry = document.createElement('button');
+  retry.textContent = 'إعادة المحاولة';
+  retry.style.pointerEvents = 'auto';
+  retry.onclick = () => location.reload();
+  status.append(' ', retry);
   console.error(error);
 }
 </script>

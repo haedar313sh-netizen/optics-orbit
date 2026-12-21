@@ -209,8 +209,8 @@
 function goStage(n) {
   document.querySelectorAll('.stage').forEach((s,i) => s.classList.toggle('active', i+1===n));
   document.querySelectorAll('.step-btn').forEach((b,i) => { if(i<5) b.classList.toggle('active', i+1===n); });
-  if(n===2) resizeBody();
-  if(n===3) resizeLab();
+  if(n===2) requestAnimationFrame(resizeBody);
+  if(n===3) requestAnimationFrame(resizeLab);
 }
 function toggleFS() { if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
 
@@ -271,6 +271,9 @@ lCam.position.set(2.8, 2.4, 3.8);
 const lRen = new THREE.WebGLRenderer({ antialias: true });
 labCont.appendChild(lRen.domElement);
 const lCtrl = new THREE.OrbitControls(lCam, lRen.domElement);
+lCtrl.target.set(0, 0.8, 0);
+lCtrl.update();
+new ResizeObserver(() => { if(labCont.clientWidth && labCont.clientHeight) resizeLab(); }).observe(labCont);
 lScene.add(new THREE.AmbientLight(0xffffff, 0.75));
 const lLight = new THREE.DirectionalLight(0xffffff, 0.9); lLight.position.set(4,7,5); lScene.add(lLight);
 
@@ -364,8 +367,8 @@ function loop() {
   const t = clk.getElapsedTime();
   bMeshes.forEach(m => { if(m.userData.isHeart) { const s = 1 + 0.08*Math.sin(t*7); m.scale.set(s,s,s); } });
   if(running) { rotor.rotation.y += 0.08; arm.position.x = -0.2 + 0.4*Math.sin(t*6); }
-  bCtrl.update(); bRen.render(bScene, bCam);
-  lCtrl.update(); lRen.render(lScene, lCam);
+  if (bodyCont.offsetParent) { bCtrl.update(); bRen.render(bScene, bCam); }
+  if (labCont.offsetParent) { lCtrl.update(); lRen.render(lScene, lCam); }
   drawECG();
 }
 loop();
