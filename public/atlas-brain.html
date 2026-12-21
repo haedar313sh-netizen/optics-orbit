@@ -91,17 +91,18 @@ try {
     renderer.setSize(panel.clientWidth, panel.clientHeight);
   }).observe(panel);
   const decoder = new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/libs/draco/gltf/');
-  const urls = [
-    'https://cdn.jsdelivr.net/gh/itayinbarr/brainproject@main/brain-atlas/models/brain.glb',
-    'https://raw.githubusercontent.com/itayinbarr/brainproject/main/brain-atlas/models/brain.glb',
-  ];
-  const modelData = await Promise.any(urls.map(async url => {
-    const response = await fetch(url, {signal:AbortSignal.timeout(12000)});
+  const partsData = await Promise.all([0, 1, 2].map(async index => {
+    const response = await fetch(new URL('brain-model-' + index + '.bin', document.baseURI), {signal:AbortSignal.timeout(15000)});
     if (!response.ok) throw new Error('Model file unavailable');
-    const data = await response.arrayBuffer();
-    if (new TextDecoder().decode(data.slice(0, 4)) !== 'glTF') throw new Error('Invalid model');
-    return data;
+    return new Uint8Array(await response.arrayBuffer());
   }));
+  const bytes = new Uint8Array(partsData.reduce((total, part) => total + part.length, 0));
+  let offset = 0;
+  for (const part of partsData) {
+    bytes.set(part, offset);
+    offset += part.length;
+  }
+  const modelData = bytes.buffer;
   let gltf;
   try {
     gltf = await withDeadline(new GLTFLoader().setDRACOLoader(decoder).parseAsync(modelData, ''), 15000);
