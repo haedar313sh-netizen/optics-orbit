@@ -372,6 +372,62 @@ const rulesByFile = {
   'Bagolini_Stage4_Optical_3D_Lab.html': bagolini3d+visual('#opticalCanvas'),
 }
 
+function SimulationFrame({ frameRef, title, src, srcDoc }) {
+  const container = useRef(null)
+  const [nativeFullscreen, setNativeFullscreen] = useState(false)
+  const [expanded, setExpanded] = useState(false)
+  const fullscreen = nativeFullscreen || expanded
+  const arabic = /[؀-ۿ]/.test(title)
+
+  useEffect(() => {
+    const syncFullscreen = () => setNativeFullscreen(document.fullscreenElement === container.current)
+    document.addEventListener('fullscreenchange', syncFullscreen)
+    return () => document.removeEventListener('fullscreenchange', syncFullscreen)
+  }, [])
+
+  useEffect(() => {
+    if (!expanded) return
+    const onKey = event => { if (event.key === 'Escape') setExpanded(false) }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [expanded])
+
+  async function toggleFullscreen() {
+    if (expanded) {
+      setExpanded(false)
+      return
+    }
+    if (document.fullscreenElement === container.current) {
+      await document.exitFullscreen()
+      return
+    }
+    try {
+      await container.current.requestFullscreen()
+    } catch {
+      setExpanded(true)
+    }
+  }
+
+  return (
+    <div ref={container} data-simulation-frame style={{
+      minWidth: 0,
+      ...(fullscreen ? {display: 'flex', flexDirection: 'column', background: '#101827', width: '100%', height: '100%'} : {}),
+      ...(expanded ? {position: 'fixed', inset: 0, zIndex: 2147483647} : {}),
+    }}>
+      <div style={{display: 'flex', justifyContent: 'end', padding: '8px', flexShrink: 0}}>
+        <button type="button" className="nav-btn" aria-pressed={fullscreen}
+          style={{minHeight: 44, touchAction: 'manipulation'}} onClick={toggleFullscreen}>
+          {fullscreen ? (arabic ? 'خروج من ملء الشاشة' : 'Exit fullscreen') : (arabic ? 'ملء الشاشة' : 'Fullscreen')}
+        </button>
+      </div>
+      <iframe ref={frameRef} title={title} src={src} srcDoc={srcDoc} allowFullScreen
+        sandbox="allow-scripts" referrerPolicy="no-referrer"
+        style={{display: 'block', width: '100%', border: 0, ...(fullscreen
+          ? {height: 0, minHeight: 0, flex: 1} : {height: '78vh', borderRadius: '12px'})}} />
+    </div>
+  )
+}
+
 function LearningFrame({ title, file }) {
   const frameRef = useRef(null)
   const [document, setDocument] = useState(null)
@@ -408,14 +464,11 @@ function LearningFrame({ title, file }) {
 
   const loaded = document?.url === url ? document : null
   return (
-    <iframe
-      ref={frameRef}
+    <SimulationFrame
+      frameRef={frameRef}
       title={title}
       src={loaded && !loaded.html ? url : undefined}
       srcDoc={loaded?.html}
-      allowFullScreen={file === 'elisa-lab-v4.html' || file === 'atlas-brain.html'}
-      sandbox="allow-scripts"
-      style={{width: '100%', height: '78vh', border: 0, borderRadius: '12px'}}
     />
   )
 }
